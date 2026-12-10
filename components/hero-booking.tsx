@@ -7,7 +7,7 @@ import {useSiteContent} from './site-content';
 import {useCinema} from './site-shell';
 import {useLiveListings} from './live-listings';
 import DistrictLink from './district-link';
-import WestBengalMap, {type MapView} from './wb-map';
+import HooghlyMap from './hooghly-map';
 import {distanceKm} from '@/lib/cinema-location';
 import {dayLabel, isLive, runtime, savedAtLabel, type LiveMovie, type Show} from '@/lib/listings';
 
@@ -26,7 +26,6 @@ export default function HeroBooking({intro, stats}: {intro: ReactNode; stats: {v
   const {index, setIndex, status, locate, position} = useCinema();
   const {data: feed, unavailable, now} = useLiveListings();
   const [panel, setPanel] = useState<Panel>('map');
-  const [view, setView] = useState<MapView>('state');
   const [chosenDate, setChosenDate] = useState('');
   const [booked, setBooked] = useState(false);
   const touched = useRef(false);
@@ -45,15 +44,15 @@ export default function HeroBooking({intro, stats}: {intro: ReactNode; stats: {v
   useEffect(() => {
     if (touched.current) return;
     if (status === 'manual') setPanel('showtimes');
-    if (status === 'nearest') { setView('hooghly'); setPanel('cinema'); }
+    if (status === 'nearest') setPanel('cinema');
   }, [status]);
   useEffect(() => { setChosenDate(''); setBooked(false); }, [index]);
 
   const act = (next: () => void) => { touched.current = true; next(); };
-  const pick = (next: number) => act(() => { setIndex(next); setView('hooghly'); setPanel('cinema'); });
+  const pick = (next: number) => act(() => { setIndex(next); setPanel('cinema'); });
   const step = panel === 'showtimes' ? (booked ? 2 : 1) : 0;
   const locating = status === 'locating';
-  const locationNote = {denied: 'Location access is off. Tap Udayan on the map instead.', unavailable: 'We couldn’t find your location. Tap Udayan on the map instead.'}[status as string];
+  const locationNote = {denied: 'Location access is off. Tap a cinema on the map instead.', unavailable: 'We couldn’t find your location. Tap a cinema on the map instead.'}[status as string];
 
   return <div className="hero-booking">
     <div className="hero-copy">
@@ -66,7 +65,7 @@ export default function HeroBooking({intro, stats}: {intro: ReactNode; stats: {v
       <div className="hero-chosen">
         <span className="hero-chosen-label">YOUR CINEMA</span>
         <strong><MapPin size={16} aria-hidden="true"/>Udayan {cinema.name}</strong>
-        <button type="button" onClick={() => act(() => { setView('hooghly'); setPanel('map'); })}>Change</button>
+        <button type="button" onClick={() => act(() => setPanel('map'))}>Change</button>
       </div>
       <Link href="/movies" className="hero-films">
         <span className="hero-films-posters" aria-hidden="true">{showing.slice(0, 3).map(movie => <img key={movie.id} src={movie.poster} alt=""/>)}{!showing.length && <img src="/images/udayancinema-logo.png" alt=""/>}</span>
@@ -88,10 +87,9 @@ export default function HeroBooking({intro, stats}: {intro: ReactNode; stats: {v
               {cinemas.map((item, i) => <option key={item.id} value={i}>Udayan {item.name}</option>)}
             </select><ChevronDown size={17} aria-hidden="true"/></label>
         </div>
-        <p className="hero-card-hint" role="status">{locationNote || (view === 'state' ? 'Or tap Udayan on the map.' : 'Tap a cinema to see its next shows.')}</p>
+        <p className="hero-card-hint" role="status">{locationNote || 'Or tap a cinema on the map to see its next shows.'}</p>
         <div className="hero-map-frame">
-          <WestBengalMap cinemas={cinemas} selected={panel === 'cinema' ? index : null} view={view} position={position}
-            onView={next => act(() => { setView(next); if (next === 'state') setPanel('map'); })} onPick={pick}/>
+          <HooghlyMap cinemas={cinemas} selected={panel === 'cinema' ? index : null} position={position} onPick={pick}/>
           {panel === 'cinema' && <div className="hero-sheet glass" role="dialog" aria-label={`Udayan ${cinema.name}`}>
             <div className="hero-sheet-head">
               <div><span className="eyebrow">{cinema.tagline.toUpperCase()} · HOOGHLY</span><h3>Udayan {cinema.name}</h3></div>
@@ -110,7 +108,7 @@ export default function HeroBooking({intro, stats}: {intro: ReactNode; stats: {v
           </div>}
         </div>
       </> : <div className="hero-showtimes">
-        <button type="button" className="hero-back" onClick={() => act(() => { setView('hooghly'); setPanel('map'); })}><ArrowLeft size={16} aria-hidden="true"/>Change cinema</button>
+        <button type="button" className="hero-back" onClick={() => act(() => setPanel('map'))}><ArrowLeft size={16} aria-hidden="true"/>Change cinema</button>
         <h3>Udayan {cinema.name}</h3>
         <p className="hero-showtimes-sub">{[cinema.tagline, distance !== null ? distanceLabel(distance) : ''].filter(Boolean).join(' · ')}</p>
         {staleNote}
