@@ -119,7 +119,7 @@ export const defaultContent: SiteContent = {
     faqEyebrow: 'BEFORE YOUR VISIT', faqHeading: 'A few helpful details.',
     faq: withIds('faq', [
       {question: 'How do I book tickets?', answer: 'Select your cinema in the header, open a movie, and tap a showtime. District opens seat selection for that exact show, where you pay and receive your tickets.'},
-      {question: 'Where can I find ticket prices and showtimes?', answer: 'Showtimes here refresh from District every 15 minutes. Final ticket prices and seat availability are confirmed on District. They can vary by movie, show, and seat type.'},
+      {question: 'Where can I find ticket prices and showtimes?', answer: 'Showtimes here refresh from District every 30 minutes. Final ticket prices and seat availability are confirmed on District. They can vary by movie, show, and seat type.'},
       {question: 'Is parking available?', answer: 'Sheoraphuli has two-wheeler parking. Tarakeswar has parking for both two-wheelers and four-wheelers.'},
       {question: 'Can I visit DPD Café without a movie ticket?', answer: 'Yes. DPD welcomes visitors with or without a cinema ticket. Contact your chosen venue for the current café menu and offers.'},
     ]),

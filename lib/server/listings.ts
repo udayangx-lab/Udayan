@@ -7,7 +7,6 @@ import {indiaDate, type DistrictUpcoming, type ListingsFeed, type LiveListings} 
 export type ListingOverrides = {hidden: string[]; titles: Record<string, string>; posters: Record<string, string>};
 export type SyncSettings = {automatic: boolean; updatedAt?: string};
 export type SyncRun = {trigger: 'scheduled' | 'visitor' | 'admin'; status: 'completed' | 'skipped' | 'busy' | 'failed'; at: string; detail?: string};
-export const staleAfterMs = 15 * 60 * 1000;
 
 /** The stored feed, or null when it was written by an older version of the extractor (so the next request refetches). */
 export async function readListings() {
@@ -60,8 +59,6 @@ export async function publicFeed(feed: LiveListings): Promise<ListingsFeed> {
   const [overrides, district, settings, content] = await Promise.all([readOverrides(), readUpcoming(), readUpcomingSettings(), readContent()]);
   return {...applyOverrides(feed, overrides), upcoming: buildComingSoon({curated: content.upcoming, district: district?.films || [], settings, today: indiaDate()})};
 }
-
-export const isStale = (feed: LiveListings | null) => !feed || Date.now() - Date.parse(feed.lastAttemptAt) > staleAfterMs;
 
 // A lease row stops two serverless instances (cron, a visitor, an admin) from refreshing at the same time.
 async function takeLease(ms: number) {

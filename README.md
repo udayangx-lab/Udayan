@@ -23,12 +23,12 @@ Open http://localhost:3000 and sign in to http://localhost:3000/admin as **admin
 3. Deploy. The tables are created on the first request, and the first showtimes request fetches District.
 4. Sign in at `/admin` as **admin**, create personal staff accounts, set email recipients, and send a test email.
 
-On Netlify, `netlify/functions/refresh-listings.mjs` is a scheduled function that calls `/api/cron/listings` every 15 minutes (published production deploys only). On Vercel, `vercel.json` does the same with Vercel Cron; add Neon under Project → Storage and the same environment variables.
+On Netlify, `netlify/functions/refresh-listings.mjs` is a scheduled function that calls `/api/cron/listings` every 30 minutes (published production deploys only). On Vercel, `vercel.json` does the same with Vercel Cron; add Neon under Project → Storage and the same environment variables.
 
 Where things live:
 
 - **Neon Postgres**: submissions, website content, settings, staff accounts, activity, rate limits, the showtimes feed, and uploaded files (CVs are private; photos are public under `/media/…` with permanent cache headers, so Vercel's CDN serves repeat requests).
-- **Showtimes**: a Netlify scheduled function (or Vercel Cron) calls `/api/cron/listings` every 15 minutes, protected by `CRON_SECRET`. The site also refreshes itself whenever a visitor loads showtimes older than 15 minutes, so listings stay current even if a schedule is missed. A lease row prevents overlapping refreshes.
+- **Showtimes**: a Netlify scheduled function (or Vercel Cron) calls `/api/cron/listings` every 30 minutes, protected by `CRON_SECRET`. Only the schedule talks to District: visitors are always served the stored listings. If a sync fails, the last saved shows stay on the site (past shows drop off by themselves) with a note to confirm on District. A lease row prevents overlapping refreshes.
 - **Limits**: serverless functions accept request bodies of a few MB (4.5 MB on Vercel, 6 MB on Netlify), so CVs are limited to 4 MB and photos (3 MB each) upload one at a time.
 - **Backups**: Neon keeps point-in-time history (restore from the Neon console). The admin panel's **Download backup** exports all records as JSON.
 
@@ -70,7 +70,7 @@ Exact source values retained in CSS: main red `#BB0504`, accent `#E7000B`, burgu
 
 ## Automatic listings updates
 
-Showtimes and Coming soon come from District's public pages (District has no public API). The feed is refreshed by the scheduled function every 15 minutes and whenever a visitor loads showtimes older than 15 minutes; the first request on an empty database waits for the first fetch. Admins can press **Refresh now** under Now showing or Coming soon, or switch automatic fetching off. The browser rechecks `/data/live-listings.json` once a minute and when the tab becomes visible.
+Showtimes and Coming soon come from District's public pages (District has no public API). The feed is refreshed by the scheduled function every 30 minutes; visitors never trigger a District fetch, except the first request on an empty database, which waits for the first fetch. Shows count as live for 35 minutes after a successful sync; after that the last saved shows are still shown, with a note to confirm on District. Admins can press **Refresh now** under Now showing or Coming soon, or switch automatic fetching off. The browser rechecks `/data/live-listings.json` once a minute and when the tab becomes visible.
 
 **Showtimes** (`scripts/lib/listings.mjs`):
 

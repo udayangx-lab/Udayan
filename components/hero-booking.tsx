@@ -9,7 +9,7 @@ import {useLiveListings} from './live-listings';
 import DistrictLink from './district-link';
 import WestBengalMap, {type MapView} from './wb-map';
 import {distanceKm} from '@/lib/cinema-location';
-import {dayLabel, runtime, type LiveMovie, type Show} from '@/lib/listings';
+import {dayLabel, isLive, runtime, savedAtLabel, type LiveMovie, type Show} from '@/lib/listings';
 
 type Panel = 'map' | 'cinema' | 'showtimes';
 const steps = ['Choose cinema', 'Pick a show', 'Seats on District'];
@@ -32,8 +32,9 @@ export default function HeroBooking({intro, stats}: {intro: ReactNode; stats: {v
   const touched = useRef(false);
   const cinema = cinemas[index] || cinemas[0];
   const venue = feed?.venues[cinema.id];
-  const fresh = venue?.lastSuccessAt && now - Date.parse(venue.lastSuccessAt) < 24 * 60 * 60 * 1000;
-  const movies = fresh ? venue.movies : [];
+  // The last saved shows stay visible even when District can't be reached; then they carry a note to confirm on District.
+  const movies = venue?.movies || [];
+  const staleNote = venue?.lastSuccessAt && now && !isLive(venue, now) ? <p className="hero-stale" role="note">Last saved {savedAtLabel(venue.lastSuccessAt)} IST. Please confirm the show on District.</p> : null;
   const live = upcomingShows(movies, now);
   const dates = [...new Set(live.map(item => item.show.date))].sort();
   const date = dates.includes(chosenDate) ? chosenDate : dates[0] || '';
@@ -96,6 +97,7 @@ export default function HeroBooking({intro, stats}: {intro: ReactNode; stats: {v
               <div><span className="eyebrow">{cinema.tagline.toUpperCase()} · HOOGHLY</span><h3>Udayan {cinema.name}</h3></div>
               <button type="button" className="icon-button" aria-label="Close" onClick={() => act(() => setPanel('map'))}><X size={18}/></button>
             </div>
+            {staleNote}
             <p className="hero-sheet-meta">{[distance !== null ? distanceLabel(distance) : '', cinema.parking].filter(Boolean).join(' · ')}</p>
             {live.length > 0 && <><span className="hero-sheet-label">NEXT SHOWS</span>
               <div className="hero-sheet-shows">{live.slice(0, 3).map(({movie, show}) =>
@@ -111,6 +113,7 @@ export default function HeroBooking({intro, stats}: {intro: ReactNode; stats: {v
         <button type="button" className="hero-back" onClick={() => act(() => { setView('hooghly'); setPanel('map'); })}><ArrowLeft size={16} aria-hidden="true"/>Change cinema</button>
         <h3>Udayan {cinema.name}</h3>
         <p className="hero-showtimes-sub">{[cinema.tagline, distance !== null ? distanceLabel(distance) : ''].filter(Boolean).join(' · ')}</p>
+        {staleNote}
         {dates.length > 0 && <div className="hero-dates" role="group" aria-label="Show dates">{dates.map(value => {
           const count = live.filter(item => item.show.date === value).length;
           return <button key={value} type="button" aria-pressed={date === value} onClick={() => setChosenDate(value)}>

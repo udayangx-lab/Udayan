@@ -30,7 +30,10 @@ export async function POST(req:Request){
  if(knowledge?.direct)return siteReply();
  let booking=agent(question,prev,hints,data);
  for(const alt of input.data.alternatives||[]){if(alt===question)continue;const r=agent(alt,prev,hints,data);if((r.score||0)>(booking.score||0)+1)booking=r}
- if(booking.handled)return json({reply:booking.reply,shows:booking.shows,chips:booking.chips,links:booking.links,related:[],state:booking.state,askLocation:booking.askLocation||false,source:'agent'});
+ // Saved shows from an older sync are still offered, with a note to confirm on District.
+ const staleShown=booking.shows.length?booking.shows.some(s=>data.stale.has(s.cinemaId)):data.stale.size>0;
+ const staleNote=staleShown?(lang==='bn'?'\n\nএগুলো শেষ সংরক্ষিত তালিকা থেকে। যাওয়ার আগে District-এ শো নিশ্চিত করে নিন।':lang==='hi'?'\n\nये आख़िरी सहेजी गई सूची से हैं। जाने से पहले District पर शो की पुष्टि कर लें।':'\n\nThese are from the last saved listings. Please confirm the show on District before you go.'):'';
+ if(booking.handled)return json({reply:booking.reply+staleNote,shows:booking.shows,chips:booking.chips,links:booking.links,related:[],state:booking.state,askLocation:booking.askLocation||false,source:'agent'});
  if(knowledge)return siteReply();
  const help=helpReply(data,lang,Date.now());
  const fallback=(lang==='bn'?'এই প্রশ্নের নিশ্চিত তথ্য পাইনি।':lang==='hi'?'इस सवाल की पुष्टि नहीं हो पाई।':'I couldn’t find a confirmed answer on the Udayan site.');

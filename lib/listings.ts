@@ -17,6 +17,13 @@ export type ComingSoon = {id: string; title: string; poster: string; releaseDate
 /** What /data/live-listings.json serves: showtimes per cinema plus the assembled Coming soon list. */
 export type ListingsFeed = LiveListings & {upcoming?: ComingSoon[]};
 
+/** The scheduled sync runs every 30 minutes. Shows count as live for 35 minutes after a successful sync; after that they
+ * are still shown (a failed fetch never makes shows disappear), with a note to confirm on District. */
+export const refreshMinutes = 30;
+export const liveForMs = 35 * 60 * 1000;
+export const isLive = (venue: Pick<VenueListings, 'lastSuccessAt'> | undefined, now: number) => Boolean(venue?.lastSuccessAt && now - Date.parse(venue.lastSuccessAt) < liveForMs);
+export const savedAtLabel = (iso: string) => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}).format(new Date(iso));
+
 export function indiaDate(value = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'}).format(value);
 }

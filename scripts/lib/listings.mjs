@@ -109,7 +109,7 @@ export function mergeMovies(pages) {
 }
 
 async function fetchPage(url, source, fetchImpl) {
-  const response = await fetchImpl(url, {signal: AbortSignal.timeout(8000), headers: {'User-Agent': userAgent, 'Accept': 'text/html'}});
+  const response = await fetchImpl(url, {signal: AbortSignal.timeout(7000), headers: {'User-Agent': userAgent, 'Accept': 'text/html'}});
   if (!response.ok) throw new Error(`District returned HTTP ${response.status}`);
   return parseDistrict(await response.text(), source);
 }
@@ -163,7 +163,7 @@ export async function collectListings({previous = {venues: {}}, fetchImpl = fetc
     }
   }));
   // Version 2: one movie per film, shows tagged with language and format. Older stored feeds are refetched, not served.
-  return {version: 2, refreshIntervalMinutes: 15, lastAttemptAt: attemptedAt, venues};
+  return {version: 2, refreshIntervalMinutes: 30, lastAttemptAt: attemptedAt, venues};
 }
 
 // District picks the upcoming list's city from a `location` cookie and otherwise assumes Delhi NCR, whose list differs.
@@ -203,7 +203,7 @@ export function parseUpcoming(html) {
 export async function collectUpcoming({previous = null, fetchImpl = fetch, log = console, now = Date.now()} = {}) {
   const checkedAt = new Date(now).toISOString();
   try {
-    const response = await fetchImpl(upcomingSource, {signal: AbortSignal.timeout(12000), headers: {'User-Agent': userAgent, 'Accept': 'text/html', cookie: kolkataCookie}});
+    const response = await fetchImpl(upcomingSource, {signal: AbortSignal.timeout(10000), headers: {'User-Agent': userAgent, 'Accept': 'text/html', cookie: kolkataCookie}});
     if (!response.ok) throw new Error(`District returned HTTP ${response.status}`);
     const films = parseUpcoming(await response.text());
     log.log(`[listings] upcoming: ${films.length} films`);

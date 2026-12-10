@@ -31,12 +31,12 @@ export default async function NowShowing({searchParams}: {searchParams: Promise<
   }
   return <>
     <header className="admin-header"><div><span className="admin-eyebrow">WEBSITE</span><h1>Now showing</h1>
-      <p className="admin-subtitle">Movies and showtimes for every date District has opened are read every 15 minutes. Each showtime opens seat selection for that show on District. Hide a listing or correct its title or poster here; corrections stay in place across refreshes.</p></div>
+      <p className="admin-subtitle">Movies and showtimes for every date District has opened are read every 30 minutes. Each showtime opens seat selection for that show on District. Hide a listing or correct its title or poster here; corrections stay in place across refreshes.</p></div>
       <form action={refreshNowShowing}><SubmitButton pending="Refreshing from District…"><RefreshCw size={15}/>Refresh now</SubmitButton></form></header>
     <Notice searchParams={searchParams}/>
     <section className="admin-panel admin-sync-control">
       <form action={setAutomaticSync} className="admin-sync-switch">
-        <label className="admin-check"><input type="checkbox" name="automatic" defaultChecked={sync.automatic}/>Fetch from District automatically every 15 minutes</label>
+        <label className="admin-check"><input type="checkbox" name="automatic" defaultChecked={sync.automatic}/>Fetch from District automatically every 30 minutes</label>
         <SubmitButton className="admin-button small">Save</SubmitButton>
       </form>
       <p className="admin-footnote">{sync.automatic ? 'On: the schedule and visitors keep showtimes and Coming soon current.' : 'Off: nothing is fetched until you press Refresh now. Visitors see the last saved listings with a “delayed” notice.'}</p>

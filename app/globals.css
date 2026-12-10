@@ -1000,3 +1000,7 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
  .back-to-top{left:max(14px,env(safe-area-inset-left));bottom:calc(84px + env(safe-area-inset-bottom))}
  .assistant-open .back-to-top{display:none}
 }
+
+/* Shown when the last District sync is older than 35 minutes */
+.hero-stale{display:inline-flex;align-items:center;gap:8px;margin:12px 0 2px;padding:7px 12px;border-radius:10px;background:#FFF6E0;border:1px solid #FFD98A;color:#7A4B00;font-size:12px;font-weight:600;line-height:1.4}
+.hero-stale:before{content:'';width:7px;height:7px;flex-shrink:0;border-radius:50%;background:var(--amber)}

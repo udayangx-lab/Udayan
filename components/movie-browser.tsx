@@ -7,7 +7,7 @@ import {useCinema} from './site-shell';
 import {useLiveListings} from './live-listings';
 import DistrictLink from './district-link';
 import ShowtimesDialog from './showtimes-dialog';
-import {dayLabel, indiaDate, runtime, titleKey, type ComingSoon, type LiveMovie, type Show} from '@/lib/listings';
+import {dayLabel, indiaDate, isLive, refreshMinutes, runtime, savedAtLabel, titleKey, type ComingSoon, type LiveMovie, type Show} from '@/lib/listings';
 
 type Card = {id: string; title: string; poster: string; language?: string; censor?: string; duration?: number; sessions: Show[];
   badge: string; note?: string; releaseDate?: string; url?: string; advance?: boolean; movie?: LiveMovie};
@@ -23,14 +23,14 @@ export function MovieBrowser({compact = false}: {compact?: boolean}) {
   const {data: feed, unavailable, now} = useLiveListings();
   const [chosenDate, setChosenDate] = useState('');
   const venue = feed?.venues[cinema.id];
-  const age = venue?.lastSuccessAt ? now - Date.parse(venue.lastSuccessAt) : Infinity;
-  const cachedMovies = age < 24 * 60 * 60 * 1000 ? venue?.movies || [] : [];
+  // The last saved shows always stay visible (past shows drop off each minute); stale ones carry a note to confirm on District.
+  const cachedMovies = venue?.movies || [];
   const availableDates = [...new Set(cachedMovies.flatMap(movie => movie.sessions.filter(show => Date.parse(show.startsAt) > now).map(show => show.date)))].sort();
   const date = availableDates.includes(chosenDate) ? chosenDate : availableDates[0] || '';
   const currentMovies = cachedMovies.map(movie => ({...movie, sessions: movie.sessions.filter(show => show.date === date && Date.parse(show.startsAt) > now)})).filter(movie => movie.sessions.length);
   const languages = [...new Set(currentMovies.flatMap(movie => movie.sessions.map(show => show.language)))].sort();
   const activeLanguage = languages.includes(language) ? language : 'All languages';
-  const stale = Boolean(unavailable || venue?.error || age > 45 * 60 * 1000);
+  const stale = Boolean(unavailable || venue?.error || !isLive(venue, now));
   useEffect(() => { setChosenDate(''); setLanguage('All languages'); setSelected(null); }, [index]);
   const track = useRef<HTMLDivElement>(null);
   const trackId = useId();
@@ -116,7 +116,7 @@ export function MovieBrowser({compact = false}: {compact?: boolean}) {
     </div>
     {tab === 'showing' && <div className="show-schedule">
       <div className="show-dates" role="group" aria-label="Show dates">{availableDates.map(value => <button key={value} className={date === value ? 'selected' : ''} aria-pressed={date === value} onClick={() => setChosenDate(value)}>{dayLabel(value, now)}</button>)}</div>
-      <p className={stale ? 'sync-status stale' : 'sync-status'}>{venue?.lastSuccessAt ? `${stale ? 'Last saved listings' : 'Updated from District'} · ${new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}).format(new Date(venue.lastSuccessAt))} IST` : unavailable ? 'Listings temporarily unavailable' : 'Fetching the latest shows…'}</p>
+      <p className={stale ? 'sync-status stale' : 'sync-status'}>{venue?.lastSuccessAt ? `${stale ? 'Last saved listings' : 'Updated from District'} · ${savedAtLabel(venue.lastSuccessAt)} IST` : unavailable ? 'Listings temporarily unavailable' : 'Fetching the latest shows…'}</p>
       {stale && venue?.lastSuccessAt && <p className="sync-warning">Updates are delayed. Confirm show availability on District.</p>}
     </div>}
     {tab === 'upcoming' && data.length === 0 && <div className="movie-empty"><h3>New releases are on their way.</h3><p>{feed ? 'There are no announced releases to show right now. Check back soon.' : 'Loading upcoming releases…'}</p></div>}
@@ -149,7 +149,7 @@ export function MovieBrowser({compact = false}: {compact?: boolean}) {
         </article>;
       })}
     </div>
-    <div className="listings-note"><span><MapPin size={14}/>{tab === 'showing' ? `Booking at Udayan ${cinema.name}` : `Coming to Udayan ${cinema.name}`}</span><span>{tab === 'showing' ? 'Shows refresh from District every 15 minutes. Tap a showtime to choose seats on District.' : 'Please note that the list of upcoming movies is tentative and subject to change.'}</span></div>
+    <div className="listings-note"><span><MapPin size={14}/>{tab === 'showing' ? `Booking at Udayan ${cinema.name}` : `Coming to Udayan ${cinema.name}`}</span><span>{tab === 'showing' ? `Shows refresh from District every ${refreshMinutes} minutes. Tap a showtime to choose seats on District.` : 'Please note that the list of upcoming movies is tentative and subject to change.'}</span></div>
     <ShowtimesDialog movie={selected} venueName={cinema.name} venueUrl={cinema.district} now={now || Date.now()} onClose={() => setSelected(null)}/>
   </>;
 }

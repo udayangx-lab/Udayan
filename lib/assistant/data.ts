@@ -1,5 +1,5 @@
 import {defaultContent, type SiteContent} from '../data';
-import type {ListingsFeed} from '../listings';
+import {isLive, type ListingsFeed} from '../listings';
 import {readContent} from '../server/content';
 import {publicFeed, readListings} from '../server/listings';
 import {swr} from './cache';
@@ -7,16 +7,19 @@ import {swr} from './cache';
 export type Venue = {id: string; shortName: string; city: string; lat: number; lng: number};
 export type Screening = {title: string; start: string; format: string; language: string; auditorium: string; price?: number; url: string; poster: string};
 export type Movie = {title: string; poster: string; cinemaIds: string[]; genres?: string[]; censor?: string; language?: string; releaseDate?: string; advance?: boolean};
-export type AssistantData = {content: SiteContent; venues: Venue[]; movies: Movie[]; upcoming: Movie[]; shows: Map<string, Screening[]>};
+// `stale` holds the cinemas whose last successful District sync is older than 35 minutes: their saved shows are still used, with a note.
+export type AssistantData = {content: SiteContent; venues: Venue[]; movies: Movie[]; upcoming: Movie[]; shows: Map<string, Screening[]>; stale: Set<string>};
 
 function assemble(content: SiteContent, feed?: ListingsFeed): AssistantData {
   const venues = content.cinemas.map(c => ({id:c.id, shortName:'Udayan '+c.name, city:c.name, lat:c.coordinates.latitude, lng:c.coordinates.longitude}));
   const movies = new Map<string, Movie>();
   const shows = new Map<string, Screening[]>();
+  const stale = new Set<string>();
   for (const cinema of venues) {
     const venue = feed?.venues[cinema.id];
     const events: Screening[] = [];
-    if (venue?.lastSuccessAt && Date.now()-Date.parse(venue.lastSuccessAt)<86400000) {
+    if (venue && !isLive(venue, Date.now())) stale.add(cinema.id);
+    if (venue) {
       for (const film of venue.movies) {
         const sessions = film.sessions.filter(s => Date.parse(s.startsAt)>Date.now());
         if (!sessions.length) continue;
@@ -28,12 +31,12 @@ function assemble(content: SiteContent, feed?: ListingsFeed): AssistantData {
     }
     shows.set(cinema.id,events);
   }
-  return {content,venues,shows,movies:[...movies.values()],upcoming:(feed?.upcoming || content.upcoming).map(m=>({...m,cinemaIds:[]}))};
+  return {content,venues,shows,stale,movies:[...movies.values()],upcoming:(feed?.upcoming || content.upcoming).map(m=>({...m,cinemaIds:[]}))};
 }
 
 async function load() {
   const [content, raw] = await Promise.all([readContent(),readListings()]);
-  const feed = await publicFeed(raw || {version:2, refreshIntervalMinutes:15, lastAttemptAt:'', venues:{}});
+  const feed = await publicFeed(raw || {version:2, refreshIntervalMinutes:30, lastAttemptAt:'', venues:{}});
   return assemble(content,feed);
 }
 
