@@ -12,6 +12,14 @@ import {dayLabel, indiaDate, isLive, refreshMinutes, runtime, savedAtLabel, titl
 type Card = {id: string; title: string; poster: string; language?: string; censor?: string; duration?: number; sessions: Show[];
   badge: string; note?: string; releaseDate?: string; url?: string; advance?: boolean; movie?: LiveMovie};
 const stamp = (movie: Pick<LiveMovie, 'censor' | 'duration'>) => [movie.censor, runtime(movie.duration)].filter(Boolean).join(' · ');
+const shortDate = (date: string) => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short'}).format(new Date(date + 'T12:00:00+05:30'));
+/** Morning, Afternoon, Evening or Night for a show, by its start time in India. */
+function partOfDay(startsAt: string) {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Kolkata', hour: '2-digit', hourCycle: 'h23'}).format(new Date(startsAt)));
+  return hour < 12 ? 'Morning' : hour < 16 ? 'Afternoon' : hour < 20 ? 'Evening' : 'Night';
+}
+/** District writes screens as "AUDI 2" or "SCREEN 1"; show them as "Audi 2", "Screen 1". */
+const screenName = (screen: string) => screen.toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
 
 export function MovieBrowser({compact = false}: {compact?: boolean}) {
   const {cinemas, upcoming: curated} = useSiteContent();
@@ -115,7 +123,13 @@ export function MovieBrowser({compact = false}: {compact?: boolean}) {
       {tab === 'showing' && <label className="language-filter"><span className="sr-only">Filter movies by language</span><select value={activeLanguage} onChange={event => setLanguage(event.target.value)}>{['All languages', ...languages].map(value => <option key={value}>{value}</option>)}</select></label>}
     </div>
     {tab === 'showing' && <div className="show-schedule">
-      <div className="show-dates" role="group" aria-label="Show dates">{availableDates.map(value => <button key={value} className={date === value ? 'selected' : ''} aria-pressed={date === value} onClick={() => setChosenDate(value)}>{dayLabel(value, now)}</button>)}</div>
+      <div className="show-dates" role="group" aria-label="Show dates">{availableDates.map(value => {
+        const count = cachedMovies.reduce((sum, movie) => sum + movie.sessions.filter(show => show.date === value && Date.parse(show.startsAt) > now).length, 0);
+        const label = dayLabel(value, now);
+        return <button key={value} className={date === value ? 'selected' : ''} aria-pressed={date === value} onClick={() => setChosenDate(value)}>
+          <b>{label.includes(',') ? label.split(',')[0] : label}</b><span>{shortDate(value)} · {count} {count === 1 ? 'show' : 'shows'}</span>
+        </button>;
+      })}</div>
       <p className={stale ? 'sync-status stale' : 'sync-status'}>{venue?.lastSuccessAt ? `${stale ? 'Last saved listings' : 'Updated from District'} · ${savedAtLabel(venue.lastSuccessAt)} IST` : unavailable ? 'Listings temporarily unavailable' : 'Fetching the latest shows…'}</p>
       {stale && venue?.lastSuccessAt && <p className="sync-warning">Updates are delayed. Confirm show availability on District.</p>}
     </div>}
@@ -128,7 +142,28 @@ export function MovieBrowser({compact = false}: {compact?: boolean}) {
         <button className="icon-button carousel-arrow" aria-label="Next movies" aria-controls={trackId} disabled={!position.next} onClick={() => slide(1)}><ChevronRight size={20}/></button>
       </div>
     </div>}
-    <div ref={track} id={trackId} className={compact ? 'movie-grid movie-carousel' : 'movie-grid'} role={compact ? 'region' : undefined} aria-roledescription={compact ? 'carousel' : undefined} aria-label={compact ? `${tab === 'showing' ? 'Now showing' : 'Coming soon'} movies` : undefined} tabIndex={compact ? 0 : undefined} onKeyDown={compact ? onKeyDown : undefined}>
+    {!compact && tab === 'showing' && data.length > 0 && <div className="film-list">{data.map(movie => <article className="film-row" key={movie.id}>
+      <button type="button" className="film-poster" onClick={() => setSelected(movie.movie || null)} aria-label={`All showtimes for ${movie.title} at Udayan ${cinema.name}`}>
+        <img src={movie.poster} alt={movie.title + ' movie poster'} loading="lazy" onError={event => { event.currentTarget.onerror = null; if (!event.currentTarget.src.endsWith('/images/udayancinema-logo.png')) event.currentTarget.src = '/images/udayancinema-logo.png'; }}/>
+        <span className={movie.advance ? 'poster-badge advance' : 'poster-badge'}>{movie.advance ? 'ADVANCE' : movie.badge}</span>
+      </button>
+      <div className="film-body">
+        <h3>{movie.title}</h3>
+        <p className="film-meta">{[movie.language, movie.movie?.formats.join(' / '), movie.censor, movie.duration ? runtime(movie.duration) : ''].filter(Boolean).join(' · ')}</p>
+        <div className="film-times" aria-label={`${movie.title} showtimes, ${dayLabel(date, now)}`}>{movie.sessions.map(show => {
+          const soon = Date.parse(show.startsAt) - now < 60 * 60 * 1000;
+          const extra = showLabel(movie, show);
+          return <DistrictLink key={show.id} className="film-time" href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined}
+            aria-label={`${show.time}, ${dayLabel(show.date, now)}${extra ? ', ' + extra : ''}${show.screen ? ', ' + screenName(show.screen) : ''}${show.price ? `, from ₹${show.price}` : ''}: choose seats on District`}>
+            <span className="film-time-top">{soon ? <em>Starts soon</em> : <i>{partOfDay(show.startsAt)}</i>}{extra && <small>{extra}</small>}</span>
+            <b>{show.time}</b>
+            <span className="film-time-sub">{[show.screen ? screenName(show.screen) : '', show.price ? `₹${show.price}` : ''].filter(Boolean).join(' · ') || 'Choose seats'}</span>
+          </DistrictLink>;
+        })}</div>
+        <button type="button" className="film-all" onClick={() => setSelected(movie.movie || null)}>All dates & showtimes<ArrowUpRight size={15} aria-hidden="true"/></button>
+      </div>
+    </article>)}</div>}
+    {(compact || tab !== 'showing') && <div ref={track} id={trackId} className={compact ? 'movie-grid movie-carousel' : 'movie-grid'} role={compact ? 'region' : undefined} aria-roledescription={compact ? 'carousel' : undefined} aria-label={compact ? `${tab === 'showing' ? 'Now showing' : 'Coming soon'} movies` : undefined} tabIndex={compact ? 0 : undefined} onKeyDown={compact ? onKeyDown : undefined}>
       {data.map((movie, i) => {
         const poster = <>
           <img src={movie.poster} alt={movie.title + ' movie poster'} loading="lazy" onError={event => { event.currentTarget.onerror = null; if (!event.currentTarget.src.endsWith('/images/udayancinema-logo.png')) event.currentTarget.src = '/images/udayancinema-logo.png'; }}/>
@@ -148,7 +183,7 @@ export function MovieBrowser({compact = false}: {compact?: boolean}) {
             </DistrictLink>)}</div>}
         </article>;
       })}
-    </div>
+    </div>}
     <div className="listings-note"><span><MapPin size={14}/>{tab === 'showing' ? `Booking at Udayan ${cinema.name}` : `Coming to Udayan ${cinema.name}`}</span><span>{tab === 'showing' ? `Shows refresh from District every ${refreshMinutes} minutes. Tap a showtime to choose seats on District.` : 'Please note that the list of upcoming movies is tentative and subject to change.'}</span></div>
     <ShowtimesDialog movie={selected} venueName={cinema.name} venueUrl={cinema.district} now={now || Date.now()} onClose={() => setSelected(null)}/>
   </>;
