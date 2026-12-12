@@ -27,7 +27,7 @@ export default async function Home() {
   const stats = [
     {value: <YearCounter year={Number(h.heritageYear) || 1946}/>, label: 'Entertaining since'},
     {value: cinemas.length, label: cinemas.length === 1 ? 'Cinema' : 'Cinemas'},
-    {value: '7.1', label: 'Dolby surround'},
+    {value: h.statValue, label: h.statLabel},
   ];
   // The ticker repeats its items so the loop never shows a gap; the copies are hidden from assistive technology.
   const ticker = (hidden: boolean) => <ul className="ticker-list" aria-hidden={hidden || undefined}>

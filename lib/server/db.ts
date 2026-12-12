@@ -33,6 +33,18 @@ const schema = [
   // Rate limits must be shared across serverless instances, so they live here too.
   `CREATE TABLE IF NOT EXISTS attempts (key TEXT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   `CREATE INDEX IF NOT EXISTS attempts_key_at ON attempts (key, at)`,
+  // First-party analytics. No cookies and no IP addresses: a visitor is a daily-rotating hash, a session a random tab ID.
+  `CREATE TABLE IF NOT EXISTS pageviews (
+    id BIGSERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), path TEXT NOT NULL, referrer TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT '', visitor TEXT NOT NULL, session TEXT NOT NULL, device TEXT NOT NULL, browser TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS pageviews_at ON pageviews (at)`,
+  `CREATE TABLE IF NOT EXISTS site_events (
+    id BIGSERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), name TEXT NOT NULL, label TEXT NOT NULL DEFAULT '',
+    path TEXT NOT NULL DEFAULT '', visitor TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS site_events_at ON site_events (at)`,
+  `CREATE TABLE IF NOT EXISTS presence (
+    session TEXT PRIMARY KEY, visitor TEXT NOT NULL, path TEXT NOT NULL, device TEXT NOT NULL, source TEXT NOT NULL DEFAULT '',
+    started_at TIMESTAMPTZ NOT NULL DEFAULT now(), seen_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
 ];
 
 const shared = globalThis as typeof globalThis & {udayanQuery?: Promise<Query>};

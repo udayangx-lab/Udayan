@@ -19,6 +19,7 @@ async function refreshFrom(page: string) {
   back(page, {notice: 'refreshed'});
 }
 export async function refreshNowShowing() {await refreshFrom('/admin/now-showing');}
+export async function refreshFromDashboard() {await refreshFrom('/admin');}
 export async function refreshComingSoon() {await refreshFrom('/admin/coming-soon');}
 
 export async function setAutomaticSync(formData: FormData) {

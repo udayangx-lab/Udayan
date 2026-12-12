@@ -13,6 +13,7 @@ import {SiteContentProvider, useSiteContent} from './site-content';
 import {nav, moreNav, type PublicContent} from '@/lib/data';
 import HeaderMore from './header-more';
 import ShapeDivider from './shape-divider';
+import SiteAnalytics from './site-analytics';
 
 type CinemaState = {index: number; setIndex: (index: number) => void; status: LocationStatus; locate: () => void; position: Position | null};
 const CinemaContext = createContext<CinemaState>({index: 0, setIndex: () => {}, status: 'idle', locate: () => {}, position: null});
@@ -70,6 +71,7 @@ export default function SiteShell({content, children}: {content: PublicContent; 
     return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', key); };
   }, [open]);
   return <SiteContentProvider content={content}><CinemaContext.Provider value={{index, setIndex, status, locate, position}}><LiveListingsProvider><MotionProvider>
+    <SiteAnalytics/>
     <a className="skip-link" href="#main">Skip to content</a>
     <div className="topbar"><div className="container"><span>{content.announcement}</span><span>{cinemas.map((c, i) => <span key={c.id}>{i > 0 && <i/>}{c.name}</span>)}</span></div></div>
     <header className="header" data-floating={floating}>
@@ -89,11 +91,11 @@ export default function SiteShell({content, children}: {content: PublicContent; 
     <footer>
       <ShapeDivider shape="wave" side="top"/>
       <div className="container footer-cta">
-        <div><span className="eyebrow light">TONIGHT AT UDAYAN</span><h2>Your seat is <span>waiting.</span></h2><p>Pick a show and choose your seats on District in under a minute.</p></div>
+        <div><span className="eyebrow light">{content.footer.eyebrow}</span><h2>{content.footer.heading} <span>{content.footer.highlight}</span></h2><p>{content.footer.text}</p></div>
         <div className="footer-cta-actions"><BookingLink className="button white"><Ticket size={17}/>Book tickets</BookingLink><Link className="button outline-light" href="/movies">Now showing<ArrowUpRight size={17}/></Link></div>
       </div>
       <div className="container footer-main">
-        <div className="footer-brand"><Link href="/" className="footer-wordmark">UDAYAN<span>CINEMA</span></Link><p>Great stories. Shared memories.<br/>Your cinema, since 1946.</p><a href={'mailto:' + content.contactEmail}><Mail size={16}/>{content.contactEmail}</a></div>
+        <div className="footer-brand"><Link href="/" className="footer-wordmark">UDAYAN<span>CINEMA</span></Link><p>{content.footer.tagline.split('\n').map((line, i) => <span key={i}>{i > 0 && <br/>}{line}</span>)}</p><a href={'mailto:' + content.contactEmail}><Mail size={16}/>{content.contactEmail}</a></div>
         <div><h3>Explore</h3><Link href="/movies">Now showing</Link><a href="/movies?tab=upcoming">Coming soon</a><Link href="/experience">The experience</Link><Link href="/gallery">Gallery</Link><Link href="/hooghly-river">Along the Hooghly</Link></div>
         <div><h3>More at Udayan</h3><Link href="/about">Our story</Link><Link href="/dpd-cafe">DPD Café</Link><Link href="/advertisement">Advertise with us</Link><Link href="/career">Careers</Link><Link href="/patron-feedback">Patron feedback</Link></div>
         <div className="footer-cinemas"><h3>Find your Udayan</h3>{cinemas.map(c => <div key={c.id}><Link href="/contact">{c.name}<ArrowUpRight size={15}/></Link><a href={'tel:+91' + c.phone}><Phone size={14}/>+91 {c.phone}</a></div>)}</div>

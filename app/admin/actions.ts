@@ -10,7 +10,7 @@ import {saveImage} from '@/lib/server/uploads';
 import {logActivity} from '@/lib/server/activity';
 import {back, emailList, field, isEmail, isUpload, isWebUrl, refreshSite} from '@/lib/server/admin-helpers';
 import {formTypes, isFormType, normalizePhone} from '@/lib/forms';
-import type {UpcomingMovie} from '@/lib/data';
+import {gaPattern, type UpcomingMovie} from '@/lib/data';
 
 export async function login(_previous: {error?: string}, formData: FormData): Promise<{error?: string}> {
   const key = `login:${await clientAddress()}`;
@@ -89,7 +89,13 @@ export async function saveSiteDetails(formData: FormData) {
   if (!isEmail(contactEmail)) back('/admin/site', {error: 'Enter a valid contact email address.'});
   if (facebook && !isWebUrl(facebook)) back('/admin/site', {error: 'The Facebook link must be a full web address, starting with https://.'});
   if (!announcement) back('/admin/site', {error: 'The announcement bar cannot be empty.'});
-  await saveContent({contactEmail, facebook, announcement});
+  const gaId = field(formData, 'gaId', 30).toUpperCase();
+  if (gaId && !gaPattern.test(gaId)) back('/admin/site', {error: 'The Google Analytics ID looks like G-XXXXXXXXXX. Copy it from Admin → Data streams in Google Analytics.'});
+  // Accept either the bare code or the whole <meta name="google-site-verification" content="…"> tag.
+  const pasted = field(formData, 'searchConsole', 300);
+  const searchConsole = (pasted.match(/content=["']([^"']+)["']/)?.[1] || pasted).trim();
+  if (searchConsole && !/^[\w-]{10,100}$/.test(searchConsole)) back('/admin/site', {error: 'Paste the Search Console HTML tag, or just the code inside content="…".'});
+  await saveContent({contactEmail, facebook, announcement, integrations: {gaId, searchConsole}});
   await logActivity(admin, 'Updated site details');
   refreshSite();
   back('/admin/site');

@@ -38,7 +38,7 @@ async function waitForFirstFrame(signal: AbortSignal) {
   ]);
 }
 
-export function CinemaLoaderProvider({children}: {children: ReactNode}) {
+export function CinemaLoaderProvider({children, title = 'The show is about to begin.', caption = 'ENTERTAINING SINCE 1946'}: {children: ReactNode; title?: string; caption?: string}) {
   const pathname = usePathname();
   const [phase, setPhase] = useState<Phase>('loading');
   const [mounted, setMounted] = useState(false);
@@ -135,9 +135,9 @@ export function CinemaLoaderProvider({children}: {children: ReactNode}) {
           <span className="loader-ring"/>
           <img src="/images/udayan-logo-loader.png" alt="" width="260" height="236" fetchPriority="high" decoding="sync"/>
         </div>
-        <p className="loader-title">The show is about to begin.</p>
+        <p className="loader-title">{title}</p>
         <div className="loader-track"><span/></div>
-        <span className="loader-caption">ENTERTAINING SINCE 1946</span>
+        <span className="loader-caption">{caption}</span>
       </div>
       <div className="sr-only" role="status" aria-live="polite">{phase === 'opening' ? 'Your page is ready.' : 'Udayan Cinema. Preparing your page.'}</div>
       {intro && phase === 'loading' && <button className="loader-skip" onClick={dismiss}>Skip intro <span aria-hidden="true">→</span></button>}

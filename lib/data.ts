@@ -19,7 +19,7 @@ export type PageSlug = typeof pageSlugs[number];
 
 export type HomeContent = {
   seoTitle: string; seoDescription: string;
-  heroEyebrow: string; heroHeading: string; heroText: string;
+  heroEyebrow: string; heroHeading: string; heroText: string; statValue: string; statLabel: string;
   strip: IconItem[];
   moviesEyebrow: string; moviesHeading: string;
   featureEyebrow: string; featureHeading: string; featureText: string; featureImage: string; featureImageAlt: string; featureNote: string; featureButton: string;
@@ -38,11 +38,19 @@ export type SiteContent = {
   advertising: {eyebrow: string; heading: string; text: string; image: string; imageAlt: string; formats: Feature[]};
   documents: {advertising: DocumentContent; hooghly: DocumentContent};
   formOptions: {contactTopic: Choice[]; advertisingFormats: Choice[]; cafeEnquiry: Choice[]};
+  footer: {eyebrow: string; heading: string; highlight: string; text: string; tagline: string};
+  loader: {title: string; caption: string};
+  career: {image: string; imageAlt: string; imageCaption: string; eyebrow: string; heading: string; text: string; stepsEyebrow: string; stepsHeading: string; steps: Step[]};
+  /** Google Analytics 4 measurement ID and Search Console verification code; both optional. */
+  integrations: {gaId: string; searchConsole: string};
 };
+export type Step = {id: string; title: string; text: string};
+/** A Google Analytics 4 measurement ID, e.g. G-AB12CD34EF. */
+export const gaPattern = /^G-[A-Z0-9]{4,16}$/;
 
 /** The part of the content the browser needs for the header, footer, picker, booking, and listings. */
-export type PublicContent = Pick<SiteContent, 'announcement' | 'contactEmail' | 'cinemas' | 'upcoming' | 'formOptions'>;
-export const publicContent = ({announcement, contactEmail, cinemas, upcoming, formOptions}: SiteContent): PublicContent => ({announcement, contactEmail, cinemas, upcoming, formOptions});
+export type PublicContent = Pick<SiteContent, 'announcement' | 'contactEmail' | 'cinemas' | 'upcoming' | 'formOptions' | 'footer'>;
+export const publicContent = ({announcement, contactEmail, cinemas, upcoming, formOptions, footer}: SiteContent): PublicContent => ({announcement, contactEmail, cinemas, upcoming, formOptions, footer});
 
 const withIds = <T extends object>(prefix: string, items: T[]) => items.map((item, index) => ({id: `${prefix}-${index + 1}`, ...item}));
 
@@ -69,6 +77,7 @@ export const defaultContent: SiteContent = {
     seoDescription: 'Experience cinema at Udayan, entertaining since 1946. Explore movies, Dolby 7.1 sound, luxury seating and DPD Café in Sheoraphuli and Tarakeswar.',
     heroEyebrow: 'স্বাগতম', heroHeading: 'Some stories\ndeserve a\n*bigger screen.*',
     heroText: 'Find your nearest Udayan, pick a show,\nand choose your seats on District.',
+    statValue: '7.1', statLabel: 'Dolby surround',
     strip: withIds('strip', [{icon: 'projector', text: '2K laser projection'}, {icon: 'sound', text: 'Dolby 7.1 surround'}, {icon: 'seat', text: 'Sit back in luxury'}, {icon: 'coffee', text: 'Good food. Great films.'}]),
     moviesEyebrow: 'LIGHTS DOWN. EXCITEMENT UP.', moviesHeading: 'Your next big-screen escape.',
     featureEyebrow: 'MORE THAN A MOVIE', featureHeading: 'Settle in.\nSwitch off.\n*Feel everything.*',
@@ -178,6 +187,21 @@ export const defaultContent: SiteContent = {
     advertisingFormats: choices('ad-format', ['On-screen advertising', 'Seat branding', 'Entrance branding', 'Standees', 'Backlit posters', 'Digital displays', 'Pamphlet distribution']),
     cafeEnquiry: choices('cafe-enquiry', ['Menu and offers', 'Plan a get-together', 'Celebrate an occasion', 'Something else']),
   },
+  footer: {eyebrow: 'TONIGHT AT UDAYAN', heading: 'Your seat is', highlight: 'waiting.', text: 'Pick a show and choose your seats on District in under a minute.',
+    tagline: 'Great stories. Shared memories.\nYour cinema, since 1946.'},
+  loader: {title: 'The show is about to begin.', caption: 'ENTERTAINING SINCE 1946'},
+  career: {
+    image: '/images/gallery-8.jpg', imageAlt: 'Udayan Cinema’s welcoming lobby', imageCaption: 'GREAT EXPERIENCES START WITH GREAT PEOPLE.',
+    eyebrow: 'MAKE A CAREER WITH US', heading: 'Your next chapter.\nOur shared story.',
+    text: 'Grow with a team that values talent, creativity, and dedication. Bring your skills and enthusiasm to the people behind the Udayan experience.\n\nShare your details, qualifications, and CV using the application form below.',
+    stepsEyebrow: 'BEFORE YOU APPLY', stepsHeading: 'Bring your story with you.',
+    steps: withIds('step', [
+      {title: 'Your contact details', text: 'Have your name and mobile contact details ready so the team can reach you.'},
+      {title: 'Your qualifications', text: 'Share your education, relevant experience, and an optional message.'},
+      {title: 'Your CV', text: 'Attach your current CV as a PDF or Word document, up to 4 MB.'},
+    ]),
+  },
+  integrations: {gaId: '', searchConsole: ''},
 };
 export const nav = [{href:'/movies',label:'Movies'},{href:'/experience',label:'The experience'},{href:'/dpd-cafe',label:'DPD Café'},{href:'/about',label:'Our story'},{href:'/contact',label:'Visit us'}];
 

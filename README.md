@@ -26,6 +26,8 @@ The site runs on one Ubuntu server with everything on it: no Netlify, no Neon, n
 
 The service, timer and nginx files are in `deploy/`. To ship the latest `main`: `sh /srv/udayan/app/deploy/update.sh` (as root). Useful commands: `systemctl status udayan`, `journalctl -u udayan -f`, `systemctl list-timers udayan-sync.timer`, `journalctl -u udayan-sync`.
 
+**Analytics** (Admin → Analytics): first-party, stored in the same PostgreSQL database (`pageviews`, `site_events`, `presence`). `components/site-analytics.tsx` sends a page view per navigation, a ping every 15 seconds while the tab is visible (Live now counts tabs seen in the last 45 seconds), and a note when someone taps to book on District, call, get directions, email, WhatsApp or open the chat. No cookies and no IP addresses: a visitor is a daily-rotating salted hash, so people are counted once a day and cannot be followed across days. Bots and headless browsers are ignored. Rows older than about 13 months are deleted. Google Analytics 4 and Search Console are optional: paste the measurement ID or the Search Console HTML tag under Admin → Site & Google.
+
 **Backups**: the admin panel's **Download backup** exports all records as JSON; on the server, `sudo -u postgres pg_dump udayan > udayan.sql` makes a full database copy.
 
 Checks before a release:

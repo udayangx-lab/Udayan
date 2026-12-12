@@ -93,3 +93,18 @@ export function describeRefresh(result: NonNullable<Awaited<ReturnType<typeof re
   const venues = Object.entries(result.venues).map(([id, venue]) => venue.error ? `${id}: failed (${venue.error})` : `${id}: ${venue.movies.length} movies, ${venue.movies.reduce((sum, movie) => sum + movie.sessions.length, 0)} shows${venue.failedDates?.length ? `, ${venue.failedDates.length} dates kept from the last update` : ''}`);
   return [...venues, result.upcoming.error ? `upcoming: failed (${result.upcoming.error})` : `upcoming: ${result.upcoming.films.length} films`].join('; ');
 }
+
+/** Today's remaining shows per cinema and how fresh the listings are, for the admin dashboard and sidebar. */
+export async function todaySummary() {
+  const feed = await readListings();
+  const now = Date.now(), today = indiaDate();
+  const venues = Object.entries(feed?.venues || {}).map(([id, venue]) => {
+    const films = venue.movies.filter(movie => movie.sessions.some(show => show.date === today && Date.parse(show.startsAt) > now));
+    return {id, films: films.length, shows: films.reduce((sum, movie) => sum + movie.sessions.filter(show => show.date === today && Date.parse(show.startsAt) > now).length, 0),
+      allFilms: venue.movies.length, lastSuccessAt: venue.lastSuccessAt || null, error: venue.error};
+  });
+  const lastSuccess = venues.map(venue => venue.lastSuccessAt).filter(Boolean).sort()[0] || null;
+  return {venues, shows: venues.reduce((sum, venue) => sum + venue.shows, 0), films: new Set((feed ? Object.values(feed.venues) : []).flatMap(venue =>
+    venue.movies.filter(movie => movie.sessions.some(show => show.date === today && Date.parse(show.startsAt) > now)).map(movie => movie.title))).size,
+    lastSuccess, live: Boolean(lastSuccess && now - Date.parse(lastSuccess) < 35 * 60 * 1000)};
+}

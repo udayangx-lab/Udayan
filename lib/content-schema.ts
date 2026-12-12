@@ -42,8 +42,9 @@ export const sections: Section[] = [
   {id: 'home-hero', group: 'Home page', title: 'Hero', description: 'The welcome and booking flow at the top of the home page. The map, steps, and showtimes beside it update automatically.', path: ['home'], preview: '/', fields: [
     text('heroEyebrow', 'Greeting', {max: 80, hint: 'A word in Bengali (such as স্বাগতম) is shown large; English text is shown as a small heading.'}),
     heading('heroHeading', 'Main heading'), area('heroText', 'Introduction', {max: 300, rows: 2, hint: 'Start a new line for a line break.'}),
+    text('statValue', 'Third figure · value', {max: 12, hint: 'Beside “1946” and the number of cinemas, e.g. 7.1.'}), text('statLabel', 'Third figure · label', {max: 30}),
   ]},
-  {id: 'home-strip', group: 'Home page', title: 'Highlights strip', description: 'The row of icons below the hero.', path: ['home'], preview: '/', fields: [
+  {id: 'home-strip', group: 'Home page', title: 'Highlights ticker', description: 'The scrolling red ribbon below the hero. The yellow ribbon above it is filled in automatically.', path: ['home'], preview: '/', fields: [
     {name: 'strip', label: 'Highlights', kind: 'list', itemLabel: 'Highlight', min: 1, max: 6, fields: [{name: 'icon', label: 'Icon', kind: 'icon'}, text('text', 'Text', {max: 60})]},
   ]},
   {id: 'home-sections', group: 'Home page', title: 'Movies, experience & cinemas', description: 'Headings for the movie carousel, the experience feature, and the cinema cards. Cinema photos are edited under Cinemas.', path: ['home'], preview: '/', fields: [
@@ -103,6 +104,19 @@ export const sections: Section[] = [
   documentSection('advertising-brochure', 'Advertising brochure', 'advertising', '/advertisement', 60),
   documentSection('hooghly-book', 'Hooghly River book', 'hooghly', '/hooghly-river', 150),
   {id: 'gallery', group: 'Page content', title: 'Gallery', description: 'The photos on the Gallery page.', path: ['gallery'], preview: '/gallery', fields: [photos(60)]},
+  {id: 'career', group: 'Page content', title: 'Careers', description: 'The photo, introduction and “before you apply” steps above the application form.', path: ['career'], preview: '/career', fields: [
+    image('image', 'Photo'), text('imageAlt', 'Photo description', {max: 160}), text('imageCaption', 'Caption on the photo', {max: 80, optional: true}),
+    text('eyebrow', 'Small heading', {max: 80}), heading('heading', 'Heading'), area('text', 'Introduction', {max: 1200, rows: 5, hint: paragraphsHint}),
+    text('stepsEyebrow', 'Steps · small heading', {max: 80}), text('stepsHeading', 'Steps · heading', {max: 100}),
+    {name: 'steps', label: 'Steps', kind: 'list', itemLabel: 'Step', min: 1, max: 6, fields: [text('title', 'Title', {max: 80}), area('text', 'Text', {max: 240, rows: 2})]},
+  ]},
+  {id: 'footer', group: 'Whole site', title: 'Footer', description: 'The “Your seat is waiting” call to action and the line under the logo, on every page.', path: ['footer'], preview: '/', fields: [
+    text('eyebrow', 'Small heading', {max: 60}), text('heading', 'Heading', {max: 60}), text('highlight', 'Highlighted word(s)', {max: 30, hint: 'Shown in yellow after the heading.'}),
+    text('text', 'Text', {max: 160}), area('tagline', 'Line under the logo', {max: 160, rows: 2, hint: 'Start a new line for a line break.'}),
+  ]},
+  {id: 'loader', group: 'Whole site', title: 'Opening curtains', description: 'The words under the logo while the curtains are closed.', path: ['loader'], preview: '/', fields: [
+    text('title', 'Line under the logo', {max: 60}), text('caption', 'Small caption', {max: 60}),
+  ]},
   {id: 'form-options', group: 'Forms', title: 'Form choices', description: 'The options visitors pick from in the enquiry forms. Past submissions keep the wording they were sent with.', path: ['formOptions'], preview: '/contact', fields: [
     choiceList('contactTopic', 'Contact form · “How can we help?”', 'Shown on the Visit us page.'),
     choiceList('advertisingFormats', 'Advertising form · formats', 'Shown as tick boxes on Advertise with us.'),
