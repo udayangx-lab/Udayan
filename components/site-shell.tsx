@@ -14,6 +14,7 @@ import {nav, moreNav, type PublicContent} from '@/lib/data';
 import HeaderMore from './header-more';
 import ShapeDivider from './shape-divider';
 import SiteAnalytics from './site-analytics';
+import CinemaScene from './cinema-scene';
 
 type CinemaState = {index: number; setIndex: (index: number) => void; status: LocationStatus; locate: () => void; position: Position | null};
 const CinemaContext = createContext<CinemaState>({index: 0, setIndex: () => {}, status: 'idle', locate: () => {}, position: null});
@@ -100,6 +101,7 @@ export default function SiteShell({content, children}: {content: PublicContent; 
         <div><h3>More at Udayan</h3><Link href="/about">Our story</Link><Link href="/dpd-cafe">DPD Café</Link><Link href="/advertisement">Advertise with us</Link><Link href="/career">Careers</Link><Link href="/patron-feedback">Patron feedback</Link></div>
         <div className="footer-cinemas"><h3>Find your Udayan</h3>{cinemas.map(c => <div key={c.id}><Link href="/contact">{c.name}<ArrowUpRight size={15}/></Link><a href={'tel:+91' + c.phone}><Phone size={14}/>+91 {c.phone}</a></div>)}</div>
       </div>
+      <div className="container"><CinemaScene/></div>
       <div className="container footer-bottom"><span>© {new Date().getFullYear()} Udayan Cinema. All rights reserved.</span><span>Made for the love of cinema.</span></div>
     </footer>
     {/* The menu sheet and its scrim sit outside the header so the glass effect's backdrop filter cannot capture them. */}
