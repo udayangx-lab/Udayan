@@ -62,7 +62,7 @@ export function CinemaLoaderProvider({children}: {children: ReactNode}) {
     opening.current = setTimeout(() => {
       shownPhase.current = 'idle';
       setPhase('idle');
-    }, prefersReducedMotion() ? 0 : 860);
+    }, prefersReducedMotion() ? 0 : 900);
   }, []);
 
   const beginNavigation = useCallback(() => {
@@ -127,24 +127,20 @@ export function CinemaLoaderProvider({children}: {children: ReactNode}) {
   return <LoaderContext.Provider value={{isLoading, canReveal: phase !== 'loading', beginNavigation}}>
     <div className="cinema-page" inert={mounted && isLoading} aria-busy={isLoading} data-loader-phase={phase}>{children}</div>
     {isLoading && <div key={sequence} className="cinema-loader" data-phase={phase} data-intro={intro}>
-      <div className="loader-stage" aria-hidden="true"/>
       <div className="loader-curtain loader-curtain-left" aria-hidden="true"/>
       <div className="loader-curtain loader-curtain-right" aria-hidden="true"/>
       <div className="loader-valance" aria-hidden="true"/>
       <div className="loader-content" aria-hidden="true">
-        <div className="loader-brand">UDAYAN<span>C I N E M A</span></div>
-        <div className="film-countdown">
-          <span className="countdown-crosshair horizontal"/><span className="countdown-crosshair vertical"/>
-          <svg className="countdown-ring" viewBox="0 0 200 200"><circle className="ring-track" cx="100" cy="100" r="87"/><circle className="ring-progress" cx="100" cy="100" r="87"/><circle className="ring-inner" cx="100" cy="100" r="76"/></svg>
-          <span className="countdown-digit digit-three">3</span><span className="countdown-digit digit-two">2</span><span className="countdown-digit digit-one">1</span>
+        <div className="loader-badge">
+          <span className="loader-ring"/>
+          <img src="/images/udayan-logo-loader.png" alt="" width="260" height="236" fetchPriority="high" decoding="sync"/>
         </div>
         <p className="loader-title">The show is about to begin.</p>
         <div className="loader-track"><span/></div>
-        <span className="loader-caption">LIGHTS DOWN. UDAYAN ON.</span>
+        <span className="loader-caption">ENTERTAINING SINCE 1946</span>
       </div>
       <div className="sr-only" role="status" aria-live="polite">{phase === 'opening' ? 'Your page is ready.' : 'Udayan Cinema. Preparing your page.'}</div>
       {intro && phase === 'loading' && <button className="loader-skip" onClick={dismiss}>Skip intro <span aria-hidden="true">→</span></button>}
-      <span className="loader-footer" aria-hidden="true">ENTERTAINING SINCE 1946</span>
     </div>}
     <noscript><style>{'.cinema-loader{display:none!important}.cinema-page{visibility:visible!important}'}</style></noscript>
   </LoaderContext.Provider>;

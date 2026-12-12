@@ -703,17 +703,16 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
  .venue-card:hover .venue-image img{transform:scale(1.035)}
 }
 
-/* Opening curtains: red velvet, a scalloped pelmet and a film-leader countdown ===== */
-.cinema-loader{--countdown-speed:300ms;position:fixed;inset:0;z-index:1000;isolation:isolate;display:grid;place-items:center;color:#fff;overflow:hidden;background:transparent}
-.cinema-loader[data-intro="false"]{--countdown-speed:155ms}
-.loader-stage{position:absolute;inset:0;z-index:-2;background:radial-gradient(60% 50% at 50% 42%,#2A0A10,#0C0B0F 75%);transition:opacity .45s ease .3s}
+/* Opening curtains: red velvet, a scalloped pelmet and the Udayan logo ============================
+   No backdrop sits behind the curtains, so when they open they reveal the page itself, never an empty screen. */
+.cinema-loader{position:fixed;inset:0;z-index:1000;isolation:isolate;display:grid;place-items:center;color:#fff;overflow:hidden;background:transparent}
 .loader-curtain{position:absolute;top:0;bottom:0;width:50.5%;z-index:-1;background-color:#B00C22;
  background-image:
   linear-gradient(180deg,rgba(0,0,0,.25),transparent 18%,transparent 70%,rgba(0,0,0,.45)),
   repeating-linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.08) 1.6%,rgba(255,255,255,.14) 3.4%,rgba(255,90,110,.18) 4.2%,rgba(0,0,0,.1) 5.6%,rgba(0,0,0,.42) 7.2%),
   linear-gradient(180deg,#E3122D,#B00C22 55%,#6B0716);
  box-shadow:inset 0 -40px 60px -30px rgba(0,0,0,.5);
- transition:transform 820ms cubic-bezier(.7,0,.2,1),opacity .3s ease .55s}
+ transition:transform 780ms cubic-bezier(.7,0,.2,1)}
 .loader-curtain:after{content:'';position:absolute;top:0;bottom:0;width:22%}
 .loader-curtain-left{left:0;transform-origin:left center}
 .loader-curtain-left:after{right:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.45))}
@@ -723,55 +722,52 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
  background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0,rgba(255,255,255,.1) 2.5%,rgba(0,0,0,.25) 5%),linear-gradient(180deg,#7E0818,#C40F27);
  -webkit-mask:radial-gradient(28px 18px at 50% 0,#000 97%,transparent) 0 100%/56px 18px repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 17px) no-repeat;
  mask:radial-gradient(28px 18px at 50% 0,#000 97%,transparent) 0 100%/56px 18px repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 17px) no-repeat;
- filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));transition:transform 700ms cubic-bezier(.7,0,.2,1) 120ms}
+ filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));transition:transform 600ms cubic-bezier(.7,0,.2,1) 80ms}
 .loader-valance:after{content:'';position:absolute;left:0;right:0;bottom:24px;height:3px;background:linear-gradient(90deg,transparent,rgba(255,214,120,.85) 20%,rgba(255,214,120,.85) 80%,transparent)}
-.loader-content{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;width:calc(100% - 48px);transition:opacity .2s ease,transform .35s ease}
-.loader-content:before{content:'';position:absolute;left:50%;top:50%;width:560px;height:560px;max-width:120vw;transform:translate(-50%,-50%);z-index:-1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 62%);pointer-events:none}
-.loader-brand{font:800 40px/.9 var(--display);letter-spacing:.02em;text-shadow:0 4px 20px rgba(0,0,0,.35)}
-.loader-brand>span{display:block;font:700 11px var(--font);letter-spacing:.5em;margin:12px 0 0;color:var(--sun)}
-.film-countdown{width:188px;aspect-ratio:1;position:relative;display:grid;place-items:center;margin:40px 0 30px;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.28),rgba(0,0,0,.1) 70%)}
-.countdown-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
-.countdown-ring circle{fill:none;stroke-width:1}
-.ring-track{stroke:rgba(255,255,255,.22)}
-.ring-inner{stroke:rgba(255,255,255,.1)}
-.countdown-ring .ring-progress{stroke:var(--sun);stroke-width:3;stroke-linecap:round;stroke-dasharray:546.64;stroke-dashoffset:546.64;animation:film-sweep var(--countdown-speed) linear 3 forwards;filter:drop-shadow(0 0 8px rgba(255,200,30,.75))}
-.countdown-crosshair{position:absolute;background:rgba(255,255,255,.12);pointer-events:none}
-.countdown-crosshair.horizontal{width:116%;height:1px;left:-8%;top:50%}
-.countdown-crosshair.vertical{height:116%;width:1px;top:-8%;left:50%}
-.countdown-digit{position:absolute;font:800 108px/1 var(--display);font-variant-numeric:tabular-nums;opacity:0;transform:translateY(-3px);text-shadow:0 6px 24px rgba(0,0,0,.35)}
-.digit-three{animation:film-number var(--countdown-speed) linear forwards}
-.digit-two{animation:film-number var(--countdown-speed) linear var(--countdown-speed) forwards}
-.digit-one{animation:film-final var(--countdown-speed) linear calc(var(--countdown-speed) * 2) forwards}
-.loader-title{font-size:18px;font-weight:600;margin-bottom:22px}
-.loader-caption{font-size:11px;font-weight:700;letter-spacing:.2em;color:rgba(255,255,255,.7);margin-top:18px}
-.loader-track{width:140px;height:3px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
-.loader-track>span{display:block;width:45%;height:100%;border-radius:3px;background:var(--sun-line);animation:projection-loading 1100ms ease-in-out infinite}
-.loader-skip{position:absolute;right:32px;top:calc(clamp(56px,11vh,104px) + 14px);z-index:1;display:flex;align-items:center;gap:12px;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-size:13px;font-weight:700;transition:background-color .2s,color .2s}
+.loader-content{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:calc(100% - 48px);transition:opacity .22s ease,transform .3s ease}
+/* A soft spotlight on the curtains behind the logo (light only; nothing opaque). */
+.loader-content:before{content:'';position:absolute;left:50%;top:38%;width:640px;height:640px;max-width:140vw;transform:translate(-50%,-50%);z-index:-1;border-radius:50%;background:radial-gradient(circle,rgba(255,236,200,.28),rgba(255,200,150,.08) 40%,rgba(255,255,255,0) 66%);pointer-events:none}
+.loader-badge{position:relative;display:grid;place-items:center;width:188px;height:188px;margin-bottom:30px}
+.loader-badge:before{content:'';position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#FFF3E6 70%);box-shadow:0 22px 50px -14px rgba(0,0,0,.6),0 0 0 6px rgba(255,255,255,.12)}
+.loader-badge>img{position:relative;width:118px;height:auto}
+/* The turning yellow-to-red ring is the loading indicator. */
+.loader-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,200,30,0) 0deg,#FFD23F 70deg,#FF8A1A 150deg,#E3122D 220deg,rgba(227,18,45,0) 300deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));filter:drop-shadow(0 0 8px rgba(255,190,60,.6))}
+.loader-title{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-bottom:20px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.loader-track{width:150px;height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+.loader-track>span{display:block;width:45%;height:100%;border-radius:3px;background:linear-gradient(90deg,#FFD23F,#FF8A1A)}
+.loader-caption{font-size:11px;font-weight:700;letter-spacing:.22em;color:rgba(255,236,200,.85);margin-top:18px}
+.loader-skip{position:absolute;right:32px;top:calc(clamp(56px,11vh,104px) + 14px);z-index:1;display:flex;align-items:center;gap:12px;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-size:13px;font-weight:700;transition:background-color .2s,color .2s,opacity .2s}
 .loader-skip:hover{background:#fff;color:var(--red-deep)}
 .loader-skip:focus-visible{outline:2px solid #fff}
-.loader-footer{position:absolute;bottom:30px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;letter-spacing:.2em;color:rgba(255,255,255,.65);transition:opacity .15s ease}
-/* Between pages the curtains draw closed first, then part again. */
 @media(prefers-reduced-motion:no-preference){
- .cinema-loader[data-intro="false"] .loader-curtain-left{animation:curtain-close-left 420ms cubic-bezier(.3,0,.2,1) both}
- .cinema-loader[data-intro="false"] .loader-curtain-right{animation:curtain-close-right 420ms cubic-bezier(.3,0,.2,1) both}
+ .loader-ring{animation:loader-spin 1.1s linear infinite}
+ .loader-badge{animation:loader-pop 620ms cubic-bezier(.2,1.4,.4,1) both}
+ .loader-badge>img{animation:loader-float 2.4s ease-in-out 620ms infinite}
+ .loader-title{animation:loader-rise 520ms var(--ease) 180ms both}
+ .loader-track,.loader-caption{animation:loader-rise 520ms var(--ease) 300ms both}
+ .loader-track>span{animation:projection-loading 1100ms ease-in-out infinite}
+ /* Between pages the curtains draw closed from the sides first, then the logo appears. */
+ .cinema-loader[data-intro="false"] .loader-curtain-left{animation:curtain-in-left 420ms cubic-bezier(.3,0,.2,1) both}
+ .cinema-loader[data-intro="false"] .loader-curtain-right{animation:curtain-in-right 420ms cubic-bezier(.3,0,.2,1) both}
  .cinema-loader[data-intro="false"] .loader-valance{animation:valance-drop 360ms cubic-bezier(.3,0,.2,1) both}
- .cinema-loader[data-intro="false"] .loader-stage{animation:cinema-backdrop-enter 260ms ease both}
- .cinema-loader[data-intro="false"] .loader-content{animation:cinema-backdrop-enter 260ms ease 200ms both}
+ .cinema-loader[data-intro="false"] .loader-content{animation:cinema-backdrop-enter 240ms ease 260ms both}
 }
-@keyframes curtain-close-left{from{transform:scaleX(.12)}to{transform:none}}
-@keyframes curtain-close-right{from{transform:scaleX(.12)}to{transform:none}}
+@keyframes loader-spin{to{transform:rotate(360deg)}}
+@keyframes loader-pop{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:none}}
+@keyframes loader-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes loader-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes curtain-in-left{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes curtain-in-right{from{transform:translateX(100%)}to{transform:none}}
 @keyframes valance-drop{from{transform:translateY(-105%)}to{transform:none}}
-/* Opening: each curtain gathers into its side, the pelmet lifts away. */
-.cinema-loader[data-phase="opening"]{pointer-events:none}
-.cinema-loader[data-phase="opening"] .loader-curtain{transform:scaleX(.1);opacity:0;animation:none}
-.cinema-loader[data-phase="opening"] .loader-valance{transform:translateY(-110%);animation:none}
-.cinema-loader[data-phase="opening"] .loader-stage{opacity:0}
-.cinema-loader[data-phase="opening"] .loader-content{opacity:0;transform:scale(.94);animation:none}
-.cinema-loader[data-phase="opening"] .loader-footer,.cinema-loader[data-phase="opening"] .loader-skip{opacity:0}
-@keyframes film-sweep{to{stroke-dashoffset:0}}
-@keyframes film-number{0%,90%{opacity:1}100%{opacity:0}}
-@keyframes film-final{0%,100%{opacity:1}}
 @keyframes projection-loading{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
+/* Opening: the logo bows out, the curtains slide off to the sides gathering as they go, the pelmet lifts away. */
+.cinema-loader[data-phase="opening"]{pointer-events:none}
+.cinema-loader[data-phase="opening"] .loader-content{opacity:0;transform:scale(.92);animation:none}
+.cinema-loader[data-phase="opening"] .loader-curtain{animation:none}
+.cinema-loader[data-phase="opening"] .loader-curtain-left{transform:translateX(-100%) scaleX(.55)}
+.cinema-loader[data-phase="opening"] .loader-curtain-right{transform:translateX(100%) scaleX(.55)}
+.cinema-loader[data-phase="opening"] .loader-valance{transform:translateY(-110%);animation:none}
+.cinema-loader[data-phase="opening"] .loader-skip{opacity:0}
 
 /* Menu sheet (1100px and below) and phone bottom navigation =============== */
 .mobile-scrim,.mobile-menu-shell,.bottom-nav{display:none}
@@ -966,9 +962,9 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
  .book-dialog-footer{flex-wrap:wrap;justify-content:center;gap:12px}
  .book-zoom-frame,.book-zoom-frame>img{max-height:calc(100dvh - 230px)}
  .icon-button{width:44px;height:44px}
- .loader-brand{font-size:32px}
- .film-countdown{width:156px;margin:34px 0 28px}
- .countdown-digit{font-size:88px}
+ .loader-badge{width:156px;height:156px;margin-bottom:24px}
+ .loader-badge>img{width:96px}
+ .loader-title{font-size:17px}
  .loader-skip{right:16px;font-size:12px}
  .inline-cta .button{width:100%}
  /* App-style bottom navigation */
@@ -987,9 +983,6 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*:before,*:after{transition:none!important;animation:none!important}
- .cinema-loader .countdown-digit{display:none}
- .cinema-loader .digit-one{display:block;opacity:1}
- .countdown-ring .ring-progress{stroke-dashoffset:0}
  .loader-track>span{width:100%}
  .cinema-loader[data-phase="opening"]{display:none}
  .book-turn{display:none}
