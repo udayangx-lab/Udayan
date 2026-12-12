@@ -1,0 +1,24 @@
+# The website: Next.js on 127.0.0.1:3000, behind nginx. Install: /etc/systemd/system/udayan.service
+[Unit]
+Description=Udayan Cinema website
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=udayan
+Group=udayan
+WorkingDirectory=/srv/udayan/app
+EnvironmentFile=/srv/udayan/.env
+Environment=NODE_ENV=production
+ExecStart=/srv/udayan/app/node_modules/.bin/next start -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/udayan/app/.next
+
+[Install]
+WantedBy=multi-user.target

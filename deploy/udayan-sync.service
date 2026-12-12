@@ -1,0 +1,11 @@
+# One District showtimes sync through the site's protected cron route. Run by udayan-sync.timer.
+[Unit]
+Description=Udayan Cinema: sync showtimes from District
+After=udayan.service
+Requires=udayan.service
+
+[Service]
+Type=oneshot
+User=udayan
+EnvironmentFile=/srv/udayan/.env
+ExecStart=/bin/sh -c 'curl -fsS --max-time 120 -H "Authorization: Bearer $CRON_SECRET" http://127.0.0.1:3000/api/cron/listings'

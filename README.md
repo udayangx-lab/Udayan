@@ -12,25 +12,21 @@ cp .env.example .env.local   # set ADMIN_PASSWORD; leave DATABASE_URL empty to u
 npm run dev
 ```
 
-Open http://localhost:3000 and sign in to http://localhost:3000/admin as **admin** with `ADMIN_PASSWORD`. Without `DATABASE_URL`, development uses PGlite, a real Postgres engine embedded in Node, stored in `storage/pglite` (ignored by Git). To work against Neon instead, put a Neon connection string (ideally a separate Neon branch) in `DATABASE_URL`.
+Open http://localhost:3000 and sign in to http://localhost:3000/admin as **admin** with `ADMIN_PASSWORD`. Without `DATABASE_URL`, development uses PGlite, a real Postgres engine embedded in Node, stored in `storage/pglite` (ignored by Git). To work against a PostgreSQL server instead, put its connection string in `DATABASE_URL`.
 
-## Deploy to Netlify with Neon
+## Hosting: our own VPS
 
-1. In Netlify, **Add new site → Import an existing project**, and pick this GitHub repository. `netlify.toml` sets the build (`npm run build`, Node 22), and Netlify's Next.js runtime is applied automatically.
-2. In **Site configuration → Environment variables**, add:
-   - `DATABASE_URL`: the Neon connection string for the `production` branch of project `gentle-forest-41793472` (Neon console → Connect, or `npx neon@latest connection-string production --project-id gentle-forest-41793472`). If you connect Neon through Netlify's own integration instead, it sets `NETLIFY_DATABASE_URL`, which also works.
-   - `ADMIN_PASSWORD`, `RESEND_API_KEY`, `RESEND_FROM`, `ADMIN_EMAIL`, `SITE_URL` (your Netlify or custom domain), and `CRON_SECRET` (see `.env.example`).
-3. Deploy. The tables are created on the first request, and the first showtimes request fetches District.
-4. Sign in at `/admin` as **admin**, create personal staff accounts, set email recipients, and send a test email.
+The site runs on one Ubuntu server with everything on it: no Netlify, no Neon, no other hosting service.
 
-On Netlify, `netlify/functions/refresh-listings.mjs` is a scheduled function that calls `/api/cron/listings` every 30 minutes (published production deploys only). On Vercel, `vercel.json` does the same with Vercel Cron; add Neon under Project → Storage and the same environment variables.
+- **App**: Next.js (`next start`) on `127.0.0.1:3000`, run by systemd as `udayan.service` (user `udayan`, code in `/srv/udayan/app`).
+- **Web server**: nginx in front, with a free Let's Encrypt certificate from certbot for `udayancinema.com` and `www.udayancinema.com` (renews automatically).
+- **Database**: PostgreSQL on the same server, reachable only from the server itself. It holds submissions, website content, settings, staff accounts, activity, rate limits, the showtimes feed, and uploaded files (CVs are private; photos are public under `/media/…`).
+- **Showtimes**: `udayan-sync.timer` calls `/api/cron/listings` every 30 minutes, protected by `CRON_SECRET`. Only the timer talks to District: visitors are always served the stored listings. If a sync fails, the last saved shows stay on the site (past shows drop off by themselves) with a note to confirm on District. A lease row prevents overlapping refreshes.
+- **Settings**: `/srv/udayan/.env` (readable by root and the app only): `DATABASE_URL`, `ADMIN_PASSWORD`, `CRON_SECRET`, `SITE_URL`, and optionally `RESEND_API_KEY`, `RESEND_FROM`, `ADMIN_EMAIL`, `ADMIN_SESSION_SECRET` (see `.env.example`).
 
-Where things live:
+The service, timer and nginx files are in `deploy/`. To ship the latest `main`: `sh /srv/udayan/app/deploy/update.sh` (as root). Useful commands: `systemctl status udayan`, `journalctl -u udayan -f`, `systemctl list-timers udayan-sync.timer`, `journalctl -u udayan-sync`.
 
-- **Neon Postgres**: submissions, website content, settings, staff accounts, activity, rate limits, the showtimes feed, and uploaded files (CVs are private; photos are public under `/media/…` with permanent cache headers, so Vercel's CDN serves repeat requests).
-- **Showtimes**: a Netlify scheduled function (or Vercel Cron) calls `/api/cron/listings` every 30 minutes, protected by `CRON_SECRET`. Only the schedule talks to District: visitors are always served the stored listings. If a sync fails, the last saved shows stay on the site (past shows drop off by themselves) with a note to confirm on District. A lease row prevents overlapping refreshes.
-- **Limits**: serverless functions accept request bodies of a few MB (4.5 MB on Vercel, 6 MB on Netlify), so CVs are limited to 4 MB and photos (3 MB each) upload one at a time.
-- **Backups**: Neon keeps point-in-time history (restore from the Neon console). The admin panel's **Download backup** exports all records as JSON.
+**Backups**: the admin panel's **Download backup** exports all records as JSON; on the server, `sudo -u postgres pg_dump udayan > udayan.sql` makes a full database copy.
 
 Checks before a release:
 
@@ -144,6 +140,6 @@ Visit `/admin`. The server owner signs in with the login **admin** and `ADMIN_PA
 - **Cinemas** (including each cinema's home-page photo), and **Site details** as before.
 - **Email**: notification recipients (default and per form), test emails, and an **automatic reply** to visitors who leave an email address. The reply has `{name}`, `{reference}`, and `{form}` placeholders, can be turned on per form, and is sent with reply-to set to the public contact email.
 - **Staff accounts**: add people with a role and temporary password, rename them, change their role, deactivate, reset passwords, or delete. There must always be an active owner. Each person can change their own password under **My account**.
-- **Activity & backup**: a log of every sign-in and change (who, what, when), and a **Download backup** button that exports every record as JSON (Neon's point-in-time restore covers files too).
+- **Activity & backup**: a log of every sign-in and change (who, what, when), and a **Download backup** button that exports every record as JSON (a `pg_dump` on the server also covers files).
 
 Edits appear on the public site on the next page load. Anything not yet edited uses the defaults in `lib/data.ts`. Book pages must be uploaded as JPG, PNG, or WebP images (up to 3 MB each); convert a PDF to page images before uploading. Edited form choices apply immediately to new submissions, and past submissions keep the wording they were sent with.

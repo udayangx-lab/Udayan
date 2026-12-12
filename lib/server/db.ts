@@ -1,13 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-// Production (Netlify or Vercel): Neon Postgres over HTTP, from DATABASE_URL (or the variable set by the
-// Netlify or Vercel Neon integration).
+// Production (the VPS): PostgreSQL on the same server, from DATABASE_URL, through the standard `pg` driver.
 // Local development and tests: PGlite, a real Postgres engine embedded in Node, stored in storage/pglite.
 type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
 
 const connectionString = () => process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL || process.env.POSTGRES_URL || '';
-export const usingNeon = () => Boolean(connectionString());
+export const usingPostgres = () => Boolean(connectionString());
 
 const schema = [
   `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
@@ -40,13 +39,15 @@ const shared = globalThis as typeof globalThis & {udayanQuery?: Promise<Query>};
 
 async function connect(): Promise<Query> {
   let run: Query;
-  if (usingNeon()) {
-    const {neon} = await import('@neondatabase/serverless');
-    const sql = neon(connectionString());
-    run = async (text, params = []) => await sql.query(text, params) as never;
+  if (usingPostgres()) {
+    const {Pool} = await import('pg');
+    // A small pool is plenty for one Node process; localhost connections need no TLS.
+    const pool = new Pool({connectionString: connectionString(), max: 10, idleTimeoutMillis: 30000});
+    pool.on('error', error => console.error('[db]', error.message));
+    run = async (text, params = []) => (await pool.query(text, params)).rows as never;
   } else {
     // Serverless hosts have no lasting disk, so the embedded database must never run there.
-    if (process.env.NETLIFY || process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) throw new Error('DATABASE_URL is not set. Add your Neon connection string to the site’s environment variables, then redeploy.');
+    if (process.env.NETLIFY || process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) throw new Error('DATABASE_URL is not set. Add the PostgreSQL connection string to the site’s environment.');
     const {PGlite} = await import('@electric-sql/pglite');
     const directory = path.resolve(process.env.DATA_DIR || 'storage', 'pglite');
     // storage/ is not in Git, so a fresh clone has to create it.
