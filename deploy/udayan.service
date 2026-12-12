@@ -13,6 +13,8 @@ EnvironmentFile=/srv/udayan/.env
 Environment=NODE_ENV=production
 ExecStart=/srv/udayan/app/node_modules/.bin/next start -H 127.0.0.1 -p 3000
 Restart=always
+# Node exits with 143 when systemd stops it for a restart; that is a normal stop, not a failure.
+SuccessExitStatus=143
 RestartSec=3
 NoNewPrivileges=true
 PrivateTmp=true
