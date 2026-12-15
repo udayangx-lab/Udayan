@@ -24,6 +24,8 @@ export function siteAnswer(question:string, understood:string, c:SiteContent, la
   if (/\bpark\b|parking|two.wheeler|four.wheeler|car park|পার্কিং|पार्किंग/.test(q)) return result('contact',venueLines('parking'));
   if (/\b(phone|call|number|contact|email)\b/.test(q) && !/ticket number/.test(q)) return result('contact',venueLines('phone')+'\n'+c.contactEmail);
   if (/\b(address|directions?|reach|located)\b|ঠিকানা|पता/.test(q) && !/cafe|café/.test(q)) return result('contact',venueLines('address'));
+  if (/\b(jobs?|careers?|vacanc(?:y|ies)|hiring|recruit\w*|job openings?|openings|apply for (?:a )?(?:job|work|post))\b|চাকরি|চাকরী|নিয়োগ|কাজের সুযোগ|नौकरी|भर्ती|वैकेंसी|रोज़गार|रोजगार/.test(q))
+    return result('career',local('','ওয়েবসাইটের তথ্য (ইংরেজিতে)\n','वेबसाइट की जानकारी (अंग्रेज़ी में)\n')+c.career.text+'\n'+c.career.steps.map(s=>'• '+s.title+' · '+s.text).join('\n'));
   const entries:{page:PageSlug;text:string;tags:string;direct:boolean}[]=[];
   const add=(page:PageSlug,text:string,tags:string,direct=false)=>{if(text.trim())entries.push({page,text,tags,direct})};
   for(const f of c.contact.faq) add('contact',f.answer,f.question,true);
@@ -63,6 +65,6 @@ export function siteAnswer(question:string, understood:string, c:SiteContent, la
     if(points>top && (hits.some(w=>e.keys.includes(w)) || hits.length>=2)){best=e;top=points}
   }
   if(!best || top<4) return null;
-  const faqExact=best.direct && (question.trim().toLowerCase()===best.tags.toLowerCase() || /how (?:do i|to) book|without.*ticket|without.*movie|ticket prices|menu|offers/.test(q));
+  const faqExact=best.direct && (question.trim().toLowerCase()===best.tags.toLowerCase() || /how (?:do i|to|can i) book|(?:कैसे|किस तरह|কিভাবে|কীভাবে|কি ভাবে|কী ভাবে|kaise|kivabe|kibhabe|kibhave)(?:\s+\S+)?\s+book|without.*ticket|without.*movie|ticket prices|menu|offers/.test(q));
   return result(best.page,local('','ওয়েবসাইটের তথ্য (ইংরেজিতে)\n','वेबसाइट की जानकारी (अंग्रेज़ी में)\n')+best.text,faqExact);
 }

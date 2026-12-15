@@ -115,7 +115,8 @@ function findFilm(text:string,list:Movie[]):Movie|undefined{
    const hit=tw.filter(w=>{const sk=skeleton(w);return q.some((x,i)=>x===w||(w.length>=5&&lev(x,w)<=(w.length>=8?2:1))||(sk.length>=3&&(qs[i]===sk||(sk.length>=5&&lev(qs[i],sk)<=1))))});
    s=hit.length/tw.length;if(hit.length===1&&tw.length>1&&hit[0].length<5)s*=.5;
    // whole-title sound match across the words the customer said ("sadhak bamakhapa", "রামায়ণ", "रामायण")
-   const whole=skeleton(m.title);if(whole.length>=4)for(let i=0;i<q.length;i++)for(let n=1;n<=Math.min(4,q.length-i);n++){const sk=qs.slice(i,i+n).join('');if(sk&&lev(sk,whole)<=Math.max(1,Math.floor(whole.length/6)))s=Math.max(s,.95)}}
+   // Short sound-shapes must match exactly: "करें" (krn) is one letter from "Hero Ki Horrorine" (rkrn).
+   const whole=skeleton(m.title);if(whole.length>=4)for(let i=0;i<q.length;i++)for(let n=1;n<=Math.min(4,q.length-i);n++){const sk=qs.slice(i,i+n).join('');if(sk&&(sk===whole||(whole.length>=6&&lev(sk,whole)<=Math.max(1,Math.floor(whole.length/6)))))s=Math.max(s,.95)}}
   if(s<.8){const tw=title.split(' ').filter(w=>w.length>=4&&!COMMON.has(w));
    if(tw.some(w=>(distinct.get(w)||0)===1&&q.some((x,i)=>x===w||(w.length>=6&&lev(x,w)<=1)||(w.length>=6&&skeleton(w).length>=3&&qs[i]===skeleton(w)))))s=Math.max(s,.8)}
   if(s>=.6&&(!best||s>best.s))best={m,s}}
@@ -228,8 +229,11 @@ function browse(o:{scope:Venue[];single?:Venue;where:[string,string,string];stat
  const low=(x:{shows:Tagged[]})=>Math.min(...x.shows.map(e=>e.price??1e9));
  if(f.cheapest)films.sort((a,b)=>low(a)-low(b));
  const tomorrow=addDays(today,1);const pn=state.part?PART_NAME[lang][state.part]:'';
- const when=lang==='en'?(!state.day?(state.part?`this ${state.part}`:'now'):state.day===today?(state.part==='night'?'tonight':state.part?`this ${state.part}`:'today'):(state.day===tomorrow?'tomorrow':`on ${dayLabel(state.day,today,'en')}`)+(state.part?` ${state.part}`:''))
-  :(!state.day?(pn?`${L(lang,'','আজ','आज')} ${pn}`:L(lang,'','এখন','अभी')):`${dayLabel(state.day,today,lang)}${pn?' '+pn:''}`);
+ // With no day named, "evening" can list tomorrow's evening shows too: then the heading says "in the evening", not "this evening".
+ const onlyToday=films.every(x=>x.shows.every(e=>istKey(e.start)===today));
+ const anyDay=(p:Part)=>L(lang,p==='night'?'at night':`in the ${p}`,{morning:'সকালে',afternoon:'দুপুরে',evening:'সন্ধ্যায়',night:'রাতে'}[p],{morning:'सुबह',afternoon:'दोपहर को',evening:'शाम को',night:'रात को'}[p]);
+ const when=lang==='en'?(!state.day?(state.part?(onlyToday?(state.part==='night'?'tonight':`this ${state.part}`):anyDay(state.part)):'now'):state.day===today?(state.part==='night'?'tonight':state.part?`this ${state.part}`:'today'):(state.day===tomorrow?'tomorrow':`on ${dayLabel(state.day,today,'en')}`)+(state.part?` ${state.part}`:''))
+  :(!state.day?(pn?(onlyToday?`${L(lang,'','আজ','आज')} ${pn}`:anyDay(state.part!)):L(lang,'','এখন','अभी')):`${dayLabel(state.day,today,lang)}${pn?' '+pn:''}`);
  const g=f.genre?GENRE_NAME[f.genre]:undefined;
  const kind=[f.fresh?L(lang,'new','নতুন','नई'):'',f.family?L(lang,'family-friendly','পরিবারের সঙ্গে দেখার মতো','परिवार के साथ देखने लायक'):'',f.language?L(lang,f.language[0],f.language[1],f.language[2]):'',g?L(lang,...g):'',f.format||''].filter(Boolean).join(' ');
  const facts=(x:{meta?:Movie;shows:Tagged[]})=>[langNames(x.meta?.language||x.shows[0].language,lang),x.meta?.censor].filter(Boolean).join(' · ');
