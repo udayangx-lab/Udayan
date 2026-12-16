@@ -105,10 +105,13 @@ async function record(postId: number) {
 
 function voiceSegments(segments: Segment[], voice: string) {
   return new Promise<{bytes: Buffer; durationMs: number}>((resolve, reject) => {
-    const child = spawn(process.execPath, [join(process.cwd(), 'scripts/narrate.mjs')], {cwd: process.cwd(), env: process.env, stdio: ['pipe', 'pipe', 'pipe']});
+    // Its own process group, so stopping it also stops the llama-server it starts for Svara voices.
+    const child = spawn(process.execPath, [join(process.cwd(), 'scripts/narrate.mjs')], {cwd: process.cwd(), env: process.env, stdio: ['pipe', 'pipe', 'pipe'], detached: true});
     try { if (child.pid) setPriority(child.pid, 15); } catch {}
+    const kill = () => { try { if (child.pid) process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); } };
     const out: Buffer[] = []; let log = '';
-    const timer = setTimeout(() => child.kill('SIGKILL'), 30 * 60 * 1000);
+    // Svara on a 4-core CPU takes about six times a post's length; a 15-minute post needs well over an hour.
+    const timer = setTimeout(kill, 4 * 60 * 60 * 1000);
     child.stdout.on('data', chunk => out.push(chunk));
     child.stderr.on('data', chunk => { log = (log + chunk).slice(-4000); });
     child.on('error', error => { clearTimeout(timer); reject(error); });

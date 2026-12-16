@@ -44,7 +44,7 @@ export const defaultSeo: SeoSettings = {
     intro: 'Film news, release guides, behind-the-scenes stories and everything happening at Udayan in Sheoraphuli and Tarakeswar.',
     description: 'Movie news, new release guides and stories from Udayan Cinema, Hooghly’s movie theatre since 1946, in Sheoraphuli and Tarakeswar.',
     perPage: 9,
-    voice: 'hf_alpha',
+    voice: 'svara_en_female',
   },
   pages: {},
   robots: '',

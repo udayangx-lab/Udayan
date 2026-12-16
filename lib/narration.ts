@@ -6,11 +6,10 @@ import {nodeText, type DocNode, type Post} from './blog';
 export type Segment = {text: string; pause: number; speed?: number};
 export const narrationVersion = 1; // bump when the script rules change, so every post is re-voiced
 
+// svara_* voices are Svara-TTS (Indian English, trained on Indian studio recordings); the rest are Kokoro.
 export const narrationVoices = [
-  {id: 'hf_alpha', name: 'Alpha', note: 'Female voice, Indian English'},
-  {id: 'hf_beta', name: 'Beta', note: 'Female voice, Indian English'},
-  {id: 'hm_omega', name: 'Omega', note: 'Male voice, Indian English'},
-  {id: 'hm_psi', name: 'Psi', note: 'Male voice, Indian English'},
+  {id: 'svara_en_female', name: 'Svara female', note: 'Professional Indian English (recommended)'},
+  {id: 'svara_en_male', name: 'Svara male', note: 'Professional Indian English'},
   {id: 'af_heart', name: 'Heart', note: 'Warm female voice, American English (most natural)'},
   {id: 'af_bella', name: 'Bella', note: 'Lively female voice, American English'},
   {id: 'bf_emma', name: 'Emma', note: 'Clear female voice, British English'},
@@ -19,7 +18,7 @@ export const narrationVoices = [
   {id: 'bm_george', name: 'George', note: 'Calm male voice, British English'},
 ] as const;
 export type NarrationVoice = typeof narrationVoices[number]['id'];
-export const defaultVoice: NarrationVoice = 'hf_alpha';
+export const defaultVoice: NarrationVoice = 'svara_en_female';
 export const isVoice = (value: unknown): value is NarrationVoice => narrationVoices.some(voice => voice.id === value);
 
 const ordinals = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];

@@ -1,31 +1,39 @@
 #!/usr/bin/env node
 // Blog narration worker. Reads a job (JSON) on stdin and writes an MP3 to stdout.
-// The voice is Kokoro-82M (Apache-2.0, https://huggingface.co/hexgrad/Kokoro-82M), run on the CPU
-// through kokoro-js, so it costs nothing per post. The website starts this as a low-priority child
-// process; it never runs inside the web server itself.
+// Two free, open voices, both run on this machine's CPU so they cost nothing per post:
+// * Svara-TTS (Apache-2.0), Indian English, for voices named svara_* (scripts/lib/svara.mjs). Needs llama.cpp.
+// * Kokoro-82M (Apache-2.0, https://huggingface.co/hexgrad/Kokoro-82M) through kokoro-js, for the American and
+//   British voices.
+// The website starts this as a low-priority child process; it never runs inside the web server itself.
 //
-//   node scripts/narrate.mjs --prefetch      download the model once (done on deploy)
-//   echo '{"voice":"af_heart","segments":[{"text":"Hello.","pause":300}]}' | node scripts/narrate.mjs > out.mp3
+//   node scripts/narrate.mjs --prefetch      download the models once (done on deploy)
+//   echo '{"voice":"svara_en_female","segments":[{"text":"Hello.","pause":300}]}' | node scripts/narrate.mjs > out.mp3
 import {join} from 'node:path';
+import * as svara from './lib/svara.mjs';
 
 // stdout carries the MP3; anything a library prints goes to stderr instead.
 console.log = console.info = (...args) => console.error(...args);
 
 const cacheDir = process.env.NARRATOR_CACHE || join(process.cwd(), '.models');
-const transformers = await import('@huggingface/transformers');
-const env = transformers.env ?? transformers.default?.env;
-env.cacheDir = cacheDir;
-const {KokoroTTS} = await import('kokoro-js');
-const {phonemize} = await import('phonemizer');
+const svaraDir = join(cacheDir, 'svara');
 const {Mp3Encoder} = await import('@breezystack/lamejs');
 
 const modelId = 'onnx-community/Kokoro-82M-v1.0-ONNX';
-const rate = 24000;
-const load = () => KokoroTTS.from_pretrained(modelId, {dtype: 'fp32', device: 'cpu'});
+const rate = 24000; // both voices speak at 24 kHz
+let phonemize;
+async function loadKokoro() {
+  const transformers = await import('@huggingface/transformers');
+  const env = transformers.env ?? transformers.default?.env;
+  env.cacheDir = cacheDir;
+  const {KokoroTTS} = await import('kokoro-js');
+  ({phonemize} = await import('phonemizer'));
+  return KokoroTTS.from_pretrained(modelId, {dtype: 'fp32', device: 'cpu'});
+}
 
 if (process.argv.includes('--prefetch')) {
-  await load();
-  console.error(`Narration model ready in ${cacheDir}`);
+  await loadKokoro();
+  await svara.prefetch(svaraDir);
+  console.error(`Narration models ready in ${cacheDir}`);
   process.exit(0);
 }
 
@@ -102,7 +110,11 @@ function trim(samples) {
   while (start < end && Math.abs(samples[start]) < 0.003) start++;
   while (end > start && Math.abs(samples[end - 1]) < 0.003) end--;
   const pad = Math.round(rate * 0.025);
-  return samples.subarray(Math.max(0, start - pad), Math.min(samples.length, end + pad));
+  const out = samples.slice(Math.max(0, start - pad), Math.min(samples.length, end + pad));
+  // A short fade at both ends, so lines never start or stop with a click.
+  const fade = Math.min(Math.round(rate * 0.008), out.length >> 1);
+  for (let i = 0; i < fade; i++) { const g = i / fade; out[i] *= g; out[out.length - 1 - i] *= g; }
+  return out;
 }
 function mp3(chunks, total) {
   const encoder = new Mp3Encoder(1, rate, 64);
@@ -124,20 +136,33 @@ const input = await new Promise((resolve, reject) => {
   process.stdin.on('data', chunk => data += chunk).on('end', () => resolve(data)).on('error', reject);
 });
 const job = JSON.parse(input);
-const voice = job.voice || 'af_heart';
-// British and Indian voices both speak non-rhotic English, so they share the British phonemes.
-const british = /^[bh]/.test(voice);
+const voice = job.voice || 'svara_en_female';
+const british = /^b/.test(voice);
 const started = Date.now();
-const tts = await load();
+let speak, close = () => {};
+if (voice in svara.speakers) {
+  // Svara reads plain text and says Indian names naturally, so it gets the text, not phonemes. It has no speed
+  // control; punctuation and the pauses between lines carry the rhythm.
+  const engine = await svara.load(svaraDir);
+  speak = segment => engine.say(segment.text.replace(/[‘’]/g, "'").replace(/[“”«»]/g, '"'), voice);
+  close = engine.close;
+} else {
+  const tts = await loadKokoro();
+  speak = async segment => {
+    const ids = tts.tokenizer(await phonemes(segment.text, british), {truncation: true}).input_ids;
+    return (await tts.generate_from_ids(ids, {voice, speed: segment.speed || 1})).audio;
+  };
+}
+process.on('exit', () => close());
+for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { close(); process.exit(1); });
 const chunks = []; let total = 0;
 for (const [index, segment] of job.segments.entries()) {
-  const ids = tts.tokenizer(await phonemes(segment.text, british), {truncation: true}).input_ids;
-  const audio = await tts.generate_from_ids(ids, {voice, speed: segment.speed || 1});
-  const speech = trim(audio.audio);
+  const speech = trim(await speak(segment));
   const gap = new Float32Array(Math.round(rate * (segment.pause ?? 250) / 1000));
   chunks.push(speech, gap); total += speech.length + gap.length;
   if (index % 10 === 0) console.error(`narrate: ${index + 1}/${job.segments.length}`);
 }
+close();
 const {bytes, durationMs} = mp3(chunks, total);
 console.error(`narrate: done ${JSON.stringify({durationMs, bytes: bytes.length, seconds: Math.round((Date.now() - started) / 1000)})}`);
 process.stdout.write(bytes, () => process.exit(0));
