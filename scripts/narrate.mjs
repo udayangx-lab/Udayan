@@ -8,6 +8,8 @@
 //
 //   node scripts/narrate.mjs --prefetch      download the models once (done on deploy)
 //   echo '{"voice":"svara_en_female","segments":[{"text":"Hello.","pause":300}]}' | node scripts/narrate.mjs > out.mp3
+import {createHash} from 'node:crypto';
+import {mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, utimesSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import * as svara from './lib/svara.mjs';
 
@@ -139,30 +141,63 @@ const job = JSON.parse(input);
 const voice = job.voice || 'svara_en_female';
 const british = /^b/.test(voice);
 const started = Date.now();
+
+// Every finished line is kept on disk (16-bit, 24 kHz), keyed by voice and text. A restart of the website (a deploy)
+// then resumes a recording instead of starting over, and editing a post re-voices only the lines that changed.
+// Lines unused for 45 days are removed.
+const partsDir = process.env.NARRATION_PARTS || join(process.cwd(), '.next', 'cache', 'narration');
+mkdirSync(partsDir, {recursive: true});
+for (const name of readdirSync(partsDir)) {
+  try { if (Date.now() - statSync(join(partsDir, name)).mtimeMs > 45 * 864e5) unlinkSync(join(partsDir, name)); } catch {}
+}
+const partFile = segment => join(partsDir, createHash('sha256').update(`${voice}\n${segment.speed || 1}\n${segment.text}`).digest('hex').slice(0, 32) + '.pcm');
+function readPart(file) {
+  try {
+    const raw = readFileSync(file);
+    const now = new Date(); utimesSync(file, now, now);
+    const ints = new Int16Array(raw.buffer, raw.byteOffset, raw.length >> 1), out = new Float32Array(ints.length);
+    for (let i = 0; i < ints.length; i++) out[i] = ints[i] / 32767;
+    return out;
+  } catch { return null; }
+}
+function writePart(file, samples) {
+  const ints = new Int16Array(samples.length);
+  for (let i = 0; i < samples.length; i++) ints[i] = Math.max(-32768, Math.min(32767, Math.round(samples[i] * 32767)));
+  writeFileSync(file + '.tmp', Buffer.from(ints.buffer)); renameSync(file + '.tmp', file);
+}
+
+// The voice model loads only when a line isn't on disk yet, so a fully kept post never starts it.
 let speak, close = () => {};
-if (voice in svara.speakers) {
-  // Svara reads plain text and says Indian names naturally, so it gets the text, not phonemes. It has no speed
-  // control; punctuation and the pauses between lines carry the rhythm.
-  const engine = await svara.load(svaraDir);
-  speak = segment => engine.say(segment.text.replace(/[‘’]/g, "'").replace(/[“”«»]/g, '"'), voice);
-  close = engine.close;
-} else {
-  const tts = await loadKokoro();
-  speak = async segment => {
-    const ids = tts.tokenizer(await phonemes(segment.text, british), {truncation: true}).input_ids;
-    return (await tts.generate_from_ids(ids, {voice, speed: segment.speed || 1})).audio;
-  };
+async function engine() {
+  if (speak) return speak;
+  if (voice in svara.speakers) {
+    // Svara reads plain text and says Indian names naturally, so it gets the text, not phonemes. It has no speed
+    // control; punctuation and the pauses between lines carry the rhythm.
+    const model = await svara.load(svaraDir);
+    close = model.close;
+    speak = segment => model.say(segment.text.replace(/[‘’]/g, "'").replace(/[“”«»]/g, '"'), voice);
+  } else {
+    const tts = await loadKokoro();
+    speak = async segment => {
+      const ids = tts.tokenizer(await phonemes(segment.text, british), {truncation: true}).input_ids;
+      return (await tts.generate_from_ids(ids, {voice, speed: segment.speed || 1})).audio;
+    };
+  }
+  return speak;
 }
 process.on('exit', () => close());
 for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { close(); process.exit(1); });
-const chunks = []; let total = 0;
+const chunks = []; let total = 0, kept = 0;
 for (const [index, segment] of job.segments.entries()) {
-  const speech = trim(await speak(segment));
+  const file = partFile(segment);
+  let speech = readPart(file);
+  if (speech) kept++;
+  else { speech = trim(await (await engine())(segment)); writePart(file, speech); }
   const gap = new Float32Array(Math.round(rate * (segment.pause ?? 250) / 1000));
   chunks.push(speech, gap); total += speech.length + gap.length;
-  if (index % 10 === 0) console.error(`narrate: ${index + 1}/${job.segments.length}`);
+  if (index % 10 === 0) console.error(`narrate: ${index + 1}/${job.segments.length} (${kept} kept from earlier)`);
 }
 close();
 const {bytes, durationMs} = mp3(chunks, total);
-console.error(`narrate: done ${JSON.stringify({durationMs, bytes: bytes.length, seconds: Math.round((Date.now() - started) / 1000)})}`);
+console.error(`narrate: done ${JSON.stringify({durationMs, bytes: bytes.length, kept, seconds: Math.round((Date.now() - started) / 1000)})}`);
 process.stdout.write(bytes, () => process.exit(0));
