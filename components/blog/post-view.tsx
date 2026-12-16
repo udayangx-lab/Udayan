@@ -11,6 +11,8 @@ import {readSeo} from '@/lib/server/seo';
 import {categoryPath, countWords, docHeadings, docText, isScheduled, postPath, readingMinutes, type Post} from '@/lib/blog';
 import {absoluteUrl, fillTitle} from '@/lib/seo';
 import {articleSchema, breadcrumbs, faqPage} from '@/lib/structured-data';
+import CoverArt from './cover-art';
+import {postImage} from '@/lib/post-cover';
 
 export const postDate = (value: string) => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric'}).format(new Date(value));
 
@@ -33,7 +35,7 @@ export default async function PostView({post, preview = false}: {post: Post; pre
 
   return <>
     <JsonLd data={breadcrumbs(trail)}/>
-    <JsonLd data={articleSchema(post, {title, description: postDescription(post), image: post.cover || post.seo.socialImage, words})}/>
+    <JsonLd data={articleSchema(post, {title, description: postDescription(post), image: isPost ? postImage(post) : post.cover || post.seo.socialImage, words})}/>
     <JsonLd data={faqPage(post.seo.faq)}/>
     {preview && <div className="post-preview-bar" role="status"><span>Preview · this {isPost ? 'post' : 'page'} is {isScheduled(post) ? `scheduled for ${postDate(post.publishedAt!)}` : post.deletedAt ? 'in the Trash' : 'a draft'} and hidden from visitors and Google.</span>
       <a href={`/admin/${isPost ? 'blog' : 'pages'}/${post.id}`}><Pencil size={15}/>Back to the editor</a></div>}
@@ -52,7 +54,8 @@ export default async function PostView({post, preview = false}: {post: Post; pre
 
     <div className={`container post-layout${isPost ? '' : ' page-layout'}`}>
       <article className="post-article">
-        {post.cover && <figure className="post-cover"><img src={post.cover} alt={post.coverAlt || post.title} fetchPriority="high"/></figure>}
+        {post.cover ? <figure className="post-cover"><img src={post.cover} alt={post.coverAlt || post.title} fetchPriority="high"/></figure>
+          : isPost && <figure className="post-cover generated"><CoverArt post={post} variant="hero"/></figure>}
         {showToc && <details className="post-toc-mobile"><summary>On this page</summary>{toc}</details>}
         <div className="rich"><RichContent doc={post.body}/></div>
         {post.seo.faq.some(item => item.question && item.answer) && <section className="post-faq faq" aria-labelledby="post-faq">

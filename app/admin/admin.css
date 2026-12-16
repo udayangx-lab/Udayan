@@ -624,3 +624,6 @@
 .seo-serp-site small{max-width:100%}
 .admin-stat .seo-score{height:auto;padding:4px 12px;font-size:inherit}
 .admin button.admin-link{padding:0;border:0;background:none;font:inherit;font-weight:650;font-size:13px;color:var(--a);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.post-auto-cover{display:grid;gap:8px;margin-top:4px}
+.post-auto-cover .cover-art{aspect-ratio:1200/630;height:auto;border-radius:12px}
+.post-auto-cover small{font-size:12.5px;color:var(--mfg)}

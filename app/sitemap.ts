@@ -6,6 +6,7 @@ import {query} from '@/lib/server/db';
 import {pageSlugs} from '@/lib/data';
 import {categoryPath, collect, postPath} from '@/lib/blog';
 import {absoluteUrl, builtinPath, builtinSeo, type BuiltinPage} from '@/lib/seo';
+import {postImage} from '@/lib/post-cover';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = live.map(post => ({
     url: absoluteUrl(postPath(post)), lastModified: new Date(post.updatedAt),
     changeFrequency: post.kind === 'post' ? 'weekly' : 'monthly', priority: post.seo.pillar ? .8 : post.kind === 'page' ? .6 : .6,
-    images: [post.cover, ...collect(post.body).images.map(image => image.src)].filter(Boolean).slice(0, 20).map(src => absoluteUrl(src)),
+    images: [post.kind === 'post' ? postImage(post) : post.cover, ...collect(post.body).images.map(image => image.src)].filter(Boolean).slice(0, 20).map(src => absoluteUrl(src)),
   }));
   return [...pages, ...blog, ...entries];
 }

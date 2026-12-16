@@ -12,6 +12,7 @@ import {defaultPostOptions, defaultPostSeo, docText, emptyDoc, postPath, slugify
 import {analyzeDraft, resolvedDescription, resolvedTitle} from '@/lib/post-analysis';
 import {contains} from '@/lib/seo-analysis';
 import {siteUrl} from '@/lib/seo';
+import CoverArt from '@/components/blog/cover-art';
 
 type Revision = {id: number; savedBy: string; createdAt: string};
 type State = {title: string; slug: string; excerpt: string; body: DocNode; cover: string; coverAlt: string; category: string; tags: string[];
@@ -182,6 +183,10 @@ export default function PostEditor({kind, post, categories, used, revisions, sep
           <Panel title="Featured image">
             <ImagePicker value={state.cover} onChange={value => set('cover', value)}/>
             {state.cover && <label>Alt text<input value={state.coverAlt} onChange={event => set('coverAlt', event.target.value)} maxLength={300} placeholder="Describe the image"/></label>}
+            {!state.cover && kind === 'post' && <div className="post-auto-cover">
+              <CoverArt post={{id: post?.id ?? 0, slug: state.slug || 'new-post', title: state.title || 'Your post title', category: state.category, tags: state.tags, cover: '', updatedAt: '', seo: state.seo}}/>
+              <small>No image yet, so this banner is made for the post automatically, and used in Google and on WhatsApp too. Upload an image to replace it.</small>
+            </div>}
           </Panel>
           <Panel title="Layout">
             <label className="admin-check"><input type="checkbox" checked={state.options.toc} onChange={event => set('options', {...state.options, toc: event.target.checked})}/>Show a table of contents</label>

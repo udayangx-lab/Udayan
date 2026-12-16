@@ -2,6 +2,7 @@ import {allLive} from '@/lib/server/posts';
 import {readSeo} from '@/lib/server/seo';
 import {postPath, summary} from '@/lib/blog';
 import {absoluteUrl, siteName, siteUrl} from '@/lib/seo';
+import {postImage} from '@/lib/post-cover';
 
 const xml = (value: string) => value.replace(/[<>&'"]/g, c => ({'<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'}[c]!));
 
@@ -18,7 +19,7 @@ export async function GET() {
       <pubDate>${new Date(post.publishedAt || post.createdAt).toUTCString()}</pubDate>
       ${post.category ? `<category>${xml(post.category)}</category>` : ''}
       <description>${xml(post.seo.description || post.excerpt || summary(post.body, 300))}</description>
-      ${post.cover ? `<enclosure url="${xml(absoluteUrl(post.cover))}" type="${post.cover.endsWith('.png') ? 'image/png' : post.cover.endsWith('.webp') ? 'image/webp' : 'image/jpeg'}" length="0"/>` : ''}
+      <enclosure url="${xml(absoluteUrl(postImage(post)))}" type="${!post.cover || post.cover.endsWith('.png') ? 'image/png' : post.cover.endsWith('.webp') ? 'image/webp' : 'image/jpeg'}" length="0"/>
     </item>`).join('');
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">

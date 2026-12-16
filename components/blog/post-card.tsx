@@ -1,6 +1,7 @@
 import {Clock} from 'lucide-react';
 import {MotionLink as Link} from '@/components/site-motion';
 import {postPath, readingMinutes, summary, type Post} from '@/lib/blog';
+import CoverArt from './cover-art';
 
 const short = (value: string) => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'}).format(new Date(value));
 
@@ -8,7 +9,7 @@ export default function PostCard({post, featured = false}: {post: Post; featured
   const date = post.publishedAt || post.createdAt;
   return <article className={`post-card${featured ? ' featured' : ''}`}>
     <Link href={postPath(post)} className="post-card-image" tabIndex={-1} aria-hidden="true">
-      {post.cover ? <img src={post.cover} alt="" loading={featured ? undefined : 'lazy'}/> : <span className="post-card-fallback">UDAYAN<b>CINEMA</b></span>}
+      {post.cover ? <img src={post.cover} alt="" loading={featured ? undefined : 'lazy'}/> : <CoverArt post={post}/>}
     </Link>
     <div className="post-card-body">
       {post.category && <span className="post-category small">{post.category}</span>}
