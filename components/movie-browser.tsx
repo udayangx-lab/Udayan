@@ -155,7 +155,8 @@ export function MovieBrowser({compact = false}: {compact?: boolean}) {
           const extra = showLabel(movie, show);
           return <DistrictLink key={show.id} className="film-time" href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined}
             aria-label={`${show.time}, ${dayLabel(show.date, now)}${extra ? ', ' + extra : ''}${show.screen ? ', ' + screenName(show.screen) : ''}${show.price ? `, from ₹${show.price}` : ''}: choose seats on District`}>
-            <span className="film-time-top">{soon ? <em>Starts soon</em> : <i>{partOfDay(show.startsAt)}</i>}{extra && <small>{extra}</small>}</span>
+            {/* One label fits a tile: Starts soon, else the language or format when the film has several, else the part of day. */}
+            <span className="film-time-top">{soon ? <em>Starts soon</em> : extra ? <small>{extra}</small> : <i>{partOfDay(show.startsAt)}</i>}</span>
             <b>{show.time}</b>
             <span className="film-time-sub">{[show.screen ? screenName(show.screen) : '', show.price ? `₹${show.price}` : ''].filter(Boolean).join(' · ') || 'Choose seats'}</span>
           </DistrictLink>;

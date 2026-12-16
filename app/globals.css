@@ -436,7 +436,7 @@ button.poster-link{width:100%;padding:0;border:0;text-align:left;color:inherit;f
 .film-time:is(:hover,:focus-visible){border-color:transparent;color:#fff;transform:translateY(-2px);box-shadow:0 14px 26px -14px rgba(227,18,45,.75)}
 .film-time:is(:hover,:focus-visible):before{top:-90%}
 .film-time b{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
-.film-time-top{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:color .3s}
+.film-time-top{display:flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:color .3s}
 .film-time-top i{font-style:normal}
 .film-time-top em{color:#B4500A;background:#FFF1DC;padding:1px 6px;border-radius:6px}
 .film-time-top small{font-size:9px;color:var(--red);transition:color .3s}
