@@ -44,7 +44,7 @@ export default function ShowtimesDialog({movie, venueName, venueUrl, now, onClos
         </section>)}
       </div>
       <div className="showtimes-foot">
-        <span><img src="/brands/district.png" alt="District" width="160" height="64"/>Tap a show to choose seats on District. Prices and availability are confirmed there; it opens in a new tab, or the District app on phones.</span>
+        <span><img src="/brands/district-logo.webp" alt="District by Zomato" width="160" height="64"/>Tap a show to choose seats on District. Prices and availability are confirmed there; it opens in a new tab, or the District app on phones.</span>
         <DistrictLink className="text-link" href={venueUrl}>All shows on District<ArrowUpRight size={16}/></DistrictLink>
       </div>
     </>}

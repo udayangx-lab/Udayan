@@ -12,10 +12,10 @@ import {defaultVoice, isVoice, narrationScript, narrationVersion, type Segment} 
 import type {Post} from '@/lib/blog';
 
 export type NarrationStatus = 'queued' | 'working' | 'ready' | 'failed' | 'off';
-export type Narration = {status: NarrationStatus; hash: string; readyHash: string; voice: string; durationMs: number; bytes: number; error: string; updatedAt: string};
-type Row = {post_id: number; hash: string; ready_hash: string; status: string; voice: string; duration_ms: number; bytes: number; error: string; updated_at: unknown};
-const columns = 'post_id, hash, ready_hash, status, voice, duration_ms, bytes, error, updated_at';
-const parse = (row: Row): Narration => ({status: row.status as NarrationStatus, hash: row.hash, readyHash: row.ready_hash, voice: row.voice,
+export type Narration = {status: NarrationStatus; hash: string; readyHash: string; voice: string; readyVoice: string; durationMs: number; bytes: number; error: string; updatedAt: string};
+type Row = {post_id: number; hash: string; ready_hash: string; status: string; voice: string; ready_voice: string; duration_ms: number; bytes: number; error: string; updated_at: unknown};
+const columns = 'post_id, hash, ready_hash, status, voice, ready_voice, duration_ms, bytes, error, updated_at';
+const parse = (row: Row): Narration => ({status: row.status as NarrationStatus, hash: row.hash, readyHash: row.ready_hash, voice: row.voice, readyVoice: row.ready_voice || '',
   durationMs: Number(row.duration_ms), bytes: Number(row.bytes), error: row.error, updatedAt: new Date(String(row.updated_at)).toISOString()});
 
 /** Whether a post gets a spoken version at all. */
@@ -93,8 +93,8 @@ async function record(postId: number) {
   try {
     const {bytes, durationMs} = await voiceSegments(segments, voice);
     // If the post was saved again meanwhile, `hash` moved on and the row stays queued for another pass.
-    await query(`UPDATE post_audio SET audio = $2, ready_hash = $3, duration_ms = $4, bytes = $5, error = '', updated_at = now(),
-      status = CASE WHEN hash = $3 THEN 'ready' ELSE 'queued' END WHERE post_id = $1`, [postId, bytes.toString('base64'), hash, durationMs, bytes.length]);
+    await query(`UPDATE post_audio SET audio = $2, ready_hash = $3, duration_ms = $4, bytes = $5, ready_voice = $6, error = '', updated_at = now(),
+      status = CASE WHEN hash = $3 THEN 'ready' ELSE 'queued' END WHERE post_id = $1`, [postId, bytes.toString('base64'), hash, durationMs, bytes.length, voice]);
     audioCache.clear();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -130,8 +130,8 @@ const audioCache = new Map<string, Buffer>();
 
 /** The recording for a live post, or null. */
 export async function postAudio(postId: number) {
-  const [row] = await query<{audio: string | null; ready_hash: string}>(`SELECT audio, ready_hash FROM post_audio WHERE post_id = $1 AND audio IS NOT NULL`, [postId]);
-  if (!row?.audio) return null;
+  const [row] = await query<{audio: string | null; ready_hash: string; ready_voice: string}>(`SELECT audio, ready_hash, ready_voice FROM post_audio WHERE post_id = $1 AND audio IS NOT NULL`, [postId]);
+  if (!row?.audio || !isVoice(row.ready_voice)) return null;
   const key = `${postId}:${row.ready_hash}`;
   let bytes = audioCache.get(key);
   if (!bytes) {
@@ -145,6 +145,7 @@ export async function postAudio(postId: number) {
 /** What the public player needs: where the audio is and how long it runs. */
 export async function playerFor(post: Post) {
   const row = await getNarration(post.id);
-  if (!row || !row.readyHash || !row.durationMs || post.options.audio === false) return null;
+  // Only recordings in a voice the site still offers play; a retired voice stays silent until the new recording is ready.
+  if (!row || !row.readyHash || !row.durationMs || !isVoice(row.readyVoice) || post.options.audio === false) return null;
   return {src: `/audio/post/${post.slug}.mp3?v=${row.readyHash.slice(0, 10)}`, durationMs: row.durationMs, voice: row.voice};
 }

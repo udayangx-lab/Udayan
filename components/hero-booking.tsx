@@ -138,7 +138,7 @@ export default function HeroBooking({intro, stats}: {intro: ReactNode; stats: {v
             </article>;
           })}
         </div>
-        <p className="hero-showtimes-foot"><img src="/brands/district.png" alt="District" width="160" height="64"/>Tap a time to choose seats on District. Prices from the lowest seat class.</p>
+        <p className="hero-showtimes-foot"><img src="/brands/district-logo.webp" alt="District by Zomato" width="160" height="64"/>Tap a time to choose seats on District. Prices from the lowest seat class.</p>
       </div>}
     </section>
   </div>;

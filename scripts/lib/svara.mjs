@@ -6,6 +6,7 @@
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {createWriteStream} from 'node:fs';
+import http from 'node:http';
 import {mkdir, rename, stat, rm} from 'node:fs/promises';
 import {createServer} from 'node:net';
 import {cpus, platform} from 'node:os';
@@ -56,7 +57,8 @@ async function startServer(model) {
   const layers = process.env.NARRATOR_GPU_LAYERS ?? (platform() === 'darwin' ? '99' : '0');
   const threads = process.env.NARRATOR_THREADS || String(Math.max(1, cpus().length));
   const child = spawn(process.env.LLAMA_SERVER || 'llama-server',
-    ['-m', model, '--host', '127.0.0.1', '--port', String(port), '-c', '4096', '-t', threads, '-ngl', layers, '-np', '1'],
+    // -to: a long line on a busy CPU can take minutes, so the server never times a request out.
+    ['-m', model, '--host', '127.0.0.1', '--port', String(port), '-c', '4096', '-t', threads, '-ngl', layers, '-np', '1', '-to', '3600'],
     {stdio: ['ignore', 'ignore', 'pipe']});
   let log = '';
   child.stderr.on('data', chunk => { log = (log + chunk).slice(-3000); });
@@ -74,13 +76,43 @@ async function startServer(model) {
   })();
   await Promise.race([ready, failed]);
   failed.catch(() => {});
-  const post = async (path, body) => {
-    const response = await Promise.race([fetch(base + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}), failed]);
-    if (!response.ok) throw new Error(`llama-server ${path} answered ${response.status}`);
-    return response.json();
-  };
+  // Plain HTTP, not fetch: fetch gives up after five minutes without a reply, and a long take can need longer.
+  const request = (path, body) => new Promise((resolve, reject) => {
+    const req = http.request(base + path, {method: 'POST', headers: {'Content-Type': 'application/json'}}, res => {
+      let data = '';
+      res.setEncoding('utf8').on('data', chunk => data += chunk).on('end', () => {
+        if (res.statusCode !== 200) return reject(new Error(`llama-server ${path} answered ${res.statusCode}: ${data.slice(0, 300)}`));
+        try { resolve(JSON.parse(data)); } catch (error) { reject(error); }
+      });
+    });
+    req.on('error', reject);
+    req.end(JSON.stringify(body));
+  });
+  const post = (path, body) => Promise.race([request(path, body), failed]);
   return {post, stop: () => child.kill('SIGTERM')};
 }
+
+/** Splits a long line at commas, semicolons or dashes (then spaces) into parts of at most `limit` characters. */
+export function split(text, limit = 180) {
+  const parts = [];
+  let rest = text.trim();
+  while (rest.length > limit) {
+    const window = rest.slice(0, limit);
+    const cut = Math.max(window.lastIndexOf(', '), window.lastIndexOf('; '), window.lastIndexOf(' – '), window.lastIndexOf(' — '));
+    const at = cut > 50 ? cut + 1 : window.lastIndexOf(' ') > 50 ? window.lastIndexOf(' ') : limit;
+    parts.push(rest.slice(0, at).trim());
+    rest = rest.slice(at).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts;
+}
+const trimEdges = samples => {
+  let start = 0, end = samples.length;
+  while (start < end && Math.abs(samples[start]) < 0.003) start++;
+  while (end > start && Math.abs(samples[end - 1]) < 0.003) end--;
+  const pad = Math.round(rate * 0.02);
+  return samples.subarray(Math.max(0, start - pad), Math.min(samples.length, end + pad));
+};
 
 /** Roughly how long a line takes to say, in seconds, at a calm podcast pace. */
 const expectedSeconds = text => Math.max(0.8, text.split(/\s+/).filter(Boolean).length / 2.5);
@@ -128,15 +160,14 @@ export async function load(dir) {
     return {ok: finished, reason: finished ? '' : 'did not finish', samples: await decode(codes)};
   }
 
-  /** One line of speech. Retries a take that runs away, stops early, or comes out far too short or long. */
-  async function say(text, voice) {
-    const speaker = speakers[voice];
-    if (!speaker) throw new Error(`Unknown Svara voice ${voice}`);
+  /** One short line. Retries a take that fails, runs away, stops early, or comes out far too short or long. */
+  async function line(text, speaker) {
     const expected = expectedSeconds(text);
-    const maxTokens = Math.min(3800, Math.ceil((expected * 2.8 + 2) * 86));
-    let best = null;
+    const maxTokens = Math.min(3000, Math.ceil((expected * 2.4 + 2) * 86));
+    let best = null, lastError = null;
     for (let i = 0; i < 4; i++) {
-      const take = await attempt(text, speaker, seedFor(text, i), maxTokens);
+      let take;
+      try { take = await attempt(text, speaker, seedFor(text, i), maxTokens); } catch (error) { lastError = error; continue; }
       if (!take.samples) continue;
       const seconds = take.samples.length / rate;
       const sane = seconds >= expected * 0.35 && seconds <= expected * 2.6 + 1.5;
@@ -146,7 +177,23 @@ export async function load(dir) {
       if (take.ok && (!best || miss < best.miss)) best = {samples: take.samples, miss};
     }
     if (best) return best.samples;
-    throw new Error(`Could not voice: "${text.slice(0, 60)}"`);
+    throw new Error(`Could not voice: "${text.slice(0, 60)}"${lastError ? ` (${lastError.message})` : ''}`);
+  }
+
+  /** A line of any length: Svara is most reliable up to about 200 characters, so longer lines are said in parts. */
+  async function say(text, voice) {
+    const speaker = speakers[voice];
+    if (!speaker) throw new Error(`Unknown Svara voice ${voice}`);
+    const parts = split(text);
+    if (parts.length === 1) return line(parts[0], speaker);
+    const pieces = [];
+    for (const [i, part] of parts.entries()) {
+      pieces.push(trimEdges(await line(part, speaker)));
+      if (i < parts.length - 1) pieces.push(new Float32Array(Math.round(rate * 0.16)));
+    }
+    const out = new Float32Array(pieces.reduce((sum, piece) => sum + piece.length, 0));
+    let at = 0; for (const piece of pieces) { out.set(piece, at); at += piece.length; }
+    return out;
   }
 
   return {say, close: () => { server.stop(); snac.release?.(); }};

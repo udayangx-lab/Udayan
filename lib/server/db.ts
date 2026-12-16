@@ -67,6 +67,8 @@ const schema = [
     post_id INTEGER PRIMARY KEY, hash TEXT NOT NULL, ready_hash TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'queued', voice TEXT NOT NULL DEFAULT '',
     audio TEXT, duration_ms INTEGER NOT NULL DEFAULT 0, bytes INTEGER NOT NULL DEFAULT 0, error TEXT NOT NULL DEFAULT '',
     started_at TIMESTAMPTZ, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  // The voice `audio` was recorded in. Recordings in a voice the site no longer offers are not played.
+  `ALTER TABLE post_audio ADD COLUMN IF NOT EXISTS ready_voice TEXT NOT NULL DEFAULT ''`,
   `CREATE TABLE IF NOT EXISTS presence (
     session TEXT PRIMARY KEY, visitor TEXT NOT NULL, path TEXT NOT NULL, device TEXT NOT NULL, source TEXT NOT NULL DEFAULT '',
     started_at TIMESTAMPTZ NOT NULL DEFAULT now(), seen_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
