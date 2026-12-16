@@ -5,7 +5,7 @@ import {authenticate, endSession, requireAdmin, startSession} from '@/lib/server
 import {clientAddress, recordFailure, tooManyFailures} from '@/lib/server/rate-limit';
 import {readContent, readNotifications, saveContent, saveNotifications, envRecipients} from '@/lib/server/content';
 import {deleteSubmission, getSubmission, isStatus, statusLabels, updateSubmission} from '@/lib/server/submissions';
-import {emailConfigured, notifyAdmins, renderReply, sendEmail} from '@/lib/server/email';
+import {emailConfigured, notifyAdmins, removeMailer, renderReply, saveMailer, sendEmail} from '@/lib/server/email';
 import {saveImage} from '@/lib/server/uploads';
 import {logActivity} from '@/lib/server/activity';
 import {back, emailList, field, isEmail, isUpload, isWebUrl, refreshSite} from '@/lib/server/admin-helpers';
@@ -192,21 +192,41 @@ export async function saveAutoReply(formData: FormData) {
   back('/admin/notifications#auto-reply', {notice: 'reply'});
 }
 
+export async function saveMailerSettings(formData: FormData) {
+  const admin = await requireAdmin('settings');
+  const user = field(formData, 'user', 160).toLowerCase();
+  if (!isEmail(user)) back('/admin/notifications#gmail', {error: 'Enter the Gmail address that sends the emails.'});
+  try {
+    await saveMailer(user, field(formData, 'name', 80), String(formData.get('pass') ?? '').slice(0, 100));
+  } catch (error) {
+    back('/admin/notifications#gmail', {error: error instanceof Error ? error.message : String(error)});
+  }
+  await logActivity(admin, `Set Gmail sending to ${user}`);
+  back('/admin/notifications#gmail', {notice: 'mailer'});
+}
+
+export async function removeMailerSettings() {
+  const admin = await requireAdmin('settings');
+  await removeMailer();
+  await logActivity(admin, 'Removed the Gmail sending account');
+  back('/admin/notifications#gmail', {notice: 'mailer-removed'});
+}
+
 export async function sendTestEmail(formData: FormData) {
   const admin = await requireAdmin('settings');
   const kind = formData.get('kind') === 'reply' ? 'reply' : 'notification';
   const settings = await readNotifications();
   const to = settings.recipients.length ? settings.recipients : envRecipients();
   const anchor = kind === 'reply' ? '#auto-reply' : '';
-  if (!emailConfigured()) back('/admin/notifications' + anchor, {error: 'Resend is not configured. Set RESEND_API_KEY and RESEND_FROM on the server.'});
-  if (!to.length) back('/admin/notifications' + anchor, {error: 'Add at least one default recipient first. Tests are sent there.'});
+  if (!await emailConfigured()) back('/admin/notifications' + anchor, {error: 'Set up Gmail sending first (Gmail address and app password, below).'});
+  if (!to.length) back('/admin/notifications' + anchor, {error: 'Add the owner email first. Tests are sent there.'});
   try {
     if (kind === 'reply') await sendEmail({to, ...renderReply(settings.autoReply, {name: 'Asha', reference: 'UC-00000', type: 'contact'})});
     else await sendEmail({to, subject: 'Udayan Cinema · test notification',
       text: 'This is a test from the Udayan Cinema admin panel. Form notifications will arrive at this address.',
       html: '<p style="font-family:Arial,sans-serif">This is a test from the <strong>Udayan Cinema</strong> admin panel. Form notifications will arrive at this address.</p>'});
   } catch (error) {
-    back('/admin/notifications' + anchor, {error: `Resend rejected the email: ${error instanceof Error ? error.message : String(error)}`});
+    back('/admin/notifications' + anchor, {error: `The email could not be sent: ${error instanceof Error ? error.message : String(error)}`});
   }
   await logActivity(admin, `Sent a test ${kind === 'reply' ? 'automatic reply' : 'notification'}`);
   back('/admin/notifications' + anchor, {notice: 'test'});

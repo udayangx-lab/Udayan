@@ -32,6 +32,7 @@ export default async function Dashboard({searchParams}: {searchParams: Promise<R
   const open = Object.values(counts).reduce((sum, count) => sum + count.open, 0);
   const cinemaNames = Object.fromEntries(content.cinemas.map(cinema => [cinema.id, cinema.name]));
   const recipientLists = can(admin, 'settings') ? await Promise.all(formTypes.map(type => recipientsFor(type))) : [];
+  const mailOn = can(admin, 'settings') ? await emailConfigured() : true;
   const missing = formTypes.filter((_type, index) => recipientLists.length && !recipientLists[index].length);
   const change = today.previousVisitors ? Math.round(((today.visitors - today.previousVisitors) / today.previousVisitors) * 100) : null;
   const weekTotal = week.reduce((sum, row) => sum + row.visitors, 0);
@@ -45,8 +46,8 @@ export default async function Dashboard({searchParams}: {searchParams: Promise<R
       </div>
     </header>
     <Notice searchParams={searchParams}/>
-    {can(admin, 'settings') && (!emailConfigured() || missing.length > 0) && <div className="admin-callout warning"><CircleAlert size={20}/><div><strong>Email notifications are off.</strong>
-      <p>{!emailConfigured() ? 'Resend is not set up on the server (RESEND_API_KEY and RESEND_FROM). ' : ''}{missing.length ? `No recipients for: ${missing.map(type => formDefinitions[type].label).join(', ')}. ` : ''}Messages are still saved here.</p>
+    {can(admin, 'settings') && (!mailOn || missing.length > 0) && <div className="admin-callout warning"><CircleAlert size={20}/><div><strong>Email notifications are off.</strong>
+      <p>{!mailOn ? 'Gmail sending is not set up. ' : ''}{missing.length ? `No recipients for: ${missing.map(type => formDefinitions[type].label).join(', ')}. ` : ''}Messages are still saved here.</p>
       <Link href="/admin/notifications">Set up email<ArrowUpRight size={15}/></Link></div></div>}
 
     <section className="admin-stats">

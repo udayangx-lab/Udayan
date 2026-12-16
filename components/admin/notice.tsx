@@ -6,6 +6,7 @@ const messages: Record<string, string> = {
   trashed: 'Moved to the Trash. It is no longer on the website.', restored: 'Restored from the Trash as it was.', 'post-deleted': 'Deleted permanently.',
   duplicated: 'Copy created as a draft. Give it its own title and focus keyword.', 'redirect-added': 'Redirect saved. It works straight away.',
   'redirect-deleted': 'Redirect removed.', 'log-cleared': '404 log cleared.', 'seo-saved': 'SEO settings saved. Google sees them on its next visit.',
+  mailer: 'Gmail accepted the address and app password. Enquiries will be emailed from it.', 'mailer-removed': 'Gmail sending removed. Enquiries are still saved here.',
 };
 
 export default async function Notice({searchParams}: {searchParams: Promise<Record<string, string | string[] | undefined>>}) {

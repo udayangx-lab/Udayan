@@ -1,3 +1,4 @@
+import {searchConsoleStatus} from '@/lib/server/google';
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {ArrowRight, Check, CircleAlert, ExternalLink, Trash2, X} from 'lucide-react';
@@ -29,6 +30,7 @@ export default async function Seo({searchParams}: {searchParams: Search}) {
   const params = await searchParams;
   const tab: Tab = tabOrder.find(item => item === params.tab) || 'overview';
   const [seo, content] = await Promise.all([readSeo(), readContent()]);
+  const gsc = await searchConsoleStatus(content.integrations.searchConsole);
   return <>
     <header className="admin-header"><div><span className="admin-eyebrow">WEBSITE</span><h1>SEO</h1>
       <p className="admin-subtitle">Everything Google reads about Udayan: titles, local business details, sitemaps, redirects and broken links.</p></div>
@@ -45,7 +47,7 @@ export default async function Seo({searchParams}: {searchParams: Search}) {
           <small>Shown when a page without its own image is shared. Upload in any editor and paste the /media/… address, or keep the current photo.</small></label>
       </section>
       <section className="admin-panel admin-form wide"><h2>Search engines</h2>
-        <p>Google Search Console and Analytics are connected under <Link href="/admin/site#google">Site & Google</Link>. {content.integrations.searchConsole ? 'Search Console is verified.' : 'Search Console is not connected yet.'}</p>
+        <p>Google Search Console and Analytics are connected under <Link href="/admin/site#google">Site & Google</Link>. {gsc ? `Search Console is verified${gsc === 'dns' ? ' by a DNS record on the domain' : ''}.` : 'Search Console is not connected yet.'}</p>
         <label>Bing Webmaster verification<input name="bing" defaultValue={seo.bing} placeholder='<meta name="msvalidate.01" content="…">'/>
           <small>Bing also powers Yahoo, DuckDuckGo and ChatGPT search. Add the site at bing.com/webmasters (you can import it from Search Console), choose the meta tag, and paste it here.</small></label>
         <label>Extra robots.txt rules<textarea name="robots" defaultValue={seo.robots} rows={3} placeholder="Disallow: /private-page"/>
@@ -100,10 +102,11 @@ async function Overview() {
   const noAlt = live.reduce((sum, post) => sum + collect(post.body).images.filter(image => !image.alt.trim()).length + (post.cover && !post.coverAlt ? 1 : 0), 0);
   const recent404 = missing.filter(item => !item.bot && Date.now() - Date.parse(item.lastAt) < 7 * 864e5);
   const businessSet = content.cinemas.filter(cinema => seo.business[cinema.id]).length;
+  const gsc = await searchConsoleStatus(content.integrations.searchConsole);
   const items: {ok: boolean | 'warn'; title: string; text: string; href?: string}[] = [
     {ok: urls.length > 0, title: 'Sitemap', text: `${urls.length} addresses listed at ${siteUrl}/sitemap.xml. Submit it once in Search Console → Sitemaps.`, href: '/sitemap.xml'},
     {ok: true, title: 'robots.txt', text: 'Search engines may crawl every public page; the admin and data feeds are blocked.', href: '/robots.txt'},
-    {ok: Boolean(content.integrations.searchConsole), title: 'Google Search Console', text: content.integrations.searchConsole ? 'Verified. Check Performance there weekly for the searches you appear in.' : 'Not connected. It shows what people search to find you, and is how you submit the sitemap.', href: '/admin/site#google'},
+    {ok: Boolean(gsc), title: 'Google Search Console', text: gsc ? 'Verified. Check Performance there weekly for the searches you appear in.' : 'Not connected. It shows what people search to find you, and is how you submit the sitemap.', href: '/admin/site#google'},
     {ok: businessSet === content.cinemas.length ? true : 'warn', title: 'Google Business Profiles', text: `${businessSet} of ${content.cinemas.length} cinemas linked. Maps listings decide most “cinema near me” results.`, href: '/admin/seo?tab=local'},
     {ok: seo.bing ? true : 'warn', title: 'Bing Webmaster Tools', text: seo.bing ? 'Verified.' : 'Not connected. Bing feeds Yahoo, DuckDuckGo and ChatGPT search.', href: '/admin/seo?tab=general'},
     {ok: Boolean(content.integrations.gaId) || 'warn', title: 'Google Analytics', text: content.integrations.gaId ? 'Connected.' : 'Optional: this panel’s own Analytics already counts visits.', href: '/admin/site#google'},

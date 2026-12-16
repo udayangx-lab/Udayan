@@ -22,7 +22,7 @@ The site runs on one Ubuntu server with everything on it: no Netlify, no Neon, n
 - **Web server**: nginx in front, with a free Let's Encrypt certificate from certbot for `udayancinema.com` and `www.udayancinema.com` (renews automatically).
 - **Database**: PostgreSQL on the same server, reachable only from the server itself. It holds submissions, website content, settings, staff accounts, activity, rate limits, the showtimes feed, and uploaded files (CVs are private; photos are public under `/media/…`).
 - **Showtimes**: `udayan-sync.timer` calls `/api/cron/listings` every 30 minutes, protected by `CRON_SECRET`. Only the timer talks to District: visitors are always served the stored listings. If a sync fails, the last saved shows stay on the site (past shows drop off by themselves) with a note to confirm on District. A lease row prevents overlapping refreshes.
-- **Settings**: `/srv/udayan/.env` (readable by root and the app only): `DATABASE_URL`, `ADMIN_PASSWORD`, `CRON_SECRET`, `SITE_URL`, and optionally `RESEND_API_KEY`, `RESEND_FROM`, `ADMIN_EMAIL`, `ADMIN_SESSION_SECRET` (see `.env.example`).
+- **Settings**: `/srv/udayan/.env` (readable by root and the app only): `DATABASE_URL`, `ADMIN_PASSWORD`, `CRON_SECRET`, `SITE_URL`, and optionally `ADMIN_EMAIL`, `ADMIN_SESSION_SECRET`, `SMTP_USER`/`SMTP_PASS`/`SMTP_NAME` (see `.env.example`).
 
 The service, timer and nginx files are in `deploy/`. To ship the latest `main`: `sh /srv/udayan/app/deploy/update.sh` (as root). Useful commands: `systemctl status udayan`, `journalctl -u udayan -f`, `systemctl list-timers udayan-sync.timer`, `journalctl -u udayan-sync`.
 
@@ -108,7 +108,7 @@ Every form is defined once in `lib/forms.ts` (fields, validation, labels) and re
 1. Validates every field on the server: Indian mobile numbers, email, allowed options, ratings 1–5, dates, and lengths.
 2. Checks the CV's actual file contents (PDF, DOC, or DOCX, up to 4 MB). CVs are stored privately in the database and are only downloadable by a signed-in admin.
 3. Saves the submission to the database, then shows the visitor a reference number such as `UC-00012`.
-4. After responding, emails the admins through Resend's API, with the CV attached and reply-to set to the visitor's email. Delivery success or failure is recorded on the submission, and it can be resent from the admin panel.
+4. After responding, emails the owner email (Admin → Email) through Gmail's SMTP server, with the CV attached and reply-to set to the visitor's email. Delivery success or failure is recorded on the submission, and it can be resent from the admin panel.
 
 Spam protection: a hidden honeypot field, a minimum fill time, and 5 submissions per 10 minutes per IP address (tracked in the database, so the limit holds across serverless instances). Forms still submit without JavaScript.
 
@@ -122,7 +122,7 @@ Spam protection: a hidden honeypot field, a minimum fill time, and 5 submissions
 
 Home, Movies, Experience, Our story, Gallery, and Hooghly River are browsing pages. Their calls to action lead to booking or to the pages above.
 
-Resend setup: verify your sending domain in Resend, then set `RESEND_API_KEY` and `RESEND_FROM` (see `.env.example`). Without them, submissions are still saved and the admin panel shows a warning.
+Email setup: under Admin → Email, enter a Gmail (or Google Workspace) address, a sender name, and an app password from myaccount.google.com/apppasswords (the account needs 2-Step Verification). Saving checks the login with Gmail, and the app password is stored encrypted with a key derived from the session secret. `SMTP_USER`, `SMTP_PASS` and `SMTP_NAME` in the server environment are a fallback. Without either, submissions are still saved and the admin panel shows a warning.
 
 ## Admin panel
 

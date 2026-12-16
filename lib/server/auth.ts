@@ -37,6 +37,8 @@ function secret() {
   })().catch(error => {cachedSecret = null; throw error;});
   return cachedSecret;
 }
+/** A 32-byte key for one purpose (such as encrypting a saved password), derived from the session secret. */
+export const derivedKey = async (purpose: string) => createHash('sha256').update(`udayan-${purpose}:` + await secret()).digest();
 const sign = async (value: string) => createHmac('sha256', await secret()).update(value).digest('base64url');
 const digest = (value: string) => createHash('sha256').update(value).digest();
 // The server owner's session is bound to the current ADMIN_PASSWORD; changing it signs them out.

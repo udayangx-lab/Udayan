@@ -14,8 +14,8 @@ import {removeSubmission, resendSubmissionEmail, saveSubmissionNote, setSubmissi
 type Props = {params: Promise<{id: string}>; searchParams: Promise<Record<string, string | string[] | undefined>>};
 export async function generateMetadata({params}: Props): Promise<Metadata> {return {title: `Submission ${(await params).id}`};}
 
-const replyText = {'': 'Not sent (replies are off for this form)', sent: 'Sent', failed: 'Failed', skipped: 'Not sent (Resend is not configured)'};
-const emailText = {pending: 'The notification email is being sent.', sent: 'The notification email was delivered to Resend.', failed: 'The notification email failed.', skipped: 'No notification email was sent.'};
+const replyText = {'': 'Not sent (replies are off for this form)', sent: 'Sent', failed: 'Failed', skipped: 'Not sent (Gmail sending is not set up)'};
+const emailText = {pending: 'The notification email is being sent.', sent: 'The notification email was sent to the owner.', failed: 'The notification email failed.', skipped: 'No notification email was sent.'};
 
 export default async function SubmissionPage({params, searchParams}: Props) {
   const admin = await requireAdmin('submissions');

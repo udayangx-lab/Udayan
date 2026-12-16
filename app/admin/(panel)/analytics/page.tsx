@@ -1,3 +1,4 @@
+import {searchConsoleStatus} from '@/lib/server/google';
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {ArrowUpRight, ChevronUp, ChevronDown} from 'lucide-react';
@@ -30,6 +31,7 @@ export default async function Analytics({searchParams}: {searchParams: Promise<R
   const peakHour = Math.max(1, ...hourRows.map(row => row.views));
   const rate = totals.visitors ? Math.round((totals.book / totals.visitors) * 100) : 0;
   const google = content.integrations;
+  const gsc = await searchConsoleStatus(google.searchConsole);
   return <>
     <header className="admin-header">
       <div><span className="admin-eyebrow">INSIGHTS</span><h1>Analytics</h1>
@@ -89,7 +91,7 @@ export default async function Analytics({searchParams}: {searchParams: Promise<R
       <section className="admin-panel span-12" aria-labelledby="google-h">
         <div className="admin-panel-head"><h2 id="google-h">Google</h2><Link className="admin-link" href="/admin/site#google">Connect<ArrowUpRight size={15}/></Link></div>
         <ul className="admin-legend">
-          <li><i style={{background: google.searchConsole ? 'var(--green)' : 'var(--faint)'}}/>Search Console <b>{google.searchConsole ? 'verification tag added' : 'not connected'}</b></li>
+          <li><i style={{background: gsc ? 'var(--green)' : 'var(--faint)'}}/>Search Console <b>{gsc === 'dns' ? 'verified (DNS record)' : gsc ? 'verified (tag on the site)' : 'not connected'}</b></li>
           <li><i style={{background: google.gaId ? 'var(--green)' : 'var(--faint)'}}/>Google Analytics 4 <b>{google.gaId || 'not connected'}</b></li>
         </ul>
         <p className="admin-footnote" style={{marginTop: 10}}>This page works on its own. Search Console adds Google search terms and rankings; Google Analytics adds its own reports. Both are optional.</p>

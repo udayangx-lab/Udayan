@@ -1,22 +1,86 @@
+import nodemailer from 'nodemailer';
+import {createCipheriv, createDecipheriv, randomBytes} from 'node:crypto';
 import {readStored} from './uploads';
-import {readContent, readNotifications, recipientsFor, type AutoReply} from './content';
+import {derivedKey} from './auth';
+import {readContent, readNotifications, readSetting, recipientsFor, writeSetting, type AutoReply} from './content';
 import {updateSubmission, type Submission} from './submissions';
 import {displayValue, formDefinitions} from '@/lib/forms';
 
-type Email = {to: string[]; subject: string; html: string; text: string; replyTo?: string; attachments?: {filename: string; content: string}[]};
+type Email = {to: string[]; subject: string; html: string; text: string; replyTo?: string; attachments?: {filename: string; content: Buffer}[]};
 
-export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM);
+// Mail goes out through Gmail's SMTP server, signed in as a Gmail (or Google Workspace) account with an app password.
+// The account is set under Admin → Email; SMTP_USER / SMTP_PASS / SMTP_NAME in the server environment are a fallback.
+// The app password is stored encrypted (AES-256-GCM, key derived from the session secret) and never shown again.
+type SavedMailer = {user: string; name: string; pass: string};
+type Mailer = {user: string; name: string; pass: string; source: 'admin' | 'server'};
+const smtpHost = () => process.env.SMTP_HOST || 'smtp.gmail.com';
+
+async function seal(value: string) {
+  const iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', await derivedKey('smtp'), iv);
+  const body = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
+  return [iv, cipher.getAuthTag(), body].map(part => part.toString('base64url')).join('.');
+}
+async function unseal(value: string) {
+  const [iv, tag, body] = value.split('.').map(part => Buffer.from(part, 'base64url'));
+  const decipher = createDecipheriv('aes-256-gcm', await derivedKey('smtp'), iv);
+  decipher.setAuthTag(tag);
+  return Buffer.concat([decipher.update(body), decipher.final()]).toString('utf8');
+}
+
+async function mailer(): Promise<Mailer | null> {
+  const saved = await readSetting<SavedMailer>('smtp');
+  if (saved?.user && saved.pass) {
+    const pass = await unseal(saved.pass).catch(() => null);
+    if (pass) return {user: saved.user, name: saved.name || 'Udayan Cinema', pass, source: 'admin'};
+  }
+  if (process.env.SMTP_USER && process.env.SMTP_PASS) return {user: process.env.SMTP_USER, name: process.env.SMTP_NAME || 'Udayan Cinema', pass: process.env.SMTP_PASS, source: 'server'};
+  return null;
+}
+
+/** What the Email page shows: the sending account, never its password. `unreadable` means it must be entered again. */
+export async function mailerStatus() {
+  const saved = await readSetting<SavedMailer>('smtp');
+  const active = await mailer();
+  return {user: active?.user || saved?.user || '', name: active?.name || saved?.name || 'Udayan Cinema', source: active?.source || null,
+    unreadable: Boolean(saved?.pass) && active?.source !== 'admin'};
+}
+
+export const emailConfigured = async () => Boolean(await mailer());
+
+const transport = (account: Pick<Mailer, 'user' | 'pass'>) => nodemailer.createTransport({
+  host: smtpHost(), port: Number(process.env.SMTP_PORT) || 465, secure: (Number(process.env.SMTP_PORT) || 465) === 465,
+  auth: {user: account.user, pass: account.pass}, connectionTimeout: 20000, greetingTimeout: 20000, socketTimeout: 30000,
+});
+
+/** Turns Gmail's SMTP replies into something the admin can act on. */
+function explain(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/535|Username and Password not accepted|Invalid login|BadCredentials/i.test(message))
+    return 'Gmail did not accept that address and app password. Use a 16-letter app password from myaccount.google.com/apppasswords, not the normal Gmail password.';
+  if (/534|Application-specific password required/i.test(message)) return 'Gmail wants an app password: turn on 2-Step Verification for the account, then create one at myaccount.google.com/apppasswords.';
+  if (/ETIMEDOUT|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|timeout/i.test(message)) return `Could not reach ${smtpHost()}. Check the server's internet connection and try again.`;
+  return message;
+}
+
+/** Checks the address and app password with Gmail, then saves them. An empty password keeps the saved one. */
+export async function saveMailer(user: string, name: string, pass: string) {
+  const current = await mailer();
+  const password = pass.replace(/\s+/g, '') || (current?.source === 'admin' && current.user === user ? current.pass : '');
+  if (!password) throw new Error('Enter the app password.');
+  try { await transport({user, pass: password}).verify(); } catch (error) { throw new Error(explain(error)); }
+  await writeSetting('smtp', {user, name: name || 'Udayan Cinema', pass: await seal(password)} satisfies SavedMailer);
+}
+
+export async function removeMailer() {await writeSetting('smtp', null);}
 
 export async function sendEmail(email: Email) {
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST', signal: AbortSignal.timeout(20000),
-    headers: {Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json'},
-    body: JSON.stringify({from: process.env.RESEND_FROM, to: email.to, subject: email.subject, html: email.html, text: email.text,
-      reply_to: email.replyTo, attachments: email.attachments}),
-  });
-  const result = await response.json().catch(() => ({})) as {id?: string; message?: string};
-  if (!response.ok) throw new Error(result.message || `Resend returned HTTP ${response.status}`);
-  return result.id;
+  const account = await mailer();
+  if (!account) throw new Error('Gmail sending is not set up. Add the Gmail address and app password under Admin → Email.');
+  try {
+    const result = await transport(account).sendMail({from: {name: account.name, address: account.user}, to: email.to, subject: email.subject,
+      html: email.html, text: email.text, replyTo: email.replyTo, attachments: email.attachments});
+    return result.messageId;
+  } catch (error) { throw new Error(explain(error)); }
 }
 
 const escape = (value: string) => value.replace(/[&<>"']/g, character => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[character]!));
@@ -45,15 +109,16 @@ async function render(submission: Submission) {
 /** Emails the admins about a stored submission and records the delivery outcome on it. */
 export async function notifyAdmins(submission: Submission) {
   const to = await recipientsFor(submission.type);
-  if (!emailConfigured() || !to.length) {
-    await updateSubmission(submission.id, {emailStatus: 'skipped', emailError: !emailConfigured() ? 'Resend is not configured (RESEND_API_KEY / RESEND_FROM).' : 'No notification recipients are set.'});
+  const configured = await emailConfigured();
+  if (!configured || !to.length) {
+    await updateSubmission(submission.id, {emailStatus: 'skipped', emailError: !configured ? 'Gmail sending is not set up (Admin → Email).' : 'No owner email is set (Admin → Email).'});
     return;
   }
   try {
     const attachments = [];
     if (submission.attachment) {
       const stored = await readStored('document', submission.attachment.file);
-      if (stored) attachments.push({filename: submission.attachment.name, content: stored.bytes.toString('base64')});
+      if (stored) attachments.push({filename: submission.attachment.name, content: stored.bytes});
     }
     await sendEmail({to, ...await render(submission), replyTo: submission.email || undefined, attachments});
     await updateSubmission(submission.id, {emailStatus: 'sent'});
@@ -83,7 +148,7 @@ export function renderReply(settings: AutoReply, submission: Pick<Submission, 'n
 export async function sendAutoReply(submission: Submission) {
   const settings = (await readNotifications()).autoReply;
   if (!submission.email || !settings.enabled || !settings.forms.includes(submission.type)) return;
-  if (!emailConfigured()) {await updateSubmission(submission.id, {replyStatus: 'skipped'}); return;}
+  if (!await emailConfigured()) {await updateSubmission(submission.id, {replyStatus: 'skipped'}); return;}
   const replyTo = (await readContent()).contactEmail;
   try {
     await sendEmail({to: [submission.email], ...renderReply(settings, submission), replyTo});
