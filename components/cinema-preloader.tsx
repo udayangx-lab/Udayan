@@ -2,6 +2,7 @@
 
 import {usePathname} from 'next/navigation';
 import {createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode} from 'react';
+import {lockScroll} from '@/lib/scroll-lock';
 
 type Phase = 'loading' | 'opening' | 'idle';
 const LoaderContext = createContext({isLoading: false, canReveal: true, beginNavigation: () => {}});
@@ -120,9 +121,7 @@ export function CinemaLoaderProvider({children, title = 'The show is about to be
   const isLoading = phase !== 'idle';
   useLayoutEffect(() => {
     if (!isLoading) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previous; };
+    return lockScroll();
   }, [isLoading]);
   return <LoaderContext.Provider value={{isLoading, canReveal: phase !== 'loading', beginNavigation}}>
     <div className="cinema-page" inert={mounted && isLoading} aria-busy={isLoading} data-loader-phase={phase}>{children}</div>

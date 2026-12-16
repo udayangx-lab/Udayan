@@ -2,6 +2,7 @@
 import {useEffect, useRef} from 'react';
 import {ArrowUpRight, MapPin, X} from 'lucide-react';
 import DistrictLink from './district-link';
+import {lockScroll} from '@/lib/scroll-lock';
 import {dayLabel, runtime, type LiveMovie} from '@/lib/listings';
 
 /** A film's showtimes at the selected cinema, every date District has opened. Each showtime opens seat selection on District. */
@@ -11,9 +12,8 @@ export default function ShowtimesDialog({movie, venueName, venueUrl, now, onClos
     const element = dialog.current;
     if (!movie || !element) return;
     element.showModal();
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { element.close(); document.body.style.overflow = previous; };
+    const unlock = lockScroll();
+    return () => { element.close(); unlock(); };
   }, [movie]);
   const sessions = (movie?.sessions || []).filter(show => Date.parse(show.startsAt) > now);
   const dates = [...new Set(sessions.map(show => show.date))].sort();

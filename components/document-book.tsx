@@ -2,6 +2,7 @@
 
 import {useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
 import BookCornerTurn from './book-corner-turn';
+import {lockScroll} from '@/lib/scroll-lock';
 import {createWheelSwipe, touchSwipe, type Finger} from '@/lib/book-gestures';
 import {ArrowLeft, ArrowRight, BookOpen, Download, Grid2X2, Maximize2, X, ZoomIn, ZoomOut} from 'lucide-react';
 
@@ -45,10 +46,9 @@ export default function DocumentBook({pages, title, aspectRatio, cornerTurn = fa
   }, [page, pages, thumbnails]);
   useEffect(() => {
     if (!enlarged) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockScroll();
     dialog.current?.showModal();
-    return () => {document.body.style.overflow = previous;};
+    return unlock;
   }, [enlarged]);
 
   useEffect(() => {

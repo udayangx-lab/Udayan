@@ -5,6 +5,7 @@ import {useEffect, useState, createContext, useContext} from 'react';
 import {ArrowUp, ArrowUpRight, Ticket, Menu, X, Phone, Mail, Home, Clapperboard, MapPin} from 'lucide-react';
 import {MotionProvider} from '@/components/site-motion';
 import DistrictLink from './district-link';
+import {lockScroll} from '@/lib/scroll-lock';
 import {LiveListingsProvider} from './live-listings';
 import {CinemaPicker} from './cinema-picker';
 import {useCinemaLocation, type Position} from './use-cinema-location';
@@ -66,11 +67,10 @@ export default function SiteShell({content, children, extra = {more: [], footer:
   // The menu is a sheet over the page: lock scrolling behind it and let Escape close it.
   useEffect(() => {
     if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockScroll();
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
     document.addEventListener('keydown', key);
-    return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', key); };
+    return () => { unlock(); document.removeEventListener('keydown', key); };
   }, [open]);
   return <SiteContentProvider content={content}><CinemaContext.Provider value={{index, setIndex, status, locate, position}}><LiveListingsProvider><MotionProvider>
     <SiteAnalytics/>
