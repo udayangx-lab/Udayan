@@ -99,7 +99,7 @@ export default function HeroBooking({intro, stats}: {intro: ReactNode; stats: {v
             <p className="hero-sheet-meta">{[distance !== null ? distanceLabel(distance) : '', cinema.parking].filter(Boolean).join(' · ')}</p>
             {live.length > 0 && <><span className="hero-sheet-label">NEXT SHOWS</span>
               <div className="hero-sheet-shows">{live.slice(0, 3).map(({movie, show}) =>
-                <DistrictLink key={show.id} href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined} language={show.language} onClick={() => setBooked(true)}
+                <DistrictLink key={show.id} href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined} onClick={() => setBooked(true)}
                   aria-label={`${movie.title}, ${show.time} ${dayLabel(show.date, now)}: choose seats on District`}>
                   <b>{show.time}</b><span>{movie.title}</span>
                 </DistrictLink>)}</div></>}
@@ -130,7 +130,7 @@ export default function HeroBooking({intro, stats}: {intro: ReactNode; stats: {v
                 <h4>{movie.title}</h4>
                 <p>{[movie.languages.join(', '), movie.formats.join(' / '), movie.censor, runtime(movie.duration)].filter(Boolean).join(' · ')}</p>
                 <div className="hero-times">{sessions.map((show: Show) =>
-                  <DistrictLink key={show.id} href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined} language={show.language} onClick={() => setBooked(true)}
+                  <DistrictLink key={show.id} href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined} onClick={() => setBooked(true)}
                     aria-label={`${movie.title}, ${show.time}${multi ? ' ' + show.format : ''}${show.price ? `, from ₹${show.price}` : ''}: choose seats on District`}>
                     <b>{show.time}</b>{multi && <i>{show.format}</i>}{show.price ? <span>₹{show.price}</span> : null}
                   </DistrictLink>)}</div>

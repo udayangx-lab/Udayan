@@ -3,7 +3,7 @@ import {readListings} from '@/lib/server/listings';
 import {districtAppLink} from '@/lib/district-link';
 import type {Show} from '@/lib/listings';
 
-// A private checklist for phones: each show's seat page opened five ways, to see which one the District app (or the
+// A private checklist for phones: each show's seat page opened a few ways, to see which one the District app (or the
 // phone's browser) opens at the exact seat page. Not linked from the site and kept out of search.
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {title: 'District app link test', robots: {index: false, follow: false}};
@@ -32,18 +32,15 @@ export default async function AppLinkTest() {
   const venue = feed?.venues?.sheoraphuli;
   const list = venue ? rows(venue.movies) : [];
   const ways = (show: Show) => [
-    {key: 'A', what: 'App link, as the site sends it now (adds the language and District’s names for the version)', href: districtAppLink(show.districtUrl, show.startsAt, {language: show.language})},
-    {key: 'H', what: 'App link as it was before 17 December (English worked, Hindi didn’t)', href: districtAppLink(show.districtUrl, show.startsAt, {plain: true})},
-    {key: 'B', what: 'App link with District’s exact format ID', href: show.formatId ? districtAppLink(show.districtUrl, show.startsAt, {formatId: show.formatId}) : null},
-    {key: 'C', what: 'App link, opened from the film instead of the cinema', href: districtAppLink(show.districtUrl, show.startsAt, {callerType: 'MOVIES'})},
-    {key: 'F', what: 'App link with the show’s language added', href: districtAppLink(show.districtUrl, show.startsAt, {extra: {language: show.language, lang: show.language, selected_language: show.language}})},
-    {key: 'G', what: 'Exact format ID, opened from the film', href: show.formatId ? districtAppLink(show.districtUrl, show.startsAt, {formatId: show.formatId, callerType: 'MOVIES'}) : null},
+    {key: 'A', what: 'App link, as the site sends it now (District’s own share format)', href: districtAppLink(show.districtUrl, show.startsAt)},
+    {key: 'B', what: 'Same, opened from the cinema instead of the film', href: districtAppLink(show.districtUrl, show.startsAt, {callerType: 'CINEMAS'})},
+    {key: 'C', what: 'Same as A without the slash after DSTRKT (how it was until 16 December)', href: districtAppLink(show.districtUrl, show.startsAt, {noSlash: true})},
     {key: 'D', what: 'Website seat page, through our page first', href: `/app-link-test/go?to=${encodeURIComponent(show.districtUrl)}`},
     {key: 'E', what: 'Website seat page, direct', href: show.districtUrl},
   ];
   return <main style={{maxWidth: 640, margin: '0 auto', padding: '24px 16px 60px', fontFamily: 'system-ui, sans-serif', color: '#121117'}}>
     <h1 style={{fontSize: 22, margin: '0 0 6px'}}>District app link test</h1>
-    <p style={{margin: '0 0 18px', color: '#555', lineHeight: 1.45}}>On your phone, with the District app installed: tap each button, note whether it opened the <b>exact seat page</b> for that show, then come back here. Report it as, for example, “Hindi nearest: A no, B no, C yes …”. The Hindi and English shows on the same day tell us whether it is the language or the date.</p>
+    <p style={{margin: '0 0 18px', color: '#555', lineHeight: 1.45}}>On your phone, with the District app installed: tap each button, note whether it opened the <b>exact seat page</b> for that show, then come back here. Report it as, for example, “Hindi nearest: A yes, B yes, C no …”. The Hindi and English shows on the same day tell us whether it is the language or the date.</p>
     {!list.length && <p>No Sheoraphuli shows with seat links right now.</p>}
     {list.map(({label, show}) => <section key={show.id} style={{border: '1px solid #ddd', borderRadius: 14, padding: 14, margin: '0 0 14px'}}>
       <h2 style={{fontSize: 16, margin: '0 0 4px'}}>{label}</h2>

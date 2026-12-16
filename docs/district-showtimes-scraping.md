@@ -184,21 +184,26 @@ District publishes which web addresses its app opens:
 
 * `https://www.district.in/.well-known/apple-app-site-association` claims **every** path (`"*"`, apart from the blog
   and a few others), and `assetlinks.json` does the same on Android. So a plain web seat link tapped on a phone with
-  the app installed opens the **app**, not the browser. The app cannot open a seat-layout URL itself and lands on its
-  home screen.
-* `https://link.district.in/.well-known/apple-app-site-association` claims `/DSTRKT/*`: District's AppsFlyer OneLink
-  template.
+  the app installed opens the **app**, not the browser. The app opens a web seat-layout URL only for the film's
+  **default language version** (English for Avengers: Doomsday). A Hindi seat URL opens the film's general page.
+* `https://link.district.in/.well-known/apple-app-site-association` claims only `/DSTRKT/*` (District's AppsFlyer
+  OneLink template). **The slash matters**: `/DSTRKT/?…` and `/DSTRKT/kra3rzrn` open the app directly, while
+  `/DSTRKT?…` doesn't match. The phone opens it in the browser, District's link server redirects to the web seat page,
+  and the app opens that at the default version. English shows look fine, Hindi shows open the film page.
 
 ### The app link
 
-Build a OneLink from the seat URL:
+Copy the link the District app itself makes when someone shares a show. Resolve one of their share links (for example
+`curl -s -o /dev/null -w '%{redirect_url}' https://link.district.in/DSTRKT/kra3rzrn`) to see the parameters. Build the
+same from your seat URL, on the **`/DSTRKT/`** path:
 
 ```
-https://link.district.in/DSTRKT?pid=<yoursite>&c=showtimes&link_type=open_movie_seat_page
+https://link.district.in/DSTRKT/?pid=<yoursite>&c=showtimes&link_type=open_movie_seat_page
   &link_params={"movie_id":"<contentId>","cinema_id":"<cinemaId>","session_id":"<sid>","show_date":"<YYYY-MM-DD IST>",
-                "format_id":"<frmtid>","movie_variant":"<MID upper-case>","is_free_seating":"false",
-                "parent_caller_type":"CINEMAS","is_tuesday99":"false"}
-  &deep_link_value=edition://resolve-onelink?link_type=open_movie_seat_page&link_params=<same JSON, URL-encoded>
+                "format_id":"<frmtid lower-case>","movie_variant":"<MID upper-case>","is_free_seating":"false",
+                "parent_caller_type":"MOVIES","is_tuesday99":"false"}
+  &source_caller=api_v2
+  &deep_link_value=edition://resolve-onelink?link_type=open_movie_seat_page&link_params=<same JSON, URL-encoded>&utm_source=<yoursite>
   &af_dp=edition://resolve-onelink&af_force_deeplink=true
   &af_web_dp=<seatUrl>&af_android_url=<seatUrl>&af_ios_url=<seatUrl>
 ```
@@ -211,23 +216,24 @@ export function districtAppLink(seatUrl: string, startsAt: string): string | nul
   const [cinema, session, variant] = (url.searchParams.get('encsessionid') || '').split('-');
   const movie = url.searchParams.get('contentid');
   if (!format || !movie || !/^\d+$/.test(cinema) || !session || !variant) return null;
+  // Exactly the keys, order and values of District's own shared show links.
   const params = JSON.stringify({
     movie_id: movie, cinema_id: cinema, session_id: session,
     show_date: new Date(startsAt).toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'}),
     format_id: format, movie_variant: variant.toUpperCase(), is_free_seating: 'false',
-    parent_caller_type: 'CINEMAS', is_tuesday99: 'false',
+    parent_caller_type: 'MOVIES', is_tuesday99: 'false',
   });
-  return 'https://link.district.in/DSTRKT?' + new URLSearchParams({
-    pid: '<yoursite>', c: 'showtimes', link_type: 'open_movie_seat_page', link_params: params,
-    deep_link_value: 'edition://resolve-onelink?link_type=open_movie_seat_page&link_params=' + encodeURIComponent(params),
+  return 'https://link.district.in/DSTRKT/?' + new URLSearchParams({   // the slash: the app claims /DSTRKT/*
+    pid: '<yoursite>', c: 'showtimes', link_type: 'open_movie_seat_page', link_params: params, source_caller: 'api_v2',
+    deep_link_value: 'edition://resolve-onelink?link_type=open_movie_seat_page&link_params=' + encodeURIComponent(params) + '&utm_source=<yoursite>',
     af_dp: 'edition://resolve-onelink', af_force_deeplink: 'true',
     af_web_dp: seatUrl, af_android_url: seatUrl, af_ios_url: seatUrl,
   });
 }
 ```
 
-* `parent_caller_type: CINEMAS` makes the app look the show up in the cinema's sessions, whatever city the app is set
-  to.
+* Check your `link_params` against a District share link for the same kind of show: the JSON string should be
+  identical, key order included.
 * Swap the link's `href` to the OneLink **during the tap itself**, on phones only (a genuine tap is what lets a page
   open an app), then restore it after about a second. Desktop keeps the plain seat link.
 
@@ -245,36 +251,25 @@ function onClick(event) {
 // <a href={seatUrl} target="_blank" rel="noopener noreferrer" onClick={onClick}>…</a>
 ```
 
-* **Without the app**, District's link server answers the OneLink with a `301` to the exact web seat page (your
-  `af_web_dp`, with the OneLink parameters appended). You can check this with `curl -sI '<onelink>'`.
+* **Without the app**, District's link server answers the OneLink (with or without the slash) with a `301` to the
+  exact web seat page (your `af_web_dp`, with the OneLink parameters appended). You can check this with
+  `curl -sI '<onelink>'`.
 
-### Open issue: the furthest date opens the film page in the app
+### Testing on a real phone
 
-In December 2026, with District listing four dates (Thursday to Sunday), the app opened the exact seat page for shows
-on the first three dates. For shows on the fourth, last date it opened the film's general page. The website opened the
-right seat page for every date.
-
-Already ruled out:
-
-* District's page data for the failing date is identical to a working date apart from the session number and date.
-* The app link carried the right session, date, variant and format for every show (checked with the tap emulation in
-  section 9).
-
-That leaves the app's own handling of later dates. Only a real phone with the app installed can test it. A practical
-way is a hidden test page (`noindex`, not linked anywhere) that lists a show on the last date and a control show on an
-earlier date, each opened five ways:
+Only a phone with the app installed shows what the app does. Use a hidden test page (`noindex`, not linked anywhere)
+listing a Hindi and an English show on the same day, plus a show on the last date, each opened a few ways:
 
 | | Variant | Why test it |
 |---|---|---|
-| A | The app link exactly as above | Baseline |
-| B | `format_id` in District's original spelling (`fid`, for example `zdwDdFFDqQ`) | The app may match the format ID case-sensitively |
-| C | `parent_caller_type: "MOVIES"` | The app's film flow may load more dates than its cinema flow |
+| A | The app link exactly as above | The default |
+| B | `parent_caller_type: "CINEMAS"` | The app's cinema flow instead of its film flow |
+| C | A without the slash (`/DSTRKT?…`) | Control: should behave like the web seat link |
 | D | The web seat URL, opened via a page on your own domain that calls `location.replace(seatUrl)` | Whether the phone stays in the browser |
 | E | The web seat URL, direct | Confirms the app takes over `www.district.in` |
 
 For D, only redirect to URLs matching `^https://www\.district\.in/movies/seat-layout/[\w-]+\?[\w=&%.~-]+$`, so the page
-can't be used as an open redirect. Ask whoever has the phone which letters opened the exact seat page, then make that
-variant the default (for every date, or only for dates beyond the window that works).
+can't be used as an open redirect. Ask whoever has the phone which letters opened the exact seat page.
 
 ## 7. Caches that hide a fix
 
@@ -407,7 +402,7 @@ section 6).
 | Times 5:30 hours off | `showTime` is UTC without `Z` | `new Date(showTime + 'Z')`, display in Asia/Kolkata |
 | A button opens another cinema's show | Session ID from another cinema | Check every `encSessionId` part (section 4) |
 | Phone opens the District app's home, not the seat | The app claims every `www.district.in` link but can't open seat-layout URLs | OneLink with `open_movie_seat_page` (section 6) |
-| Phone app opens the film page for the furthest date only | Inside the District app; our data and link were correct | Test the variants on a real phone (section 6, open issue) |
+| Phone app opens Hindi shows at the film page, English works (every link variant alike) | OneLink on `/DSTRKT?…`: the app claims only `/DSTRKT/*`, so the phone fell back to the web seat page, which the app opens at the default (English) version | Use `/DSTRKT/?…` with District's share-link parameters (section 6) |
 | A language's shows look wrong or missing | Language or variant taken from film-level fields | Read `lang`, `mid` and `fid` from each session (section 2) |
 | Fixed, but old links still appear | A listings cache or CDN | Re-sync and refresh caches (section 7) |
 | District checkout inside an iframe loops or logs out | Third-party cookies are blocked | Always open District in a new tab or the app |
