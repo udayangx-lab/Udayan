@@ -176,11 +176,25 @@ export function MovieBrowser({compact = false}: {compact?: boolean}) {
             : <DistrictLink className="poster-link" href={movie.url || cinema.district} aria-label={`${movie.title}${movie.url ? ' on District' : ': check availability on District'}`}>{poster}</DistrictLink>}
           <div className="movie-meta"><span>{[movie.language || 'Upcoming release', movie.advance && movie.movie ? movie.movie.formats.join(' / ') : ''].filter(Boolean).join(' · ')}</span><span>{String(i + 1).padStart(2, '0')}</span></div><h3>{movie.title}</h3>
           {movie.note && <p className="movie-note">{movie.note}</p>}
-          {tab === 'showing' && <div className="show-times" aria-label={`${movie.title} showtimes, ${dayLabel(date, now)}`}>{movie.sessions.map(show =>
-            <DistrictLink key={show.id} href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined} title={[show.label || show.screen, show.price ? `from ₹${show.price}` : ''].filter(Boolean).join(' · ')}
-              aria-label={`${show.time}, ${dayLabel(show.date, now)}${showLabel(movie, show) ? ', ' + showLabel(movie, show) : ''}${show.screen ? ', ' + show.screen : ''}: choose seats on District`}>
-              {show.time}{showLabel(movie, show) && <small>{showLabel(movie, show)}</small>}
-            </DistrictLink>)}</div>}
+          {tab === 'showing' && (() => {
+            // Equal tiles in a grid: 3 a row on desktop, 2 on phones. A card shows at most 9 tiles on desktop and 6 on
+            // phones; past that, the last tile opens every showtime instead (CSS picks which "more" tile shows).
+            const total = movie.sessions.length;
+            const more = (keep: number, size: string) => total > keep + 1 && <button type="button" className={'show-more ' + size} onClick={() => setSelected(movie.movie || null)}
+              aria-label={`${total - keep} more showtimes for ${movie.title}`}><b>+{total - keep}</b><small>more</small></button>;
+            return <div className={['show-times', total > 9 ? 'over-desktop' : '', total > 6 ? 'over-phone' : ''].filter(Boolean).join(' ')} aria-label={`${movie.title} showtimes, ${dayLabel(date, now)}`}>
+              {movie.sessions.map(show => {
+                const label = showLabel(movie, show);
+                const soon = Date.parse(show.startsAt) - now < 60 * 60 * 1000;
+                return <DistrictLink key={show.id} className={soon ? 'show-time soon' : 'show-time'} href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined}
+                  title={[show.label || show.screen, show.price ? `from ₹${show.price}` : ''].filter(Boolean).join(' · ')}
+                  aria-label={`${show.time}, ${dayLabel(show.date, now)}${label ? ', ' + label : ''}${show.screen ? ', ' + show.screen : ''}: choose seats on District`}>
+                  <b>{show.time.replace(/\s?(am|pm)$/i, '')}<i>{/pm$/i.test(show.time) ? 'pm' : 'am'}</i></b><small>{soon ? 'Starts soon' : label || partOfDay(show.startsAt)}</small>
+                </DistrictLink>;
+              })}
+              {more(8, 'desktop')}{more(5, 'phone')}
+            </div>;
+          })()}
         </article>;
       })}
     </div>}
