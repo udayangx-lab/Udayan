@@ -8,11 +8,11 @@ import {districtAppLink, isPhone} from '@/lib/district-link';
  * the app, and without it District's link server opens the same seat page on the website. The address is swapped
  * during the tap itself (a genuine tap is what lets a phone open an app) and restored afterwards.
  */
-export default function DistrictLink({href, startsAt, children, onClick, ...rest}: {href: string; startsAt?: string} & AnchorHTMLAttributes<HTMLAnchorElement>) {
+export default function DistrictLink({href, startsAt, language, children, onClick, ...rest}: {href: string; startsAt?: string; language?: string} & AnchorHTMLAttributes<HTMLAnchorElement>) {
   const handle = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);
     if (event.defaultPrevented) return;
-    const app = startsAt && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && isPhone() ? districtAppLink(href, startsAt) : null;
+    const app = startsAt && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && isPhone() ? districtAppLink(href, startsAt, {language}) : null;
     if (!app) return;
     const link = event.currentTarget;
     link.href = app;

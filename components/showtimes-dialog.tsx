@@ -36,7 +36,7 @@ export default function ShowtimesDialog({movie, venueName, venueUrl, now, onClos
         {dates.map(date => <section className="showtimes-day" key={date}>
           <h3>{dayLabel(date, now)}</h3>
           <div className="showtimes-list">{sessions.filter(show => show.date === date).map(show =>
-            <DistrictLink key={show.id} href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined}
+            <DistrictLink key={show.id} href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined} language={show.language}
               aria-label={`${show.time}, ${dayLabel(show.date, now)}${multiFormat ? ', ' + show.format : ''}${show.screen ? ', ' + show.screen : ''}${show.price ? `, from ₹${show.price}` : ''}: choose seats on District`}>
               {show.time}
               <small>{[multiFormat ? show.format : '', multiLanguage ? show.language : '', show.screen, show.price ? `from ₹${show.price}` : ''].filter(Boolean).join(' · ')}</small>

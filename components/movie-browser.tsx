@@ -153,7 +153,7 @@ export function MovieBrowser({compact = false}: {compact?: boolean}) {
         <div className="film-times" aria-label={`${movie.title} showtimes, ${dayLabel(date, now)}`}>{movie.sessions.map(show => {
           const soon = Date.parse(show.startsAt) - now < 60 * 60 * 1000;
           const extra = showLabel(movie, show);
-          return <DistrictLink key={show.id} className="film-time" href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined}
+          return <DistrictLink key={show.id} className="film-time" href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined} language={show.language}
             aria-label={`${show.time}, ${dayLabel(show.date, now)}${extra ? ', ' + extra : ''}${show.screen ? ', ' + screenName(show.screen) : ''}${show.price ? `, from ₹${show.price}` : ''}: choose seats on District`}>
             {/* One label fits a tile: Starts soon, else the language or format when the film has several, else the part of day. */}
             <span className="film-time-top">{soon ? <em>Starts soon</em> : extra ? <small>{extra}</small> : <i>{partOfDay(show.startsAt)}</i>}</span>
@@ -187,7 +187,7 @@ export function MovieBrowser({compact = false}: {compact?: boolean}) {
               {movie.sessions.map(show => {
                 const label = showLabel(movie, show);
                 const soon = Date.parse(show.startsAt) - now < 60 * 60 * 1000;
-                return <DistrictLink key={show.id} className={soon ? 'show-time soon' : 'show-time'} href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined}
+                return <DistrictLink key={show.id} className={soon ? 'show-time soon' : 'show-time'} href={show.districtUrl} startsAt={show.seat ? show.startsAt : undefined} language={show.language}
                   title={[show.label || show.screen, show.price ? `from ₹${show.price}` : ''].filter(Boolean).join(' · ')}
                   aria-label={`${show.time}, ${dayLabel(show.date, now)}${label ? ', ' + label : ''}${show.screen ? ', ' + show.screen : ''}: choose seats on District`}>
                   <b>{show.time.replace(/\s?(am|pm)$/i, '')}<i>{/pm$/i.test(show.time) ? 'pm' : 'am'}</i></b><small>{soon ? 'Starts soon' : label || partOfDay(show.startsAt)}</small>

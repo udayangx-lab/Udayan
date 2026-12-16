@@ -164,8 +164,14 @@ test('District app link opens the same show and falls back to the seat page', ()
   const link = new URL(districtAppLink(seat, '2026-11-14T19:00:00.000Z'));
   assert.equal(link.origin + link.pathname, 'https://link.district.in/DSTRKT');
   const params = JSON.parse(link.searchParams.get('link_params'));
-  assert.deepEqual(params, {movie_id: '176276', cinema_id: '1102426', session_id: '25877', show_date: '2026-11-15', format_id: 'rtb7dmwvuo', movie_variant: 'OBE015', is_free_seating: 'false', parent_caller_type: 'CINEMAS', is_tuesday99: 'false'});
+  assert.deepEqual(params, {movie_id: '176276', cinema_id: '1102426', session_id: '25877', show_date: '2026-11-15', format_id: 'rtb7dmwvuo', movie_variant: 'OBE015', is_free_seating: 'false', parent_caller_type: 'CINEMAS', is_tuesday99: 'false',
+    // The language version under District's own names, so the app opens the Hindi show, not the film's default version.
+    movie_code: 'OBE015', mid: 'OBE015', frmtid: 'rtb7dmwvuo', fmt_grp_id: 'rtb7dmwvuo', encsessionid: '1102426-25877-obe015-rtb7dmwvuo'});
   assert.equal(link.searchParams.get('af_web_dp'), seat);
+  const hindi = JSON.parse(new URL(districtAppLink(seat, '2026-11-14T19:00:00.000Z', {language: 'Hindi'})).searchParams.get('link_params'));
+  assert.equal(hindi.language, 'Hindi');
+  const plain = JSON.parse(new URL(districtAppLink(seat, '2026-11-14T19:00:00.000Z', {plain: true})).searchParams.get('link_params'));
+  assert.equal(plain.movie_code, undefined);
   assert.equal(districtAppLink(source.url, '2026-11-14T19:00:00.000Z'), null);
 });
 

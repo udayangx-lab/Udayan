@@ -10,7 +10,7 @@
 const oneLink = 'https://link.district.in/DSTRKT';
 
 /** Variants for /app-link-test only; the site always uses the defaults. */
-export type AppLinkOptions = {callerType?: 'CINEMAS' | 'MOVIES'; formatId?: string; extra?: Record<string, string>};
+export type AppLinkOptions = {callerType?: 'CINEMAS' | 'MOVIES'; formatId?: string; language?: string; plain?: boolean; extra?: Record<string, string>};
 
 export function districtAppLink(seatUrl: string, startsAt: string, options: AppLinkOptions = {}): string | null {
   let url: URL;
@@ -22,11 +22,20 @@ export function districtAppLink(seatUrl: string, startsAt: string, options: AppL
   if (parts.length < 4 || !format || !movie || !/^\d+$/.test(parts[0]) || !parts[1] || !parts[2]) return null;
   const date = new Date(startsAt);
   if (Number.isNaN(date.getTime())) return null;
+  const showDate = date.toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
+  const variant = parts[2].toUpperCase();
   const params = JSON.stringify({
-    movie_id: movie, cinema_id: parts[0], session_id: parts[1], show_date: date.toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'}),
-    format_id: options.formatId && options.formatId.toLowerCase() === format ? options.formatId : format, movie_variant: parts[2].toUpperCase(), is_free_seating: url.searchParams.get('freeseating') === 'true' ? 'true' : 'false',
+    movie_id: movie, cinema_id: parts[0], session_id: parts[1], show_date: showDate,
+    format_id: options.formatId && options.formatId.toLowerCase() === format ? options.formatId : format, movie_variant: variant, is_free_seating: url.searchParams.get('freeseating') === 'true' ? 'true' : 'false',
     // CINEMAS makes the app load the show from this cinema's sessions, whatever city the app is set to.
-    parent_caller_type: options.callerType || 'CINEMAS', is_tuesday99: 'false', ...options.extra,
+    parent_caller_type: options.callerType || 'CINEMAS', is_tuesday99: 'false',
+    // The app opened English shows at their seat page but Hindi shows at the film page: it found the session but not
+    // which language version it belongs to, and fell back to the film's default (English). So the version and format
+    // are also given under the names District's own data and seat URLs use (movie code, frmtid, format group,
+    // encsessionid), with the show's language. Keys the app doesn't read are ignored.
+    ...(options.plain ? {} : {movie_code: variant, mid: variant, frmtid: format, fmt_grp_id: format, encsessionid: url.searchParams.get('encsessionid') || ''}),
+    ...(options.language && !options.plain ? {language: options.language} : {}),
+    ...options.extra,
   });
   const query = new URLSearchParams({
     pid: 'udayancinema', c: 'showtimes', link_type: 'open_movie_seat_page', link_params: params,

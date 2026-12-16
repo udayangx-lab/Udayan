@@ -32,7 +32,8 @@ export default async function AppLinkTest() {
   const venue = feed?.venues?.sheoraphuli;
   const list = venue ? rows(venue.movies) : [];
   const ways = (show: Show) => [
-    {key: 'A', what: 'App link, as the site sends it today', href: districtAppLink(show.districtUrl, show.startsAt)},
+    {key: 'A', what: 'App link, as the site sends it now (adds the language and District’s names for the version)', href: districtAppLink(show.districtUrl, show.startsAt, {language: show.language})},
+    {key: 'H', what: 'App link as it was before 17 December (English worked, Hindi didn’t)', href: districtAppLink(show.districtUrl, show.startsAt, {plain: true})},
     {key: 'B', what: 'App link with District’s exact format ID', href: show.formatId ? districtAppLink(show.districtUrl, show.startsAt, {formatId: show.formatId}) : null},
     {key: 'C', what: 'App link, opened from the film instead of the cinema', href: districtAppLink(show.districtUrl, show.startsAt, {callerType: 'MOVIES'})},
     {key: 'F', what: 'App link with the show’s language added', href: districtAppLink(show.districtUrl, show.startsAt, {extra: {language: show.language, lang: show.language, selected_language: show.language}})},
