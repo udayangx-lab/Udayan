@@ -46,8 +46,15 @@ async function redirectMap() {
   return cachedRedirects.map;
 }
 /** The redirect for an address that has no page, counting the hit. */
+// Exact addresses win; otherwise the closest "/old-section/*" rule covers everything under it.
 export async function findRedirect(path: string) {
-  const match = (await redirectMap()).get(normalizePath(path));
+  const map = await redirectMap();
+  const clean = normalizePath(path);
+  let match = map.get(clean) ?? map.get(clean + '/*');
+  for (let prefix = clean; !match && prefix.lastIndexOf('/') > 0;) {
+    prefix = prefix.slice(0, prefix.lastIndexOf('/'));
+    match = map.get(prefix + '/*');
+  }
   if (!match) return null;
   query('UPDATE redirects SET hits = hits + 1, last_hit_at = now() WHERE id = $1', [match.id]).catch(() => {});
   return match;
@@ -57,7 +64,8 @@ export async function saveRedirect(source: string, target: string, permanent: bo
   await query(`INSERT INTO redirects (source, target, permanent, note) VALUES ($1, $2, $3, $4)
     ON CONFLICT (source) DO UPDATE SET target = excluded.target, permanent = excluded.permanent, note = excluded.note`, [source, target, permanent, note]);
   // A redirect means the address is handled: it no longer belongs in the 404 log.
-  await query('DELETE FROM not_found WHERE path = $1', [source]);
+  if (source.endsWith('/*')) await query(`DELETE FROM not_found WHERE path = $1 OR starts_with(path, $2)`, [source.slice(0, -2), source.slice(0, -1)]);
+  else await query('DELETE FROM not_found WHERE path = $1', [source]);
   cachedRedirects = null;
 }
 export async function deleteRedirect(id: number) {await query('DELETE FROM redirects WHERE id = $1', [id]); cachedRedirects = null;}

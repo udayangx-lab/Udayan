@@ -141,7 +141,7 @@ async function Redirects() {
     <form action={addRedirectAction} className="admin-panel admin-form wide seo-redirect-form"><h2>Add a redirect</h2>
       <p>Send visitors and Google from an old or changed address to the right page. Old addresses from the previous website belong here.</p>
       <div className="admin-grid-form">
-        <label>Old address<input name="source" required placeholder="/about-us.html"/></label>
+        <label>Old address<input name="source" required placeholder="/about-us.html or /events/*"/><small>End with /* to redirect a whole old section, e.g. /events/* → /movies.</small></label>
         <label>New address<input name="target" required placeholder="/about"/></label>
         <label>Type<select name="type"><option value="permanent">Permanent (301)</option><option value="temporary">Temporary (302)</option></select></label>
         <label>Note<input name="note" placeholder="Optional" maxLength={120}/></label>
