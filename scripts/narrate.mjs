@@ -125,7 +125,8 @@ const input = await new Promise((resolve, reject) => {
 });
 const job = JSON.parse(input);
 const voice = job.voice || 'af_heart';
-const british = voice.startsWith('b');
+// British and Indian voices both speak non-rhotic English, so they share the British phonemes.
+const british = /^[bh]/.test(voice);
 const started = Date.now();
 const tts = await load();
 const chunks = []; let total = 0;

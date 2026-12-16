@@ -7,6 +7,10 @@ export type Segment = {text: string; pause: number; speed?: number};
 export const narrationVersion = 1; // bump when the script rules change, so every post is re-voiced
 
 export const narrationVoices = [
+  {id: 'hf_alpha', name: 'Alpha', note: 'Female voice, Indian English'},
+  {id: 'hf_beta', name: 'Beta', note: 'Female voice, Indian English'},
+  {id: 'hm_omega', name: 'Omega', note: 'Male voice, Indian English'},
+  {id: 'hm_psi', name: 'Psi', note: 'Male voice, Indian English'},
   {id: 'af_heart', name: 'Heart', note: 'Warm female voice, American English (most natural)'},
   {id: 'af_bella', name: 'Bella', note: 'Lively female voice, American English'},
   {id: 'bf_emma', name: 'Emma', note: 'Clear female voice, British English'},
