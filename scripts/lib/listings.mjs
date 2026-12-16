@@ -81,7 +81,13 @@ export function parseDistrict(html, source) {
       // "Booking closed".
       const code = String(session.entityDataCode || session.fid || '').toLowerCase();
       const encSession = String(session.encSessionId || '');
-      const seat = safe(code) && safe(encSession) && encSession.startsWith(source.districtId + '-') && /^\d+$/.test(contentId);
+      // District's session ID reads cinema-session-variant-format ("1102426-26192-obep2t-zdwddffdqq"). Each part must
+      // agree with the show itself, and District's own show date with ours, or the button falls back to the cinema's
+      // page for that date: a link that might open the wrong show, or none, is never offered as a seat link.
+      const [cinemaPart, sessionPart, variantPart, formatPart, ...extraParts] = encSession.split('-');
+      const consistent = !extraParts.length && cinemaPart === source.districtId && sessionPart === String(session.sid) && formatPart === code
+        && (!session.mid || variantPart === text(session.mid).toLowerCase()) && (!session.showDate || session.showDate === date);
+      const seat = safe(code) && safe(encSession) && consistent && /^\d+$/.test(contentId);
       const prices = (Array.isArray(session.areas) ? session.areas : []).map(area => area?.price).filter(price => typeof price === 'number' && price > 0);
       if (!movie.languages.includes(language)) movie.languages.push(language);
       if (format && !movie.formats.includes(format)) movie.formats.push(format);

@@ -11,7 +11,7 @@ const cid = Number(source.districtId);
 // Shaped like District's real page data (checked against the live pages on 12 November 2026).
 function session(sid, showTime, extra = {}) {
   return {sid: String(sid), cid, showTime, lang: 'Hindi', scrnFmt: '3D', audi: 'SCREEN 1', premiumLabel: 'S1 : 2K 3D LASER DOLBY 5.1',
-    entityDataCode: 'rtb7dmwvuo', fid: 'rTb7Dmwvuo', contentId: 176276, encSessionId: `${cid}-${sid}-obe015-rtb7dmwvuo`,
+    mid: 'OBE015', entityDataCode: 'rtb7dmwvuo', fid: 'rTb7Dmwvuo', contentId: 176276, encSessionId: `${cid}-${sid}-obe015-rtb7dmwvuo`,
     areas: [{label: 'SILVER', price: 230}, {label: 'GOLD', price: 250}, {label: 'BLOCKED', price: 0}], ...extra};
 }
 function districtPage({date, sessions, key = date ? source.districtId + date : source.districtId, dates = ['2026-11-12', '2026-11-13', '2026-11-14']}) {
@@ -41,6 +41,19 @@ test('captures film details, the lowest price, the screen, and the District film
   assert.equal(show.price, 230);
   assert.equal(show.screen, 'SCREEN 1');
   assert.equal(show.label, 'S1 : 2K 3D LASER DOLBY 5.1');
+});
+
+test('a show gets a seat link only when District’s session ID agrees with the show, otherwise its date page', () => {
+  const shows = parseDistrict(districtPage({sessions: [
+    session(1, '2026-11-12T13:00', {showDate: '2026-11-12'}),
+    session(2, '2026-11-12T13:30', {encSessionId: `${cid}-9-obe015-rtb7dmwvuo`}),
+    session(3, '2026-11-12T14:00', {encSessionId: `${cid}-3-obzzzz-rtb7dmwvuo`}),
+    session(4, '2026-11-12T14:30', {encSessionId: `${cid}-4-obe015-otherformat`}),
+    session(5, '2026-11-12T15:00', {showDate: '2026-11-13'}),
+    session(6, '2026-11-12T15:30', {encSessionId: `${cid}-6-obe015-rtb7dmwvuo-x`}),
+  ]}), source).movies[0].sessions;
+  assert.deepEqual(shows.map(show => show.seat), [true, false, false, false, false, false]);
+  for (const show of shows.slice(1)) assert.equal(show.districtUrl, source.url + '?fromdate=2026-11-12');
 });
 
 test('a seat link carries the show’s own date in India, as District’s links do (later dates say “Booking closed” without it)', () => {
