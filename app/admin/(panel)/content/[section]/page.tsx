@@ -21,7 +21,7 @@ export default async function EditSection({params, searchParams}: Props) {
   if (!section) notFound();
   const values = sectionValues(section, await readContent());
   return <>
-    <Link href="/admin/content" className="admin-link back"><ArrowLeft size={15}/>Pages & photos</Link>
+    <Link href="/admin/content" className="admin-link back"><ArrowLeft size={15}/>Sections & photos</Link>
     <header className="admin-header"><div><span className="admin-eyebrow">{section.group.toUpperCase()}</span><h1>{section.title}</h1>
       <p className="admin-subtitle">{section.description}</p></div></header>
     <Notice searchParams={searchParams}/>

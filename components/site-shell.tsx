@@ -55,7 +55,8 @@ function BottomNav({pathname, bookUrl, menuOpen, onMenu}: {pathname: string; boo
   </nav>;
 }
 
-export default function SiteShell({content, children}: {content: PublicContent; children: React.ReactNode}) {
+export type MenuLink = {href: string; label: string};
+export default function SiteShell({content, children, extra = {more: [], footer: []}}: {content: PublicContent; children: React.ReactNode; extra?: {more: MenuLink[]; footer: MenuLink[]}}) {
   const {cinemas} = content;
   const {index, setIndex, status, locate, position} = useCinemaLocation(cinemas);
   const [open, setOpen] = useState(false);
@@ -79,7 +80,7 @@ export default function SiteShell({content, children}: {content: PublicContent; 
       <div className="header-bar">
         <div className="container header-inner">
           <Link href="/" aria-label="Udayan Cinema home" className="brand"><img src="/images/udayancinema-logo.png" alt="Udayan Cinema — entertaining since 1946" width="92" height="76"/></Link>
-          <nav className="desktop-nav" aria-label="Main navigation">{nav.map(n => <Link className={pathname === n.href ? 'active' : ''} key={n.href} href={n.href}>{n.label}</Link>)}<HeaderMore key={pathname} pathname={pathname}/></nav>
+          <nav className="desktop-nav" aria-label="Main navigation">{nav.map(n => <Link className={pathname === n.href ? 'active' : ''} key={n.href} href={n.href}>{n.label}</Link>)}<HeaderMore key={pathname} pathname={pathname} items={[...moreNav, ...extra.more]}/></nav>
           <div className="header-actions">
             <CinemaPicker key={pathname} index={index} onChange={setIndex} locationStatus={status} onLocate={locate}/>
             <BookingLink className="button red header-book"><Ticket size={17}/>Book tickets</BookingLink>
@@ -98,7 +99,7 @@ export default function SiteShell({content, children}: {content: PublicContent; 
       <div className="container footer-main">
         <div className="footer-brand"><Link href="/" className="footer-wordmark">UDAYAN<span>CINEMA</span></Link><p>{content.footer.tagline.split('\n').map((line, i) => <span key={i}>{i > 0 && <br/>}{line}</span>)}</p><a href={'mailto:' + content.contactEmail}><Mail size={16}/>{content.contactEmail}</a></div>
         <div><h3>Explore</h3><Link href="/movies">Now showing</Link><a href="/movies?tab=upcoming">Coming soon</a><Link href="/experience">The experience</Link><Link href="/gallery">Gallery</Link><Link href="/hooghly-river">Along the Hooghly</Link></div>
-        <div><h3>More at Udayan</h3><Link href="/about">Our story</Link><Link href="/dpd-cafe">DPD Café</Link><Link href="/advertisement">Advertise with us</Link><Link href="/career">Careers</Link><Link href="/patron-feedback">Patron feedback</Link></div>
+        <div><h3>More at Udayan</h3><Link href="/about">Our story</Link><Link href="/dpd-cafe">DPD Café</Link><Link href="/advertisement">Advertise with us</Link><Link href="/career">Careers</Link><Link href="/patron-feedback">Patron feedback</Link><Link href="/blog">Blog</Link>{extra.footer.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</div>
         <div className="footer-cinemas"><h3>Find your Udayan</h3>{cinemas.map(c => <div key={c.id}><Link href="/contact">{c.name}<ArrowUpRight size={15}/></Link><a href={'tel:+91' + c.phone}><Phone size={14}/>+91 {c.phone}</a></div>)}</div>
       </div>
       <div className="container"><CinemaScene/></div>
@@ -111,7 +112,7 @@ export default function SiteShell({content, children}: {content: PublicContent; 
       <div className="mobile-menu-content">
         <nav id="mobile-menu" className="mobile-nav" aria-label="Mobile navigation">
           <div className="mobile-nav-head"><span className="eyebrow">UDAYAN CINEMA</span><button type="button" className="icon-button" aria-label="Close menu" onClick={() => setOpen(false)}><X size={20}/></button></div>
-          {[{href: '/', label: 'Home'}, ...nav, ...moreNav].map(n => <Link key={n.href} href={n.href} aria-current={pathname === n.href ? 'page' : undefined} onClick={() => setOpen(false)}>{n.label}<ArrowUpRight size={18}/></Link>)}
+          {[{href: '/', label: 'Home'}, ...nav, ...moreNav, ...extra.more].map(n => <Link key={n.href} href={n.href} aria-current={pathname === n.href ? 'page' : undefined} onClick={() => setOpen(false)}>{n.label}<ArrowUpRight size={18}/></Link>)}
           <div className="mobile-nav-cinemas">{cinemas.map(c => <a key={c.id} href={'tel:+91' + c.phone}><Phone size={15}/><span><b>{c.name}</b>+91 {c.phone}</span></a>)}</div>
           <BookingLink/>
         </nav>

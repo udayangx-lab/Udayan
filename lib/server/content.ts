@@ -22,7 +22,7 @@ export async function writeSetting(key: string, value: unknown) {
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 /** Saved values win where they have the right shape; defaults fill everything else, including fields added later. */
-function merge<T>(defaults: T, saved: unknown): T {
+export function merge<T>(defaults: T, saved: unknown): T {
   if (Array.isArray(defaults)) return (Array.isArray(saved) ? saved : defaults) as T;
   if (isObject(defaults)) {
     const source = isObject(saved) ? saved : {};

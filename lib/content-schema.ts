@@ -61,16 +61,11 @@ export const sections: Section[] = [
     text('heritageEyebrow', 'Heritage · small heading', {max: 80}), heading('heritageHeading', 'Heritage · heading'), area('heritageText', 'Heritage · text', {max: 400, rows: 3}),
     text('heritageLink', 'Heritage · link text', {max: 40}),
   ]},
-  {id: 'home-seo', group: 'Home page', title: 'Search listing', description: 'How the home page appears in Google and when shared.', path: ['home'], preview: '/', fields: [
-    text('seoTitle', 'Page title', {max: 70, hint: 'Shown in the browser tab and search results. About 50–60 characters is ideal.'}),
-    area('seoDescription', 'Description', {max: 170, rows: 3, hint: 'About 120–160 characters is ideal.'}),
-  ]},
   ...(Object.keys(pageLabels) as PageSlug[]).map((slug): Section => ({
-    id: `page-${slug}`, group: 'Page headings', title: pageLabels[slug], description: `The heading block at the top of /${slug} and its search listing.`,
+    id: `page-${slug}`, group: 'Page headings', title: pageLabels[slug], description: `The heading block at the top of /${slug}. Its Google title and description are under Pages.`,
     path: ['pages', slug], preview: `/${slug}`, fields: [
       text('title', 'Page title', {max: 60, hint: 'Used in the browser tab, search results, and breadcrumb.'}), text('eyebrow', 'Small heading', {max: 80}),
       text('heading', 'Main heading', {max: 100}), area('description', 'Introduction', {max: 300, rows: 3}),
-      area('seoDescription', 'Search description', {max: 170, rows: 2, optional: true, hint: 'Optional. If empty, the introduction is used.'}),
     ],
   })),
   {id: 'experience', group: 'Page content', title: 'The experience', description: 'The photo, amenity cards, and closing call to action.', path: ['experience'], preview: '/experience', fields: [

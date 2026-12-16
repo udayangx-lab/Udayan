@@ -5,9 +5,9 @@ import {usePathname} from 'next/navigation';
 import {useFormStatus} from 'react-dom';
 import type {ReactNode} from 'react';
 
-export function SubmitButton({children, pending = 'Saving…', className = 'admin-button primary', confirm}: {children: ReactNode; pending?: string; className?: string; confirm?: string}) {
+export function SubmitButton({children, pending = 'Saving…', className = 'admin-button primary', confirm, disabled = false}: {children: ReactNode; pending?: string; className?: string; confirm?: string; disabled?: boolean}) {
   const status = useFormStatus();
-  return <button type="submit" className={className} disabled={status.pending}
+  return <button type="submit" className={className} disabled={status.pending || disabled}
     onClick={event => {if (confirm && !window.confirm(confirm)) event.preventDefault();}}>{status.pending ? pending : children}</button>;
 }
 

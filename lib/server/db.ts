@@ -42,6 +42,25 @@ const schema = [
     id BIGSERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), name TEXT NOT NULL, label TEXT NOT NULL DEFAULT '',
     path TEXT NOT NULL DEFAULT '', visitor TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS site_events_at ON site_events (at)`,
+  // Blog posts and custom pages (kind 'post' or 'page'). The body is TipTap JSON, cleaned to a whitelist on save.
+  `CREATE TABLE IF NOT EXISTS posts (
+    id SERIAL PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'post', slug TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', excerpt TEXT NOT NULL DEFAULT '',
+    body JSONB NOT NULL, cover TEXT NOT NULL DEFAULT '', cover_alt TEXT NOT NULL DEFAULT '', category TEXT NOT NULL DEFAULT '', tags JSONB NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'draft', published_at TIMESTAMPTZ, author TEXT NOT NULL DEFAULT '', seo JSONB NOT NULL DEFAULT '{}', options JSONB NOT NULL DEFAULT '{}',
+    score INTEGER NOT NULL DEFAULT 0, words INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), deleted_at TIMESTAMPTZ)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS posts_kind_slug ON posts (kind, slug)`,
+  `CREATE INDEX IF NOT EXISTS posts_listing ON posts (kind, status, published_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS post_revisions (
+    id SERIAL PRIMARY KEY, post_id INTEGER NOT NULL, title TEXT NOT NULL, body JSONB NOT NULL, seo JSONB NOT NULL, saved_by TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS post_revisions_post ON post_revisions (post_id, created_at DESC)`,
+  // Redirects for old or moved addresses, and the 404 log that shows which ones are needed.
+  `CREATE TABLE IF NOT EXISTS redirects (
+    id SERIAL PRIMARY KEY, source TEXT NOT NULL UNIQUE, target TEXT NOT NULL, permanent BOOLEAN NOT NULL DEFAULT true,
+    hits INTEGER NOT NULL DEFAULT 0, last_hit_at TIMESTAMPTZ, note TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS not_found (
+    path TEXT PRIMARY KEY, hits INTEGER NOT NULL DEFAULT 1, referrer TEXT NOT NULL DEFAULT '', bot BOOLEAN NOT NULL DEFAULT false,
+    first_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   `CREATE TABLE IF NOT EXISTS presence (
     session TEXT PRIMARY KEY, visitor TEXT NOT NULL, path TEXT NOT NULL, device TEXT NOT NULL, source TEXT NOT NULL DEFAULT '',
     started_at TIMESTAMPTZ NOT NULL DEFAULT now(), seen_at TIMESTAMPTZ NOT NULL DEFAULT now())`,

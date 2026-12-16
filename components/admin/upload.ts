@@ -15,3 +15,12 @@ export async function uploadImage(file: File) {
   if (!response.ok || !result.path) throw new Error(result.error || 'The upload failed.');
   return result.path;
 }
+/** Same as uploadImage, with the pixel size when the server could read it. */
+export async function uploadImageDetails(file: File) {
+  const body = new FormData();
+  body.append('file', file);
+  const response = await fetch('/admin/upload', {method: 'POST', body});
+  const result = await response.json().catch(() => ({error: 'The upload failed. Check your connection and try again.'})) as {path?: string; width?: number; height?: number; error?: string};
+  if (!response.ok || !result.path) throw new Error(result.error || 'The upload failed.');
+  return {path: result.path, width: result.width, height: result.height};
+}

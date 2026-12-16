@@ -42,10 +42,35 @@ export async function saveDocument(file: File): Promise<Attachment | {error: str
   return {file: stored, name, type: result.kind.mime, size: file.size};
 }
 
-export async function saveImage(file: File): Promise<{path: string} | {error: string}> {
+/** Pixel size from the file header (PNG, JPEG, WebP), so pages can reserve space for images before they load. */
+export function imageSize(bytes: Buffer): {width: number; height: number} | null {
+  try {
+    if (starts(bytes, [0x89, 0x50, 0x4e, 0x47])) return {width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20)};
+    if (starts(bytes, [0xff, 0xd8])) {
+      let at = 2;
+      while (at < bytes.length - 9) {
+        if (bytes[at] !== 0xff) {at++; continue;}
+        const marker = bytes[at + 1];
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return {height: bytes.readUInt16BE(at + 5), width: bytes.readUInt16BE(at + 7)};
+        at += 2 + bytes.readUInt16BE(at + 2);
+      }
+      return null;
+    }
+    if (bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WEBP') {
+      const chunk = bytes.subarray(12, 16).toString();
+      if (chunk === 'VP8X') return {width: 1 + bytes.readUIntLE(24, 3), height: 1 + bytes.readUIntLE(27, 3)};
+      if (chunk === 'VP8L') {const b = bytes.readUInt32LE(21); return {width: 1 + (b & 0x3fff), height: 1 + ((b >> 14) & 0x3fff)};}
+      if (chunk === 'VP8 ') return {width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff};
+    }
+  } catch {}
+  return null;
+}
+
+export async function saveImage(file: File): Promise<{path: string; width?: number; height?: number} | {error: string}> {
   const result = await inspect(file, images, maxImageBytes, 'a JPG, PNG, or WebP image');
   if ('error' in result) return {error: result.error!};
-  return {path: '/media/' + await store('image', result.kind.ext[0], file.name.slice(-120), result.kind.mime, result.bytes)};
+  const size = imageSize(result.bytes);
+  return {path: '/media/' + await store('image', result.kind.ext[0], file.name.slice(-120), result.kind.mime, result.bytes), ...(size || {})};
 }
 
 const storedName = /^[0-9a-f-]{36}\.(pdf|docx|doc|jpg|png|webp)$/;

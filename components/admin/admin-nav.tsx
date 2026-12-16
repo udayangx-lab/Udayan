@@ -1,4 +1,4 @@
-import {BarChart3, Film, History, Inbox, LayoutDashboard, Mail, MapPin, MonitorPlay, PenLine, Settings2, Users} from 'lucide-react';
+import {BarChart3, Files, Film, Gauge, History, Inbox, LayoutDashboard, Mail, MapPin, MonitorPlay, Newspaper, PenLine, Settings2, Users} from 'lucide-react';
 import {NavLink} from './controls';
 
 export type NavAccess = {content: boolean; settings: boolean; unread: number};
@@ -15,7 +15,10 @@ export default function AdminNav({access}: {access: NavAccess}) {
       <NavLink href="/admin/now-showing"><MonitorPlay size={21} strokeWidth={1.8}/>Now showing</NavLink>
       <NavLink href="/admin/coming-soon"><Film size={21} strokeWidth={1.8}/>Coming soon</NavLink>
       <span className="admin-nav-label">Website</span>
-      <NavLink href="/admin/content"><PenLine size={21} strokeWidth={1.8}/>Pages & photos</NavLink>
+      <NavLink href="/admin/blog"><Newspaper size={21} strokeWidth={1.8}/>Blog</NavLink>
+      <NavLink href="/admin/pages"><Files size={21} strokeWidth={1.8}/>Pages</NavLink>
+      <NavLink href="/admin/seo"><Gauge size={21} strokeWidth={1.8}/>SEO</NavLink>
+      <NavLink href="/admin/content"><PenLine size={21} strokeWidth={1.8}/>Sections & photos</NavLink>
       <NavLink href="/admin/cinemas"><MapPin size={21} strokeWidth={1.8}/>Cinemas</NavLink>
       <NavLink href="/admin/site"><Settings2 size={21} strokeWidth={1.8}/>Site & Google</NavLink>
     </>}

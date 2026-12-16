@@ -8,15 +8,20 @@ import HeroBooking from '@/components/hero-booking';
 import ContentIcon from '@/components/content-icon';
 import ShapeDivider from '@/components/shape-divider';
 import {Lines} from '@/components/rich-text';
+import JsonLd from '@/components/json-ld';
 import {getSiteContent} from '@/lib/server/content';
+import {builtinMetadata} from '@/lib/server/page-seo';
+import {assistantData} from '@/lib/assistant/data';
+import {screenings} from '@/lib/structured-data';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const {home} = await getSiteContent();
-  return {title: {absolute: home.seoTitle}, description: home.seoDescription};
+  return builtinMetadata('home');
 }
 
 export default async function Home() {
-  const {cinemas, home: h} = await getSiteContent();
+  const content = await getSiteContent();
+  const {cinemas, home: h} = content;
+  const shows = screenings(await assistantData(), content, 30);
   // A Bengali greeting is shown large; an English small heading as a label.
   const bengali = /[ঀ-৿]/.test(h.heroEyebrow);
   const intro = <>
@@ -36,6 +41,7 @@ export default async function Home() {
   const goldWords = ['Now showing', 'Book on District', ...cinemas.map(c => 'Udayan ' + c.name), 'Since ' + (h.heritageYear || '1946')];
   const gold = <ul className="ticker-list">{[...goldWords, ...goldWords].map((word, i) => <li key={i}>{word}</li>)}</ul>;
   return <>
+    <JsonLd data={shows}/>
     <section className="hero">
       <div className="hero-decor" aria-hidden="true"><span className="hero-orb one"/><span className="hero-orb two"/><span className="hero-grid"/></div>
       <div className="container"><HeroBooking intro={intro} stats={stats}/></div>

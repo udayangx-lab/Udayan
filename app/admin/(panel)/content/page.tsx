@@ -5,13 +5,13 @@ import {requireAdmin} from '@/lib/server/auth';
 import {sections} from '@/lib/content-schema';
 import Notice from '@/components/admin/notice';
 
-export const metadata: Metadata = {title: 'Pages & photos'};
+export const metadata: Metadata = {title: 'Sections & photos'};
 
 export default async function ContentHub({searchParams}: {searchParams: Promise<Record<string, string | string[] | undefined>>}) {
   await requireAdmin('content');
   const groups = [...new Set(sections.map(section => section.group))];
   return <>
-    <header className="admin-header"><div><span className="admin-eyebrow">WEBSITE</span><h1>Pages & photos</h1>
+    <header className="admin-header"><div><span className="admin-eyebrow">WEBSITE</span><h1>Sections & photos</h1>
       <p className="admin-subtitle">Edit the text and photos across the website. Changes appear as soon as you save.</p></div></header>
     <Notice searchParams={searchParams}/>
     <div className="admin-section-groups">{groups.map(group => <section key={group} className="admin-panel">
