@@ -76,6 +76,9 @@ export function parseDistrict(html, source) {
       const date = indiaDate(startsAt);
       // A seat link opens District's seat selection for exactly this show. Its session ID must belong to this cinema;
       // otherwise the show falls back to the cinema's page for that date, so a button never opens another cinema's show.
+      // The link copies District's own (getSeatLayoutUrl on its cinema page), including `fromdate`: without the show's
+      // date, District's seat page looks the session up on the cinema's first date and calls any later show
+      // "Booking closed".
       const code = String(session.entityDataCode || session.fid || '').toLowerCase();
       const encSession = String(session.encSessionId || '');
       const seat = safe(code) && safe(encSession) && encSession.startsWith(source.districtId + '-') && /^\d+$/.test(contentId);
@@ -85,7 +88,7 @@ export function parseDistrict(html, source) {
       const show = {id: `${source.districtId}-${session.sid}`, startsAt: startsAt.toISOString(), date, time: indiaTime(startsAt), language, format,
         screen: text(session.audi) || text(session.premiumLabel), label: text(session.premiumLabel) || undefined,
         price: prices.length ? Math.min(...prices) : undefined, seat,
-        districtUrl: seat ? `https://www.district.in/movies/seat-layout/${code}?encsessionid=${encSession}&freeseating=false&fromsessions=true&type=CINEMAS&contentid=${contentId}` : `${source.url}?fromdate=${date}`};
+        districtUrl: seat ? `https://www.district.in/movies/seat-layout/${code}?encsessionid=${encSession}&fromdate=${date}&freeseating=false&fromsessions=true&type=CINEMAS&contentid=${contentId}` : `${source.url}?fromdate=${date}`};
       if (!movie.sessions.some(item => item.id === show.id)) movie.sessions.push(show);
     }
   }

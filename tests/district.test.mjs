@@ -43,6 +43,12 @@ test('captures film details, the lowest price, the screen, and the District film
   assert.equal(show.label, 'S1 : 2K 3D LASER DOLBY 5.1');
 });
 
+test('a seat link carries the show’s own date in India, as District’s links do (later dates say “Booking closed” without it)', () => {
+  // 20:00 UTC on 12 Nov is 1:30 am on 13 Nov in India.
+  const [show] = parseDistrict(districtPage({sessions: [session(1, '2026-11-12T20:00')]}), source).movies[0].sessions;
+  assert.equal(new URL(show.districtUrl).searchParams.get('fromdate'), '2026-11-13');
+});
+
 test('each show links to District seat selection for that show, and never to another cinema’s session', () => {
   const [ok, foreign, unsafe] = parseDistrict(districtPage({sessions: [
     session(1, '2026-11-12T13:00'),
@@ -50,7 +56,7 @@ test('each show links to District seat selection for that show, and never to ano
     session(3, '2026-11-12T15:00', {entityDataCode: 'bad/code'}),
   ]}), source).movies[0].sessions;
   assert.equal(ok.seat, true);
-  assert.equal(ok.districtUrl, 'https://www.district.in/movies/seat-layout/rtb7dmwvuo?encsessionid=1102426-1-obe015-rtb7dmwvuo&freeseating=false&fromsessions=true&type=CINEMAS&contentid=176276');
+  assert.equal(ok.districtUrl, 'https://www.district.in/movies/seat-layout/rtb7dmwvuo?encsessionid=1102426-1-obe015-rtb7dmwvuo&fromdate=2026-11-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=176276');
   for (const show of [foreign, unsafe]) {
     assert.equal(show.seat, false);
     assert.equal(show.districtUrl, source.url + '?fromdate=2026-11-12');
