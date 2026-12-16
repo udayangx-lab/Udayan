@@ -7,7 +7,7 @@ type CoverPost = Pick<Post, 'id' | 'slug' | 'title' | 'category' | 'tags' | 'cov
 export default function CoverArt({post, variant = 'card'}: {post: CoverPost; variant?: 'card' | 'hero'}) {
   // On the post page the banner stands in for the featured image, so it is labelled; on cards it is decoration.
   const label = variant === 'hero' ? {role: 'img', 'aria-label': post.title} : {'aria-hidden': true};
-  return <div className={`cover-art ${variant}`} data-motif={coverMotif(post)} {...label}>
+  return <div className={`cover-art ${variant}${post.title.length > 64 ? ' long' : ''}`} data-motif={coverMotif(post)} {...label}>
     <svg viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"
       dangerouslySetInnerHTML={{__html: coverArt(post, `cv${post.id}${variant[0]}`)}}/>
     <div className="cover-art-text" aria-hidden="true">

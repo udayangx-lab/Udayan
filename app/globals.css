@@ -1272,3 +1272,5 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
 .post-cover.generated .cover-art-text strong{font-size:max(20px,5cqw)}
 .cover-art-text em{white-space:nowrap}
 @container (max-width:560px){.cover-art-text em span,.cover-art-text em i{display:none}}
+.cover-art.long .cover-art-text strong{font-size:max(14px,3.9cqw)}
+.post-cover.generated .cover-art.long .cover-art-text strong{font-size:max(18px,4.2cqw);-webkit-line-clamp:5}
