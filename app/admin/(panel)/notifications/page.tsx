@@ -47,7 +47,7 @@ export default async function Notifications({searchParams}: {searchParams: Promi
       <label>Owner email (receives every enquiry)<textarea name="recipients" rows={3} defaultValue={settings.recipients.join('\n')} placeholder={fallback.length ? fallback.join('\n') : 'owner@example.com'}/>
         <small>One address per line, if more than one person should get them. {fallback.length ? `If empty, ADMIN_EMAIL is used (${fallback.join(', ')}).` : 'Used for every form unless a form has its own list below.'}</small></label>
       <fieldset className="admin-overrides"><legend>Send a form somewhere else (optional)</legend>
-        {formTypes.map(type => <label key={type}>{formDefinitions[type].label}<input name={`override-${type}`} defaultValue={settings.overrides[type]?.join(', ') || ''} placeholder="Uses the default recipients"/></label>)}
+        {formTypes.map(type => <label key={type}>{formDefinitions[type].label}<input name={`override-${type}`} defaultValue={settings.overrides[type]?.join(', ') || ''} placeholder="Uses the owner email"/></label>)}
       </fieldset>
       <div className="admin-actions"><SubmitButton>Save owner email</SubmitButton></div>
     </form>
