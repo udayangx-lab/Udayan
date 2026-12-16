@@ -9,7 +9,10 @@
 // the same seat page on the website, never an app store.
 const oneLink = 'https://link.district.in/DSTRKT';
 
-export function districtAppLink(seatUrl: string, startsAt: string): string | null {
+/** Variants for /app-link-test only; the site always uses the defaults. */
+export type AppLinkOptions = {callerType?: 'CINEMAS' | 'MOVIES'; formatId?: string};
+
+export function districtAppLink(seatUrl: string, startsAt: string, options: AppLinkOptions = {}): string | null {
   let url: URL;
   try { url = new URL(seatUrl); } catch { return null; }
   if (url.hostname !== 'www.district.in' || !url.pathname.startsWith('/movies/seat-layout/')) return null;
@@ -21,9 +24,9 @@ export function districtAppLink(seatUrl: string, startsAt: string): string | nul
   if (Number.isNaN(date.getTime())) return null;
   const params = JSON.stringify({
     movie_id: movie, cinema_id: parts[0], session_id: parts[1], show_date: date.toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'}),
-    format_id: format, movie_variant: parts[2].toUpperCase(), is_free_seating: url.searchParams.get('freeseating') === 'true' ? 'true' : 'false',
+    format_id: options.formatId && options.formatId.toLowerCase() === format ? options.formatId : format, movie_variant: parts[2].toUpperCase(), is_free_seating: url.searchParams.get('freeseating') === 'true' ? 'true' : 'false',
     // CINEMAS makes the app load the show from this cinema's sessions, whatever city the app is set to.
-    parent_caller_type: 'CINEMAS', is_tuesday99: 'false',
+    parent_caller_type: options.callerType || 'CINEMAS', is_tuesday99: 'false',
   });
   const query = new URLSearchParams({
     pid: 'udayancinema', c: 'showtimes', link_type: 'open_movie_seat_page', link_params: params,

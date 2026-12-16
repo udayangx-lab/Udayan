@@ -93,6 +93,8 @@ export function parseDistrict(html, source) {
       if (format && !movie.formats.includes(format)) movie.formats.push(format);
       const show = {id: `${source.districtId}-${session.sid}`, startsAt: startsAt.toISOString(), date, time: indiaTime(startsAt), language, format,
         screen: text(session.audi) || text(session.premiumLabel), label: text(session.premiumLabel) || undefined,
+        // District's format ID as District writes it ("zdwDdFFDqQ"); seat links use it lower-case.
+        formatId: seat && text(session.fid).toLowerCase() === code ? text(session.fid) : undefined,
         price: prices.length ? Math.min(...prices) : undefined, seat,
         districtUrl: seat ? `https://www.district.in/movies/seat-layout/${code}?encsessionid=${encSession}&fromdate=${date}&freeseating=false&fromsessions=true&type=CINEMAS&contentid=${contentId}` : `${source.url}?fromdate=${date}`};
       if (!movie.sessions.some(item => item.id === show.id)) movie.sessions.push(show);

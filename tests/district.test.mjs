@@ -70,8 +70,11 @@ test('each show links to District seat selection for that show, and never to ano
   ]}), source).movies[0].sessions;
   assert.equal(ok.seat, true);
   assert.equal(ok.districtUrl, 'https://www.district.in/movies/seat-layout/rtb7dmwvuo?encsessionid=1102426-1-obe015-rtb7dmwvuo&fromdate=2026-11-12&freeseating=false&fromsessions=true&type=CINEMAS&contentid=176276');
+  // District's own spelling of the format ID is kept for app links; shows without a seat link carry none.
+  assert.equal(ok.formatId, 'rTb7Dmwvuo');
   for (const show of [foreign, unsafe]) {
     assert.equal(show.seat, false);
+    assert.equal(show.formatId, undefined);
     assert.equal(show.districtUrl, source.url + '?fromdate=2026-11-12');
   }
 });

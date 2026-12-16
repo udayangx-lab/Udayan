@@ -172,6 +172,14 @@ ahead opened the film's general page. District's data for both days was identica
 inside the app. To investigate, share a far-ahead show from the District app itself (seat page → Share) and compare
 its link with yours. Until then, the web seat page (desktop, or no app installed) works for every date.
 
+What has been ruled out so far: District's page data for the failing date is identical in shape to a working date (only
+the session number and date differ), the app link carries the right session, date, variant and format for every show,
+and with no app installed District's link server redirects to the exact seat page. Two things worth checking
+on a real phone are the format ID's original spelling (`fid`, such as `zdwDdFFDqQ`, where seat URLs use it lower-case)
+and `parent_caller_type: "MOVIES"`. Note that District's app claims every `www.district.in` path (see its
+`/.well-known/apple-app-site-association`), so a plain web seat link tapped on a phone with the app installed opens the
+app, not the browser.
+
 ## 7. Caches that hide a fix
 
 After changing how links are built:
