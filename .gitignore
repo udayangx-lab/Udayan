@@ -10,3 +10,6 @@ out/
 storage/
 .listings-sync.lock
 .netlify/
+
+# Voice model for blog narration (downloaded on deploy)
+.models/

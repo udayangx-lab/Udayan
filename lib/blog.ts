@@ -15,7 +15,7 @@ export type PostSeo = {
   socialTitle: string; socialDescription: string; socialImage: string;
   schema: SchemaType; faq: Faq[]; breadcrumb: string; pillar: boolean;
 };
-export type PostOptions = {toc: boolean; menu: 'none' | 'more' | 'footer'};
+export type PostOptions = {toc: boolean; menu: 'none' | 'more' | 'footer'; audio: boolean};
 export type Post = {
   id: number; kind: PostKind; slug: string; title: string; excerpt: string; body: DocNode;
   cover: string; coverAlt: string; category: string; tags: string[]; status: PostStatus; publishedAt: string | null;
@@ -27,7 +27,7 @@ export const defaultPostSeo = (kind: PostKind): PostSeo => ({
   noindex: false, nofollow: false, noarchive: false, noimageindex: false, nosnippet: false,
   socialTitle: '', socialDescription: '', socialImage: '', schema: kind === 'post' ? 'BlogPosting' : 'WebPage', faq: [], breadcrumb: '', pillar: false,
 });
-export const defaultPostOptions = (kind: PostKind): PostOptions => ({toc: kind === 'post', menu: 'none'});
+export const defaultPostOptions = (kind: PostKind): PostOptions => ({toc: kind === 'post', menu: 'none', audio: kind === 'post'});
 
 export const postPath = (post: Pick<Post, 'kind' | 'slug'>) => post.kind === 'post' ? `/blog/${post.slug}` : `/${post.slug}`;
 export const categoryPath = (category: string) => `/blog/category/${slugify(category)}`;

@@ -21,7 +21,7 @@ export type SeoSettings = {
   priceRange: string;
   /** Towns each cinema serves, for local search. One comma-separated list per cinema id. */
   areas: Record<string, string>;
-  blog: {title: string; heading: string; intro: string; description: string; perPage: number};
+  blog: {title: string; heading: string; intro: string; description: string; perPage: number; /** Narrator for the audio version of posts. */ voice: string};
   pages: Partial<Record<BuiltinPage, Partial<PageSeo>>>;
   robots: string;
 };
@@ -44,6 +44,7 @@ export const defaultSeo: SeoSettings = {
     intro: 'Film news, release guides, behind-the-scenes stories and everything happening at Udayan in Sheoraphuli and Tarakeswar.',
     description: 'Movie news, new release guides and stories from Udayan Cinema, Hooghly’s movie theatre since 1946, in Sheoraphuli and Tarakeswar.',
     perPage: 9,
+    voice: 'af_heart',
   },
   pages: {},
   robots: '',

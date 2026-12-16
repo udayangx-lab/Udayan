@@ -627,3 +627,13 @@
 .post-auto-cover{display:grid;gap:8px;margin-top:4px}
 .post-auto-cover .cover-art{aspect-ratio:1200/630;height:auto;border-radius:12px}
 .post-auto-cover small{font-size:12.5px;color:var(--mfg)}
+
+/* The sidebar scrolls when the menu is taller than the screen; its items must keep their size
+   (a flex child with overflow:hidden would otherwise shrink to nothing, like the red card did). */
+.admin-sidebar>*{flex-shrink:0}
+/* Long page addresses must truncate instead of widening the list. */
+.admin-rows{grid-template-columns:minmax(0,1fr)}
+.admin-rows li{min-width:0}
+.post-narration-status{display:flex;align-items:center;gap:6px;margin:0;font-size:13.5px;color:var(--fg)}
+.post-narration-error{color:var(--a-800,#B00020)}
+.post-narration-audio{width:100%;height:36px}

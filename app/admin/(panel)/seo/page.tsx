@@ -13,6 +13,8 @@ import {addRedirectAction, clearNotFoundAction, deleteRedirectAction, saveSeoSet
 import {collect, isLive} from '@/lib/blog';
 import {siteUrl} from '@/lib/seo';
 import sitemap from '@/app/sitemap';
+import {narrationVoices} from '@/lib/narration';
+
 
 export const metadata: Metadata = {title: 'SEO'};
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -79,6 +81,8 @@ export default async function Seo({searchParams}: {searchParams: Search}) {
         <label>Heading<input name="heading" defaultValue={seo.blog.heading} maxLength={120}/></label>
         <label>Introduction<textarea name="intro" defaultValue={seo.blog.intro} rows={3} maxLength={400}/></label>
         <label>Posts per page<input type="number" name="perPage" min={3} max={30} defaultValue={seo.blog.perPage}/></label>
+        <label>Narrator voice<select name="voice" defaultValue={seo.blog.voice}>{narrationVoices.map(voice => <option key={voice.id} value={voice.id}>{voice.name}: {voice.note}</option>)}</select>
+          <small>Every published post gets a “Listen” player, read aloud by this voice. Changing it re-records all posts in the background (a few minutes each).</small></label>
         <p className="admin-footnote">Tag listings are kept out of Google automatically, so they don’t compete with your posts and categories.</p>
       </section>
       <div className="admin-actions"><SubmitButton>Save</SubmitButton></div></form>}

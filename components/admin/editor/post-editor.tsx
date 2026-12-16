@@ -13,6 +13,8 @@ import {analyzeDraft, resolvedDescription, resolvedTitle} from '@/lib/post-analy
 import {contains} from '@/lib/seo-analysis';
 import {siteUrl} from '@/lib/seo';
 import CoverArt from '@/components/blog/cover-art';
+import NarrationPanel from './narration-panel';
+import type {Narration} from '@/lib/server/narration';
 
 type Revision = {id: number; savedBy: string; createdAt: string};
 type State = {title: string; slug: string; excerpt: string; body: DocNode; cover: string; coverAlt: string; category: string; tags: string[];
@@ -23,8 +25,8 @@ const when = (value: string) => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asi
 const toLocal = (iso: string | null) => {if (!iso) return ''; const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);};
 const fromLocal = (value: string) => value ? new Date(value).toISOString() : null;
 
-export default function PostEditor({kind, post, categories, used, revisions, separator}: {
-  kind: PostKind; post: Post | null; categories: string[]; used: {id: number; keyword: string; title: string}[]; revisions: Revision[]; separator: string;
+export default function PostEditor({kind, post, categories, used, revisions, separator, narration}: {
+  kind: PostKind; post: Post | null; categories: string[]; used: {id: number; keyword: string; title: string}[]; revisions: Revision[]; separator: string; narration: Narration | null;
 }) {
   const router = useRouter();
   const label = kind === 'post' ? 'post' : 'page';
@@ -193,6 +195,10 @@ export default function PostEditor({kind, post, categories, used, revisions, sep
             {kind === 'page' && <label>Show in menu<select value={state.options.menu} onChange={event => set('options', {...state.options, menu: event.target.value as PostOptions['menu']})}>
               <option value="none">Nowhere (link to it yourself)</option><option value="more">Header “More” menu</option><option value="footer">Footer</option></select></label>}
           </Panel>
+          {kind === 'post' && <Panel title="Audio version">
+            <NarrationPanel id={id} slug={post?.slug || state.slug} published={post?.status === 'published'} enabled={state.options.audio !== false}
+              onToggle={value => set('options', {...state.options, audio: value})} initial={narration}/>
+          </Panel>}
           {id && <Panel title={`Revisions (${revisions.length})`} icon={<History size={15}/>} closed>
             {revisions.length ? <ul className="post-revisions">{revisions.map((revision, index) => <li key={revision.id}><span>{when(revision.createdAt)}<small>{revision.savedBy}{index === 0 ? ' · current' : ''}</small></span>
               {index > 0 && <button type="button" className="admin-button small" onClick={() => restoreRevision(revision.id)}><RotateCcw size={14}/>Load</button>}</li>)}</ul> : <p className="admin-footnote">Each save keeps a copy here.</p>}

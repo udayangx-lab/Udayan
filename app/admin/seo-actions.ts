@@ -8,6 +8,10 @@ import {clearNotFound, deleteRedirect, normalizePath, readSeo, saveRedirect, sav
 import {readContent} from '@/lib/server/content';
 import {builtinSeoDefaults, type BuiltinPage, type SeoSettings} from '@/lib/seo';
 import {builtinPages} from '@/lib/server/builtin-analysis';
+import {after} from 'next/server';
+import {isVoice} from '@/lib/narration';
+import {syncNarrations} from '@/lib/server/narration';
+
 
 const image = (value: string) => value === '' || /^(\/media\/|\/images\/|https:\/\/)/.test(value);
 
@@ -74,7 +78,10 @@ export async function saveSeoSettings(formData: FormData) {
     update.social = social;
   } else if (tab === 'blog') {
     update.blog = {title: field(formData, 'title', 160) || seo.blog.title, heading: field(formData, 'heading', 120) || seo.blog.heading,
-      intro: field(formData, 'intro', 400), description: field(formData, 'description', 320), perPage: Number(field(formData, 'perPage', 3)) || 9};
+      intro: field(formData, 'intro', 400), description: field(formData, 'description', 320), perPage: Number(field(formData, 'perPage', 3)) || 9,
+      voice: isVoice(field(formData, 'voice', 20)) ? field(formData, 'voice', 20) : seo.blog.voice};
+    // A new narrator re-records every post in the background.
+    if (update.blog.voice !== seo.blog.voice) after(() => syncNarrations());
   } else back('/admin/seo', {error: 'Unknown settings.'});
   await saveSeo(update);
   await logActivity(admin, `Updated SEO settings (${tab})`);

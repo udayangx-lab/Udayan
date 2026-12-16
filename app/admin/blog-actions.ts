@@ -1,6 +1,7 @@
 'use server';
 
 import {revalidatePath} from 'next/cache';
+import {after} from 'next/server';
 import {z} from 'zod';
 import {requireAdmin} from '@/lib/server/auth';
 import {logActivity} from '@/lib/server/activity';
@@ -9,6 +10,7 @@ import {addRevision, createPost, deletePost, getPost, getRevision, restorePost, 
 import {readSeo, saveRedirect} from '@/lib/server/seo';
 import {cleanDoc, countWords, defaultPostOptions, defaultPostSeo, docText, emptyDoc, isLive, postPath, reservedSlugs, slugify, slugPattern, type PostKind} from '@/lib/blog';
 import {analyzeDraft} from '@/lib/post-analysis';
+import {dropNarration, getNarration, queueNarration} from '@/lib/server/narration';
 
 const text = (max: number) => z.string().max(max).transform(value => value.trim());
 const image = z.string().max(2000).refine(value => value === '' || /^(\/media\/|\/images\/|https:\/\/)/.test(value), 'Images must be uploaded here or use an https address.');
@@ -24,7 +26,7 @@ const payload = z.object({
     schema: z.enum(['BlogPosting', 'Article', 'NewsArticle', 'WebPage', 'none']),
     faq: z.array(z.object({id: z.string().max(60), question: text(300), answer: text(2000)})).max(30), breadcrumb: text(80), pillar: z.boolean(),
   }),
-  options: z.object({toc: z.boolean(), menu: z.enum(['none', 'more', 'footer'])}),
+  options: z.object({toc: z.boolean(), menu: z.enum(['none', 'more', 'footer']), audio: z.boolean().optional()}),
 });
 export type SavePayload = z.input<typeof payload>;
 export type SaveResult = {ok: true; id: number; slug: string; updatedAt: string; publishedAt: string | null; score: number; live: boolean} | {ok: false; error: string};
@@ -73,6 +75,8 @@ export async function savePost(input: SavePayload): Promise<SaveResult> {
   const went = !previous ? 'Created' : previous.status !== saved.status ? (saved.status === 'published' ? 'Published' : 'Unpublished') : 'Updated';
   await logActivity(admin, `${went} ${saved.kind} “${saved.title}”`);
   revalidatePath('/', 'layout');
+  // The audio version is re-recorded in the background whenever the words change.
+  after(() => queueNarration(saved).catch(error => console.error('Could not queue narration:', error)));
   return {ok: true, id: saved.id, slug: saved.slug, updatedAt: saved.updatedAt, publishedAt: saved.publishedAt, score: saved.score, live: isLive(saved)};
 }
 
@@ -109,6 +113,7 @@ export async function deletePostAction(formData: FormData) {
   const post = await getPost(id);
   if (!post?.deletedAt) back(`${listPath(kind)}?view=trash`, {error: 'Move it to the Trash first.'});
   await deletePost(id);
+  await dropNarration(id);
   await logActivity(admin, `Deleted ${post.kind} “${post.title}” permanently`);
   back(`${listPath(post.kind)}?view=trash`, {notice: 'post-deleted'});
 }
@@ -122,4 +127,20 @@ export async function duplicatePostAction(formData: FormData) {
   const copy = await createPost({...post, slug, title: `${post.title} (copy)`, status: 'draft', publishedAt: null, seo: {...post.seo, keywords: []}});
   await logActivity(admin, `Duplicated ${post.kind} “${post.title}”`);
   back(`${listPath(post.kind)}/${copy.id}`, {notice: 'duplicated'});
+}
+
+/** Records the audio version again, even if nothing changed (for example, after a pronunciation fix). */
+export async function rerecordNarration(id: number) {
+  const admin = await requireAdmin('content');
+  const post = await getPost(id);
+  if (!post || post.kind !== 'post') return {ok: false as const, error: 'This post no longer exists.'};
+  if (post.status !== 'published') return {ok: false as const, error: 'The audio version is made when the post is published.'};
+  await queueNarration(post, {force: true});
+  await logActivity(admin, `Re-recorded the audio of “${post.title}”`);
+  return {ok: true as const};
+}
+/** The editor polls this while a recording is being made. */
+export async function narrationStatus(id: number) {
+  await requireAdmin('content');
+  return await getNarration(id);
 }

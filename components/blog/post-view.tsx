@@ -13,6 +13,9 @@ import {absoluteUrl, fillTitle} from '@/lib/seo';
 import {articleSchema, breadcrumbs, faqPage} from '@/lib/structured-data';
 import CoverArt from './cover-art';
 import {postImage} from '@/lib/post-cover';
+import {after} from 'next/server';
+import ListenPlayer from './listen-player';
+import {playerFor, queueNarration} from '@/lib/server/narration';
 
 export const postDate = (value: string) => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric'}).format(new Date(value));
 
@@ -28,14 +31,20 @@ export default async function PostView({post, preview = false}: {post: Post; pre
   const crumbName = post.seo.breadcrumb || post.title;
   const trail = isPost ? [{name: 'Blog', path: '/blog'}, ...(post.category ? [{name: post.category, path: categoryPath(post.category)}] : []), {name: crumbName, path: postPath(post)}] : [{name: crumbName, path: postPath(post)}];
   const related = isPost ? await relatedPosts(post) : [];
+  const player = isPost ? await playerFor(post) : null;
+  // Published posts without an up-to-date recording (new, edited or just deployed) get one in the background.
+  if (isPost && !preview) after(() => queueNarration(post).catch(() => {}));
+  const audioLd = player ? {audio: {'@type': 'AudioObject', name: `Listen: ${post.title}`, contentUrl: absoluteUrl(player.src), encodingFormat: 'audio/mpeg',
+    duration: `PT${Math.floor(player.durationMs / 60000)}M${Math.round(player.durationMs / 1000) % 60}S`}} : {};
   const title = fillTitle(post.seo.title || '%title% %sep% %sitename%', {title: post.title, category: post.category, separator: seo.separator});
   const share = encodeURIComponent(url), shareText = encodeURIComponent(post.title);
   const toc = showToc && <nav className="post-toc" aria-label="On this page"><span className="eyebrow">ON THIS PAGE</span><ol>
     {headings.map(heading => <li key={heading.id} className={heading.level === 3 ? 'sub' : undefined}><a href={'#' + heading.id}>{heading.text}</a></li>)}</ol></nav>;
 
+  const article = articleSchema(post, {title, description: postDescription(post), image: isPost ? postImage(post) : post.cover || post.seo.socialImage, words});
   return <>
     <JsonLd data={breadcrumbs(trail)}/>
-    <JsonLd data={articleSchema(post, {title, description: postDescription(post), image: isPost ? postImage(post) : post.cover || post.seo.socialImage, words})}/>
+    <JsonLd data={article && {...article, ...audioLd}}/>
     <JsonLd data={faqPage(post.seo.faq)}/>
     {preview && <div className="post-preview-bar" role="status"><span>Preview · this {isPost ? 'post' : 'page'} is {isScheduled(post) ? `scheduled for ${postDate(post.publishedAt!)}` : post.deletedAt ? 'in the Trash' : 'a draft'} and hidden from visitors and Google.</span>
       <a href={`/admin/${isPost ? 'blog' : 'pages'}/${post.id}`}><Pencil size={15}/>Back to the editor</a></div>}
@@ -54,6 +63,7 @@ export default async function PostView({post, preview = false}: {post: Post; pre
 
     <div className={`container post-layout${isPost ? '' : ' page-layout'}`}>
       <article className="post-article">
+        {player && <ListenPlayer src={player.src} durationMs={player.durationMs} title={post.title} image={absoluteUrl(postImage(post))}/>}
         {post.cover ? <figure className="post-cover"><img src={post.cover} alt={post.coverAlt || post.title} fetchPriority="high"/></figure>
           : isPost && <figure className="post-cover generated"><CoverArt post={post} variant="hero"/></figure>}
         {showToc && <details className="post-toc-mobile"><summary>On this page</summary>{toc}</details>}

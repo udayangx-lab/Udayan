@@ -5,6 +5,8 @@ import {requireAdmin} from '@/lib/server/auth';
 import {countPosts, listPosts, postCategories, viewsByPath} from '@/lib/server/posts';
 import Notice from '@/components/admin/notice';
 import PostTable from '@/components/admin/post-table';
+import {after} from 'next/server';
+import {syncNarrations} from '@/lib/server/narration';
 
 export const metadata: Metadata = {title: 'Blog'};
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -13,6 +15,8 @@ const labels = {all: 'All', published: 'Published', scheduled: 'Scheduled', draf
 
 export default async function Blog({searchParams}: {searchParams: Search}) {
   await requireAdmin('content');
+  // Keeps every published post's audio version up to date (new posts, edits, a new voice, a fresh deploy).
+  after(() => syncNarrations().catch(error => console.error('Narration sync failed:', error)));
   const params = await searchParams;
   const value = (key: string) => typeof params[key] === 'string' ? params[key] as string : '';
   const view = views.find(item => item === value('view')) || 'all';

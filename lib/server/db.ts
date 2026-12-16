@@ -61,6 +61,12 @@ const schema = [
   `CREATE TABLE IF NOT EXISTS not_found (
     path TEXT PRIMARY KEY, hits INTEGER NOT NULL DEFAULT 1, referrer TEXT NOT NULL DEFAULT '', bot BOOLEAN NOT NULL DEFAULT false,
     first_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  // Spoken versions of blog posts. `hash` is what the post needs now; `ready_hash` is what `audio` holds,
+  // so the previous recording keeps playing while a new one is made.
+  `CREATE TABLE IF NOT EXISTS post_audio (
+    post_id INTEGER PRIMARY KEY, hash TEXT NOT NULL, ready_hash TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'queued', voice TEXT NOT NULL DEFAULT '',
+    audio TEXT, duration_ms INTEGER NOT NULL DEFAULT 0, bytes INTEGER NOT NULL DEFAULT 0, error TEXT NOT NULL DEFAULT '',
+    started_at TIMESTAMPTZ, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   `CREATE TABLE IF NOT EXISTS presence (
     session TEXT PRIMARY KEY, visitor TEXT NOT NULL, path TEXT NOT NULL, device TEXT NOT NULL, source TEXT NOT NULL DEFAULT '',
     started_at TIMESTAMPTZ NOT NULL DEFAULT now(), seen_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
