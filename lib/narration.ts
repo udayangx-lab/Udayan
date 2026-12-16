@@ -19,7 +19,7 @@ export const narrationVoices = [
   {id: 'bm_george', name: 'George', note: 'Calm male voice, British English'},
 ] as const;
 export type NarrationVoice = typeof narrationVoices[number]['id'];
-export const defaultVoice: NarrationVoice = 'af_heart';
+export const defaultVoice: NarrationVoice = 'hf_alpha';
 export const isVoice = (value: unknown): value is NarrationVoice => narrationVoices.some(voice => voice.id === value);
 
 const ordinals = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];

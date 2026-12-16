@@ -28,7 +28,7 @@ export type SeoSettings = {
 
 export const defaultSeo: SeoSettings = {
   separator: '|',
-  defaultImage: '/images/WhatsApp-Image-2025-11-03-at-9.44.56-AM.jpeg',
+  defaultImage: '/images/venues/udayan-share.jpg',
   bing: '',
   social: {instagram: '', youtube: '', x: '', whatsapp: ''},
   business: {sheoraphuli: '', tarakeswar: ''},
@@ -44,7 +44,7 @@ export const defaultSeo: SeoSettings = {
     intro: 'Film news, release guides, behind-the-scenes stories and everything happening at Udayan in Sheoraphuli and Tarakeswar.',
     description: 'Movie news, new release guides and stories from Udayan Cinema, Hooghly’s movie theatre since 1946, in Sheoraphuli and Tarakeswar.',
     perPage: 9,
-    voice: 'af_heart',
+    voice: 'hf_alpha',
   },
   pages: {},
   robots: '',

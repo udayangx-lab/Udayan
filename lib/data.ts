@@ -55,8 +55,8 @@ export const publicContent = ({announcement, contactEmail, cinemas, upcoming, fo
 const withIds = <T extends object>(prefix: string, items: T[]) => items.map((item, index) => ({id: `${prefix}-${index + 1}`, ...item}));
 
 export const cinemas: Cinema[] = [
-  { id: 'sheoraphuli', coordinates: {latitude: 22.774846, longitude: 88.326738}, district: 'https://www.district.in/movies/udayan-cinema-sheoraphuli-in-howrah-CD1102426', name: 'Sheoraphuli', tagline: 'Grand Trunk Road', since: '1946', address: '35, Grand Trunk Road, Sheoraphuli, Hooghly, West Bengal 712223', phone: '7003697009', parking: 'Two-wheeler parking', maps: 'https://www.google.com/maps/search/?api=1&query=Udayan+Cinema+Sheoraphuli', image: '/images/gallery-2.jpg' },
-  { id: 'tarakeswar', coordinates: {latitude: 22.874893, longitude: 88.012038}, district: 'https://www.district.in/movies/udayan-cinema-tarakeswar-in-hoogly-CD1102427', name: 'Tarakeswar', tagline: 'Silvision Mall', since: '2025', address: '2nd Floor, Silvision Mall, Gure, Tarakeswar, West Bengal 712410', phone: '7679088942', parking: 'Two & four-wheeler parking', maps: 'https://www.google.com/maps/search/?api=1&query=Udayan+Cinema+Tarakeswar', image: '/images/WhatsApp-Image-2025-11-03-at-9.45.01-AM.jpeg' },
+  { id: 'sheoraphuli', coordinates: {latitude: 22.774846, longitude: 88.326738}, district: 'https://www.district.in/movies/udayan-cinema-sheoraphuli-in-howrah-CD1102426', name: 'Sheoraphuli', tagline: 'Grand Trunk Road', since: '1946', address: '35, Grand Trunk Road, Sheoraphuli, Hooghly, West Bengal 712223', phone: '7003697009', parking: 'Two-wheeler parking', maps: 'https://www.google.com/maps/search/?api=1&query=Udayan+Cinema+Sheoraphuli', image: '/images/venues/udayan-sheoraphuli-building.webp' },
+  { id: 'tarakeswar', coordinates: {latitude: 22.874893, longitude: 88.012038}, district: 'https://www.district.in/movies/udayan-cinema-tarakeswar-in-hoogly-CD1102427', name: 'Tarakeswar', tagline: 'Silvision Mall', since: '2025', address: '2nd Floor, Silvision Mall, Gure, Tarakeswar, West Bengal 712410', phone: '7679088942', parking: 'Two & four-wheeler parking', maps: 'https://www.google.com/maps/search/?api=1&query=Udayan+Cinema+Tarakeswar', image: '/images/venues/udayan-tarakeswar-silvision-mall.webp' },
 ];
 // Titles the cinema adds itself in Admin → Coming soon. District's upcoming releases are added automatically.
 export const upcoming: UpcomingMovie[] = [];
@@ -82,12 +82,12 @@ export const defaultContent: SiteContent = {
     moviesEyebrow: 'LIGHTS DOWN. EXCITEMENT UP.', moviesHeading: 'Your next big-screen escape.',
     featureEyebrow: 'MORE THAN A MOVIE', featureHeading: 'Settle in.\nSwitch off.\n*Feel everything.*',
     featureText: 'Immersive sound. Crystal-clear projection. A seat you’ll love sinking into. We make the little things count, so you can get lost in the big picture.',
-    featureImage: '/images/WhatsApp-Image-2025-11-03-at-9.45.02-AM.jpeg', featureImageAlt: 'Plush reclining seats at Udayan Cinema',
+    featureImage: '/images/venues/udayan-sheoraphuli-audi-2.webp', featureImageAlt: 'Plush yellow recliners in Audi 2 at Udayan Cinema, Sheoraphuli',
     featureNote: 'A little more comfort. A lot more cinema.', featureButton: 'The Udayan experience',
     venuesEyebrow: 'TWO CINEMAS. ONE LOVE FOR FILM.', venuesHeading: 'There’s an Udayan near you.',
     cafeEyebrow: 'THE DPD LOUNGE & CAFÉ', cafeHeading: 'Come for the film.\nStay for a little more.',
     cafeText: 'A catch-up over coffee. A bite before the show.\nMake room for the other good part of movie day.',
-    cafeImage: '/images/WhatsApp-Image-2026-07-30-at-7.09.17-PM.jpeg', cafeButton: 'Discover DPD Café',
+    cafeImage: '/images/venues/udayan-sheoraphuli-dpd-cafe.webp', cafeButton: 'Discover DPD Café',
     heritageYear: '1946', heritageCaption: 'THE BEGINNING OF SOMETHING SPECIAL', heritageEyebrow: 'A PART OF HOOGHLY. A PART OF YOUR STORY.',
     heritageHeading: 'Times change.\nThe magic stays.', heritageText: 'From first dates to family Sundays, we’ve been bringing people together through cinema for generations.',
     heritageLink: 'Get to know our story',
@@ -105,7 +105,7 @@ export const defaultContent: SiteContent = {
     'patron-feedback': page('Patron feedback', 'EVERY VISIT MATTERS', 'We’re listening.', 'Tell us about your visit. The moments you loved, and the things we can do better.'),
   },
   experience: {
-    image: '/images/WhatsApp-Image-2025-11-03-at-9.44.56-AM.jpeg', imageAlt: 'Udayan auditorium with red seats and a cinema screen',
+    image: '/images/venues/udayan-sheoraphuli-audi-1.webp', imageAlt: 'Audi 1 at Udayan Cinema, Sheoraphuli, with red seats facing the screen',
     features: withIds('feature', [
       {icon: 'projector', title: 'Every detail, larger than life.', label: '2K LASER PROJECTION', text: 'Clear, vivid images that bring you closer to the story.'},
       {icon: 'sound', title: 'Sound that surrounds you.', label: 'DOLBY 7.1 SURROUND', text: 'Feel the atmosphere, the action, and every quiet moment.'},
@@ -115,7 +115,7 @@ export const defaultContent: SiteContent = {
     ctaHeading: 'Ready for the real thing?', ctaText: 'Choose your show, pick your seat, and let the story begin.',
   },
   about: {
-    image: '/images/gallery-5.jpg', imageAlt: 'Historic Udayan Cinema exterior in Sheoraphuli', heading: 'A vision that became\na local landmark.',
+    image: '/images/venues/udayan-sheoraphuli-entrance.webp', imageAlt: 'Udayan Cinema’s entrance in Sheoraphuli, established 1946', heading: 'A vision that became\na local landmark.',
     text: 'On 27 December 1946, Late Deb Prosad Daw opened Udayan Cinema in Sheoraphuli with a simple ambition: to bring quality entertainment to the people of Hooghly.\n\nToday, the third generation of the Daw family of Rishra carries that vision forward. Through changing times, Udayan has kept the warmth of a neighbourhood cinema while embracing a new way to experience the movies.\n\nOur story belongs as much to the people in our seats as it does to the films on our screens.',
     timeline: withIds('milestone', [
       {year: '1946', title: 'The first curtain rises.', text: 'Udayan opens in Sheoraphuli on 27 December.'},
@@ -134,27 +134,46 @@ export const defaultContent: SiteContent = {
     ]),
   },
   cafe: {
-    image: '/images/WhatsApp-Image-2026-07-30-at-7.09.17-PM.jpeg', imageAlt: 'DPD Café’s inviting seating area',
+    image: '/images/venues/udayan-tarakeswar-dpd-cafe.webp', imageAlt: 'DPD Lounge & Café’s seating area at Silvision Mall, Tarakeswar',
     eyebrow: 'NO MOVIE TICKET? NO PROBLEM.', heading: 'A place to pause.\nAnd stay a little.',
     text: 'Make time for coffee, food, and conversation at The DPD Lounge & Café. Come with your movie plans, or simply come for the company.\n\nFind DPD at Udayan Cinema in Sheoraphuli and at Silvision Mall in Tarakeswar.',
     galleryEyebrow: 'A TABLE FOR YOUR KIND OF DAY', galleryHeading: 'Make yourself at home.',
     photos: withIds('cafe', [
-      {src: '/images/WhatsApp-Image-2026-06-28-at-7.31.35-PM.jpeg', alt: 'Relax at The DPD Lounge'},
-      {src: '/images/WhatsApp-Image-2026-06-28-at-7.31.38-PM.jpeg', alt: 'A table for good company'},
-      {src: '/images/WhatsApp-Image-2026-06-28-at-7.31.41-PM.jpeg', alt: 'Step inside DPD Café'},
+      {src: '/images/venues/udayan-sheoraphuli-dpd-cafe.webp', alt: 'DPD Café at Udayan, Sheoraphuli'},
+      {src: '/images/venues/udayan-tarakeswar-dpd-lounge.webp', alt: 'Recliners in The DPD Lounge, Tarakeswar'},
+      {src: '/images/venues/udayan-sheoraphuli-dpd-cafe-2.webp', alt: 'A table before the show, Sheoraphuli'},
+      {src: '/images/venues/udayan-tarakeswar-dpd-cafe-2.webp', alt: 'A table for good company, Tarakeswar'},
+      {src: '/images/venues/udayan-tarakeswar-dpd-lounge-2.webp', alt: 'Relax at The DPD Lounge'},
+      {src: '/images/venues/udayan-tarakeswar-dpd-counter.webp', alt: 'Coffee and desserts at the DPD counter'},
     ]),
   },
   gallery: {
     photos: withIds('gallery', [
-      {src: '/images/gallery-2.jpg', alt: 'Udayan Cinema, Sheoraphuli'},
-      {src: '/images/WhatsApp-Image-2025-11-03-at-9.44.57-AM.jpeg', alt: 'The big-screen experience'},
-      {src: '/images/WhatsApp-Image-2025-11-03-at-9.45.02-AM.jpeg', alt: 'Room to recline'},
-      {src: '/images/WhatsApp-Image-2026-07-30-at-6.44.33-PM.jpeg', alt: 'A brighter kind of movie day'},
-      {src: '/images/WhatsApp-Image-2026-07-30-at-7.09.17-PM.jpeg', alt: 'The DPD Lounge & Café'},
-      {src: '/images/WhatsApp-Image-2025-11-03-at-9.45.01-AM.jpeg', alt: 'Udayan at Silvision Mall, Tarakeswar'},
-      {src: '/images/gallery-8.jpg', alt: 'Welcome to the cinema'},
-      {src: '/images/gallery-3.jpg', alt: 'Comfort in every row'},
-      {src: '/images/WhatsApp-Image-2025-11-03-at-9.44.24-AM.jpeg', alt: 'Stories are better together'},
+      {src: '/images/venues/udayan-sheoraphuli-building.webp', alt: 'Udayan Cinema, Sheoraphuli'},
+      {src: '/images/venues/udayan-sheoraphuli-entrance.webp', alt: 'Entertaining Sheoraphuli since 1946'},
+      {src: '/images/venues/udayan-sheoraphuli-audi-1.webp', alt: 'Audi 1, Sheoraphuli'},
+      {src: '/images/venues/udayan-sheoraphuli-audi-2.webp', alt: 'Recliners in Audi 2, Sheoraphuli'},
+      {src: '/images/venues/udayan-sheoraphuli-housefull.webp', alt: 'A housefull show'},
+      {src: '/images/venues/udayan-sheoraphuli-recliners.webp', alt: 'Room to recline'},
+      {src: '/images/venues/udayan-sheoraphuli-screen.webp', alt: 'The big screen, up close'},
+      {src: '/images/venues/udayan-sheoraphuli-lobby.webp', alt: 'The lobby, Sheoraphuli'},
+      {src: '/images/venues/udayan-sheoraphuli-concession.webp', alt: 'Popcorn before the show'},
+      {src: '/images/venues/udayan-sheoraphuli-dpd-cafe.webp', alt: 'DPD Café, Sheoraphuli'},
+      {src: '/images/venues/udayan-sheoraphuli-dpd-cafe-2.webp', alt: 'A bite before the film'},
+      {src: '/images/venues/udayan-tarakeswar-silvision-mall.webp', alt: 'Udayan at Silvision Mall, Tarakeswar'},
+      {src: '/images/venues/udayan-tarakeswar-entrance.webp', alt: 'Welcome to Udayan, Tarakeswar'},
+      {src: '/images/venues/udayan-tarakeswar-audi-1.webp', alt: 'Audi 1, Tarakeswar'},
+      {src: '/images/venues/udayan-tarakeswar-audi-1-side.webp', alt: 'Comfort in every row'},
+      {src: '/images/venues/udayan-tarakeswar-audi-2.webp', alt: 'Audi 2, Tarakeswar'},
+      {src: '/images/venues/udayan-tarakeswar-screen.webp', alt: 'Lights down, story up'},
+      {src: '/images/venues/udayan-tarakeswar-recliners.webp', alt: 'Recliners, Tarakeswar'},
+      {src: '/images/venues/udayan-tarakeswar-concession.webp', alt: 'The snack counter, Tarakeswar'},
+      {src: '/images/venues/udayan-tarakeswar-dpd-cafe.webp', alt: 'DPD Lounge & Café, Tarakeswar'},
+      {src: '/images/venues/udayan-tarakeswar-dpd-lounge.webp', alt: 'Recliners in The DPD Lounge'},
+      {src: '/images/venues/udayan-tarakeswar-dpd-lounge-2.webp', alt: 'Stories are better together'},
+      {src: '/images/venues/udayan-tarakeswar-dpd-cafe-2.webp', alt: 'A table for your kind of day'},
+      {src: '/images/venues/udayan-tarakeswar-dpd-counter.webp', alt: 'Coffee and desserts at DPD'},
+      {src: '/images/venues/udayan-sheoraphuli-audi-2-wide.webp', alt: 'Audi 2 recliners, Sheoraphuli'},
     ]),
   },
   advertising: {
@@ -191,7 +210,7 @@ export const defaultContent: SiteContent = {
     tagline: 'Great stories. Shared memories.\nYour cinema, since 1946.'},
   loader: {title: 'The show is about to begin.', caption: 'ENTERTAINING SINCE 1946'},
   career: {
-    image: '/images/gallery-8.jpg', imageAlt: 'Udayan Cinema’s welcoming lobby', imageCaption: 'GREAT EXPERIENCES START WITH GREAT PEOPLE.',
+    image: '/images/venues/udayan-sheoraphuli-lobby.webp', imageAlt: 'Udayan Cinema’s welcoming lobby in Sheoraphuli', imageCaption: 'GREAT EXPERIENCES START WITH GREAT PEOPLE.',
     eyebrow: 'MAKE A CAREER WITH US', heading: 'Your next chapter.\nOur shared story.',
     text: 'Grow with a team that values talent, creativity, and dedication. Bring your skills and enthusiasm to the people behind the Udayan experience.\n\nShare your details, qualifications, and CV using the application form below.',
     stepsEyebrow: 'BEFORE YOU APPLY', stepsHeading: 'Bring your story with you.',
