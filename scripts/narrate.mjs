@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Blog narration worker. Reads a job (JSON) on stdin and writes an MP3 to stdout.
-// Two free, open voices, both run on this machine's CPU so they cost nothing per post:
+// Sarvam AI's Bulbul voices (sarvam_*), a paid hosted service that speaks Indian English fluently and fast, and two
+// free, open voices that run on this machine's CPU:
 // * Svara-TTS (Apache-2.0), Indian English, for voices named svara_* (scripts/lib/svara.mjs). Needs llama.cpp.
 // * Kokoro-82M (Apache-2.0, https://huggingface.co/hexgrad/Kokoro-82M) through kokoro-js, for the American and
 //   British voices.
@@ -12,6 +13,7 @@ import {createHash} from 'node:crypto';
 import {mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, utimesSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import * as svara from './lib/svara.mjs';
+import * as sarvam from './lib/sarvam.mjs';
 
 // stdout carries the MP3; anything a library prints goes to stderr instead.
 console.log = console.info = (...args) => console.error(...args);
@@ -139,6 +141,18 @@ const input = await new Promise((resolve, reject) => {
 });
 const job = JSON.parse(input);
 const voice = job.voice || 'svara_en_female';
+const sarvamSpeaker = voice.startsWith('sarvam_') ? voice.slice('sarvam_'.length) : null;
+// Sarvam reads a whole paragraph in one go, so sentences flow into each other the way a narrator reads them; only
+// the longer pauses (between paragraphs, headings, list items) are added here.
+if (sarvamSpeaker) {
+  const merged = [];
+  for (const segment of job.segments) {
+    const last = merged.at(-1);
+    if (last && last.pause <= 390 && last.text.length + segment.text.length < 1800) { last.text += ' ' + segment.text; last.pause = segment.pause; }
+    else merged.push({text: segment.text, pause: segment.pause});
+  }
+  job.segments = merged;
+}
 const british = /^b/.test(voice);
 const started = Date.now();
 
@@ -170,7 +184,9 @@ function writePart(file, samples) {
 let speak, close = () => {};
 async function engine() {
   if (speak) return speak;
-  if (voice in svara.speakers) {
+  if (sarvamSpeaker) {
+    speak = async segment => sarvam.wavSamples(await sarvam.synthesize(job.sarvamKey, segment.text, sarvamSpeaker, {sampleRate: rate}));
+  } else if (voice in svara.speakers) {
     // Svara reads plain text and says Indian names naturally, so it gets the text, not phonemes. It has no speed
     // control; punctuation and the pauses between lines carry the rhythm.
     const model = await svara.load(svaraDir);

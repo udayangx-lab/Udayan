@@ -8,7 +8,8 @@ import {join} from 'node:path';
 import {query} from './db';
 import {allLive, getPost} from './posts';
 import {readSeo} from './seo';
-import {defaultVoice, isVoice, narrationScript, narrationVersion, type Segment} from '@/lib/narration';
+import {sarvamKey} from './sarvam';
+import {defaultVoice, isSarvamVoice, isVoice, narrationScript, narrationVersion, type Segment} from '@/lib/narration';
 import type {Post} from '@/lib/blog';
 
 export type NarrationStatus = 'queued' | 'working' | 'ready' | 'failed' | 'off';
@@ -55,6 +56,8 @@ export async function syncNarrations() {
   const voice = await currentVoice();
   let queued = 0;
   for (const post of await allLive('post')) if (await queueNarration(post, {voice})) queued++;
+  // A recording in the old voice is stopped; its post is already queued again in the new one.
+  if (narrator.current && narrator.current.voice !== voice) narrator.current.stop();
   kickNarrator();
   return queued;
 }
@@ -64,7 +67,8 @@ export async function dropNarration(postId: number) {
 }
 
 /* ---------- the worker ---------- */
-const state = globalThis as typeof globalThis & {udayanNarrator?: {running: boolean; recovered: boolean}};
+type Current = {voice: string; stop: () => void};
+const state = globalThis as typeof globalThis & {udayanNarrator?: {running: boolean; recovered: boolean; current?: Current | null}};
 const narrator = state.udayanNarrator ??= {running: false, recovered: false};
 
 export function kickNarrator() {
@@ -91,7 +95,7 @@ async function record(postId: number) {
   const voice = isVoice(row.voice) ? row.voice : defaultVoice;
   const {segments, hash} = job(post, voice);
   try {
-    const {bytes, durationMs} = await voiceSegments(segments, voice);
+    const {bytes, durationMs} = await voiceSegments(segments, voice, isSarvamVoice(voice) ? await sarvamKey() : undefined);
     // If the post was saved again meanwhile, `hash` moved on and the row stays queued for another pass.
     await query(`UPDATE post_audio SET audio = $2, ready_hash = $3, duration_ms = $4, bytes = $5, ready_voice = $6, error = '', updated_at = now(),
       status = CASE WHEN hash = $3 THEN 'ready' ELSE 'queued' END WHERE post_id = $1`, [postId, bytes.toString('base64'), hash, durationMs, bytes.length, voice]);
@@ -103,25 +107,27 @@ async function record(postId: number) {
   }
 }
 
-function voiceSegments(segments: Segment[], voice: string) {
+function voiceSegments(segments: Segment[], voice: string, sarvamKey?: string) {
   return new Promise<{bytes: Buffer; durationMs: number}>((resolve, reject) => {
     // Its own process group, so stopping it also stops the llama-server it starts for Svara voices.
     const child = spawn(process.execPath, [join(process.cwd(), 'scripts/narrate.mjs')], {cwd: process.cwd(), env: process.env, stdio: ['pipe', 'pipe', 'pipe'], detached: true});
     try { if (child.pid) setPriority(child.pid, 15); } catch {}
     const kill = () => { try { if (child.pid) process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); } };
+    narrator.current = {voice, stop: kill};
     const out: Buffer[] = []; let log = '';
     // Svara on a 4-core CPU takes about six times a post's length; a 15-minute post needs well over an hour.
     const timer = setTimeout(kill, 4 * 60 * 60 * 1000);
     child.stdout.on('data', chunk => out.push(chunk));
     child.stderr.on('data', chunk => { log = (log + chunk).slice(-4000); });
-    child.on('error', error => { clearTimeout(timer); reject(error); });
+    child.on('error', error => { clearTimeout(timer); narrator.current = null; reject(error); });
     child.on('close', code => {
       clearTimeout(timer);
+      narrator.current = null;
       const done = log.match(/narrate: done (\{.*\})/);
       if (code !== 0 || !done) return reject(new Error(`The voice could not be made (exit ${code}). ${log.split('\n').filter(line => /error/i.test(line)).slice(-2).join(' ').slice(0, 300)}`));
       resolve({bytes: Buffer.concat(out), durationMs: JSON.parse(done[1]).durationMs});
     });
-    child.stdin.end(JSON.stringify({voice, segments}));
+    child.stdin.end(JSON.stringify({voice, segments, sarvamKey}));
   });
 }
 

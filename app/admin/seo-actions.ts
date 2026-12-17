@@ -9,8 +9,9 @@ import {readContent} from '@/lib/server/content';
 import {builtinSeoDefaults, type BuiltinPage, type SeoSettings} from '@/lib/seo';
 import {builtinPages} from '@/lib/server/builtin-analysis';
 import {after} from 'next/server';
-import {isVoice} from '@/lib/narration';
+import {isSarvamVoice, isVoice} from '@/lib/narration';
 import {syncNarrations} from '@/lib/server/narration';
+import {removeSarvamKey, sarvamKey, saveSarvamKey} from '@/lib/server/sarvam';
 
 
 const image = (value: string) => value === '' || /^(\/media\/|\/images\/|https:\/\/)/.test(value);
@@ -79,7 +80,9 @@ export async function saveSeoSettings(formData: FormData) {
   } else if (tab === 'blog') {
     update.blog = {title: field(formData, 'title', 160) || seo.blog.title, heading: field(formData, 'heading', 120) || seo.blog.heading,
       intro: field(formData, 'intro', 400), description: field(formData, 'description', 320), perPage: Number(field(formData, 'perPage', 3)) || 9,
-      voice: isVoice(field(formData, 'voice', 20)) ? field(formData, 'voice', 20) : seo.blog.voice};
+      voice: isVoice(field(formData, 'voice', 60)) ? field(formData, 'voice', 60) : seo.blog.voice};
+    if (isSarvamVoice(update.blog.voice) && update.blog.voice !== seo.blog.voice && !await sarvamKey())
+      back(target, {error: 'Save your Sarvam API key first (below), then choose a Sarvam voice.'});
     // A new narrator re-records every post in the background.
     if (update.blog.voice !== seo.blog.voice) after(() => syncNarrations());
   } else back('/admin/seo', {error: 'Unknown settings.'});
@@ -114,4 +117,27 @@ export async function clearNotFoundAction(formData: FormData) {
   const path = field(formData, 'path', 300);
   await clearNotFound(path || undefined);
   back('/admin/seo?tab=404', {notice: 'log-cleared'});
+}
+
+// Sarvam AI key for blog narration
+export async function saveSarvamKeyAction(formData: FormData) {
+  const admin = await requireAdmin('settings');
+  try {
+    await saveSarvamKey(String(formData.get('key') ?? '').slice(0, 300));
+  } catch (error) {
+    back('/admin/seo?tab=blog#sarvam', {error: error instanceof Error ? error.message : String(error)});
+  }
+  await logActivity(admin, 'Saved the Sarvam AI key for blog narration');
+  // Saving a key means "use Sarvam": switch the narrator to a Sarvam voice unless one is already chosen, and re-record.
+  const seo = await readSeo();
+  if (!isSarvamVoice(seo.blog.voice)) await saveSeo({blog: {...seo.blog, voice: 'sarvam_simran_en_narration'}});
+  after(() => syncNarrations());
+  back('/admin/seo?tab=blog#sarvam', {notice: 'sarvam'});
+}
+
+export async function removeSarvamKeyAction() {
+  const admin = await requireAdmin('settings');
+  await removeSarvamKey();
+  await logActivity(admin, 'Removed the Sarvam AI key');
+  back('/admin/seo?tab=blog#sarvam', {notice: 'sarvam-removed'});
 }

@@ -6,10 +6,19 @@ import {nodeText, type DocNode, type Post} from './blog';
 export type Segment = {text: string; pause: number; speed?: number};
 export const narrationVersion = 1; // bump when the script rules change, so every post is re-voiced
 
-// svara_* voices are Svara-TTS (Indian English, trained on Indian studio recordings); the rest are Kokoro.
+// sarvam_* voices are Sarvam AI's Bulbul v4 Flash English personas (paid, needs an API key, a post takes seconds);
+// svara_* are Svara-TTS on this server's CPU (free, about 45 minutes a post); the rest are Kokoro (free, fast, not Indian).
 export const narrationVoices = [
-  {id: 'svara_en_female', name: 'Svara female', note: 'Professional Indian English (recommended)'},
-  {id: 'svara_en_male', name: 'Svara male', note: 'Professional Indian English'},
+  {id: 'sarvam_simran_en_narration', name: 'Sarvam · Simran', note: 'Indian English, narration (recommended)', sarvam: true},
+  {id: 'sarvam_shubh_en_narration', name: 'Sarvam · Shubh', note: 'Indian English, narration', sarvam: true},
+  {id: 'sarvam_sarang_en_narration', name: 'Sarvam · Sarang', note: 'Indian English, narration', sarvam: true},
+  {id: 'sarvam_shubh_en_narration_gentle', name: 'Sarvam · Shubh gentle', note: 'Indian English, softer narration', sarvam: true},
+  {id: 'sarvam_shubh_en_audiobook', name: 'Sarvam · Shubh audiobook', note: 'Indian English, audiobook', sarvam: true},
+  {id: 'sarvam_aditi_en_stories', name: 'Sarvam · Aditi', note: 'Indian English, storytelling', sarvam: true},
+  {id: 'sarvam_ishita_en_stories', name: 'Sarvam · Ishita', note: 'Indian English, storytelling', sarvam: true},
+  {id: 'sarvam_chandrika_en_stories', name: 'Sarvam · Chandrika', note: 'Indian English, storytelling', sarvam: true},
+  {id: 'svara_en_female', name: 'Svara female', note: 'Indian English, free on this server (slow)'},
+  {id: 'svara_en_male', name: 'Svara male', note: 'Indian English, free on this server (slow)'},
   {id: 'af_heart', name: 'Heart', note: 'Warm female voice, American English (most natural)'},
   {id: 'af_bella', name: 'Bella', note: 'Lively female voice, American English'},
   {id: 'bf_emma', name: 'Emma', note: 'Clear female voice, British English'},
@@ -20,6 +29,7 @@ export const narrationVoices = [
 export type NarrationVoice = typeof narrationVoices[number]['id'];
 export const defaultVoice: NarrationVoice = 'svara_en_female';
 export const isVoice = (value: unknown): value is NarrationVoice => narrationVoices.some(voice => voice.id === value);
+export const isSarvamVoice = (value: unknown) => typeof value === 'string' && value.startsWith('sarvam_') && isVoice(value);
 
 const ordinals = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 

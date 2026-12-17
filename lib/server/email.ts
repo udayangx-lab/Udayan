@@ -1,7 +1,6 @@
 import nodemailer from 'nodemailer';
-import {createCipheriv, createDecipheriv, randomBytes} from 'node:crypto';
 import {readStored} from './uploads';
-import {derivedKey} from './auth';
+import {seal, unseal} from './secrets';
 import {readContent, readNotifications, readSetting, recipientsFor, writeSetting, type AutoReply} from './content';
 import {updateSubmission, type Submission} from './submissions';
 import {displayValue, formDefinitions} from '@/lib/forms';
@@ -15,22 +14,10 @@ type SavedMailer = {user: string; name: string; pass: string};
 type Mailer = {user: string; name: string; pass: string; source: 'admin' | 'server'};
 const smtpHost = () => process.env.SMTP_HOST || 'smtp.gmail.com';
 
-async function seal(value: string) {
-  const iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', await derivedKey('smtp'), iv);
-  const body = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
-  return [iv, cipher.getAuthTag(), body].map(part => part.toString('base64url')).join('.');
-}
-async function unseal(value: string) {
-  const [iv, tag, body] = value.split('.').map(part => Buffer.from(part, 'base64url'));
-  const decipher = createDecipheriv('aes-256-gcm', await derivedKey('smtp'), iv);
-  decipher.setAuthTag(tag);
-  return Buffer.concat([decipher.update(body), decipher.final()]).toString('utf8');
-}
-
 async function mailer(): Promise<Mailer | null> {
   const saved = await readSetting<SavedMailer>('smtp');
   if (saved?.user && saved.pass) {
-    const pass = await unseal(saved.pass).catch(() => null);
+    const pass = await unseal(saved.pass, 'smtp').catch(() => null);
     if (pass) return {user: saved.user, name: saved.name || 'Udayan Cinema', pass, source: 'admin'};
   }
   if (process.env.SMTP_USER && process.env.SMTP_PASS) return {user: process.env.SMTP_USER, name: process.env.SMTP_NAME || 'Udayan Cinema', pass: process.env.SMTP_PASS, source: 'server'};
@@ -68,7 +55,7 @@ export async function saveMailer(user: string, name: string, pass: string) {
   const password = pass.replace(/\s+/g, '') || (current?.source === 'admin' && current.user === user ? current.pass : '');
   if (!password) throw new Error('Enter the app password.');
   try { await transport({user, pass: password}).verify(); } catch (error) { throw new Error(explain(error)); }
-  await writeSetting('smtp', {user, name: name || 'Udayan Cinema', pass: await seal(password)} satisfies SavedMailer);
+  await writeSetting('smtp', {user, name: name || 'Udayan Cinema', pass: await seal(password, 'smtp')} satisfies SavedMailer);
 }
 
 export async function removeMailer() {await writeSetting('smtp', null);}

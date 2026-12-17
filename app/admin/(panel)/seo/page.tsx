@@ -1,7 +1,7 @@
 import {searchConsoleStatus} from '@/lib/server/google';
 import type {Metadata} from 'next';
 import Link from 'next/link';
-import {ArrowRight, Check, CircleAlert, ExternalLink, Trash2, X} from 'lucide-react';
+import {ArrowRight, Check, CircleAlert, CircleCheck, ExternalLink, Trash2, X} from 'lucide-react';
 import {requireAdmin} from '@/lib/server/auth';
 import {readContent} from '@/lib/server/content';
 import {listNotFound, listRedirects, readSeo} from '@/lib/server/seo';
@@ -10,11 +10,12 @@ import {analyzeAllBuiltin} from '@/lib/server/builtin-analysis';
 import Notice from '@/components/admin/notice';
 import {SubmitButton} from '@/components/admin/controls';
 import {ScoreBadge} from '@/components/admin/editor/seo-parts';
-import {addRedirectAction, clearNotFoundAction, deleteRedirectAction, saveSeoSettings} from '@/app/admin/seo-actions';
+import {addRedirectAction, clearNotFoundAction, deleteRedirectAction, removeSarvamKeyAction, saveSarvamKeyAction, saveSeoSettings} from '@/app/admin/seo-actions';
 import {collect, isLive} from '@/lib/blog';
 import {siteUrl} from '@/lib/seo';
 import sitemap from '@/app/sitemap';
-import {narrationVoices} from '@/lib/narration';
+import {isSarvamVoice, narrationVoices} from '@/lib/narration';
+import {sarvamStatus} from '@/lib/server/sarvam';
 
 
 export const metadata: Metadata = {title: 'SEO'};
@@ -84,10 +85,11 @@ export default async function Seo({searchParams}: {searchParams: Search}) {
         <label>Introduction<textarea name="intro" defaultValue={seo.blog.intro} rows={3} maxLength={400}/></label>
         <label>Posts per page<input type="number" name="perPage" min={3} max={30} defaultValue={seo.blog.perPage}/></label>
         <label>Narrator voice<select name="voice" defaultValue={seo.blog.voice}>{narrationVoices.map(voice => <option key={voice.id} value={voice.id}>{voice.name}: {voice.note}</option>)}</select>
-          <small>Every published post gets a “Listen” player, read aloud by this voice. Changing it re-records all posts in the background (a few minutes each).</small></label>
+          <small>Every published post gets a “Listen” player, read aloud by this voice. Changing it re-records all posts in the background: seconds a post with Sarvam, about 45 minutes with Svara.</small></label>
         <p className="admin-footnote">Tag listings are kept out of Google automatically, so they don’t compete with your posts and categories.</p>
       </section>
       <div className="admin-actions"><SubmitButton>Save</SubmitButton></div></form>}
+    {tab === 'blog' && <SarvamVoices/>}
     {tab === 'redirects' && <Redirects/>}
     {tab === '404' && <NotFoundLog/>}
   </>;
@@ -181,4 +183,36 @@ async function NotFoundLog() {
       </tr>)}</tbody>
     </table></div> : <p className="admin-empty">No missing pages logged.</p>}
   </section>;
+}
+
+async function SarvamVoices() {
+  const status = await sarvamStatus();
+  return <>
+    <form id="sarvam" action={saveSarvamKeyAction} className="admin-panel admin-form wide">
+      <h2>Sarvam AI voices</h2>
+      <p>Sarvam’s Bulbul voices read Indian English fluently and record a post in seconds. Sarvam is a paid service: about ₹2 for every 1,000 characters, so roughly ₹10–15 a post, and only when a post is new or edited (unchanged paragraphs are never paid for twice). New accounts get ₹100 of free credit.</p>
+      <ol className="admin-steps">
+        <li>Sign up at <a href="https://dashboard.sarvam.ai" target="_blank" rel="noopener noreferrer">dashboard.sarvam.ai</a>.</li>
+        <li>Open <b>API keys</b>, create a key, and paste it below. Saving checks it with Sarvam.</li>
+        <li>Listen to the voices below, choose one under <b>Narrator voice</b> above, and press Save.</li>
+      </ol>
+      {status.set
+        ? <div className="admin-callout"><CircleCheck size={20}/><div><strong>Sarvam is connected.</strong><p>Key ending in <code>{status.last4}</code>{status.fromServer ? ', from the server environment' : ''}.</p></div></div>
+        : status.unreadable ? <div className="admin-callout warning"><CircleAlert size={20}/><div><strong>Paste the key again.</strong><p>The saved key can no longer be read.</p></div></div> : null}
+      <label>Sarvam API key<input type="password" name="key" autoComplete="off" placeholder={status.set ? 'Saved. Paste a new key to replace it' : 'sk_…'} required/>
+        <small>Stored encrypted and never shown again. Only the blog post’s text is sent to Sarvam.</small></label>
+      <div className="admin-actions"><SubmitButton pending="Checking with Sarvam…">Save and check</SubmitButton></div>
+    </form>
+    {status.set && <section className="admin-panel admin-form wide">
+      <h2>Listen before you choose</h2>
+      <p>Each sample is made the first time you press play (a few paise).</p>
+      <ul className="admin-voice-samples">{narrationVoices.filter(voice => isSarvamVoice(voice.id)).map(voice =>
+        <li key={voice.id}><span><b>{voice.name}</b> {voice.note}</span><audio controls preload="none" src={`/admin/voice-sample?voice=${voice.id}`}/></li>)}</ul>
+    </section>}
+    {status.set && !status.fromServer && <form action={removeSarvamKeyAction} className="admin-panel admin-form">
+      <h2>Remove the Sarvam key</h2>
+      <p>Posts keep their recordings. New or edited posts can’t be recorded in a Sarvam voice until a key is saved again.</p>
+      <div className="admin-actions"><SubmitButton className="admin-button" pending="Removing…" confirm="Remove the Sarvam API key?">Remove key</SubmitButton></div>
+    </form>}
+  </>;
 }
