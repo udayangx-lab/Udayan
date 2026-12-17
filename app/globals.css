@@ -940,10 +940,12 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
  .mobile-nav .button{width:100%;margin-top:16px;min-height:52px}
 }
 @media(max-width:950px){
- .hero-booking{grid-template-columns:1fr;gap:30px}
- .hero-copy{align-items:stretch}
- .hero-card{min-height:0}
- .experience-feature,.story-layout,.advertising-intro,.career-layout,.heritage{grid-template-columns:1fr}
+ /* minmax(0,1fr), not 1fr: a 1fr column never gets narrower than its widest content, so on a narrow phone (or
+    with Android's larger text setting) one wide row pushed the whole column past the screen edge. */
+ .hero-booking{grid-template-columns:minmax(0,1fr);gap:30px}
+ .hero-copy{align-items:stretch;min-width:0}
+ .hero-card{min-height:0;min-width:0}
+ .experience-feature,.story-layout,.advertising-intro,.career-layout,.heritage{grid-template-columns:minmax(0,1fr)}
  .feature-photo{min-height:380px}
  .heritage{gap:24px;padding-block:60px 70px}
  .venue-grid,.contact-grid,.contact-secondary{grid-template-columns:1fr}
@@ -990,10 +992,12 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
  .hero-chosen-label{width:100%}
  .hero-films{padding-right:16px;font-size:14px}
  .hero-films em{font-size:13px}
- .hero-stats{gap:24px;margin-top:24px}
- .hero-stats dd{font-size:30px}
- .hero-stats dt{font-size:10px}
+ .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,auto));justify-content:start;gap:0;margin-top:24px}
+ .hero-stats>div{min-width:0;padding:0 clamp(10px,4vw,18px)}
+ .hero-stats dd{font-size:clamp(24px,8vw,30px)}
+ .hero-stats dt{font-size:10px;letter-spacing:.1em;overflow-wrap:anywhere}
  .hero-card{padding:12px;border-radius:28px}
+ .hero-dates{padding-inline:12px;margin-inline:-12px;scroll-padding-inline:12px}
  .hero-card-tools{grid-template-columns:1fr}
  .hero-map-frame{min-height:440px}
  .hero-sheet{left:8px;right:8px;bottom:8px;padding:16px}
@@ -1063,7 +1067,8 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
  .ticker-list li{padding:14px 22px;font-size:14px}
  .ticker-list li:after{margin-left:22px}
  .hero{padding-bottom:44px}
- .hero-stats>div{padding:0 18px}
+ .hero-stats>div{padding:0 clamp(10px,4vw,18px)}
+ .hero-stats>div:first-child{padding-left:0}
  .movies-band,.heritage-band{margin-top:64px}
  .venues-band,.cafe-banner,.experience-feature{margin-top:84px!important}
  .heritage{padding-block:40px 70px}
