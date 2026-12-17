@@ -165,8 +165,8 @@ test('District app link opens the same show and falls back to the seat page', ()
   // With the slash: the District app claims only /DSTRKT/* on link.district.in.
   assert.equal(link.origin + link.pathname, 'https://link.district.in/DSTRKT/');
   const params = JSON.parse(link.searchParams.get('link_params'));
-  // The same keys, order and values as a link shared from the District app.
-  assert.deepEqual(Object.entries(params), Object.entries({movie_id: '176276', cinema_id: '1102426', session_id: '25877', show_date: '2026-11-15', format_id: 'rtb7dmwvuo', movie_variant: 'OBE015', is_free_seating: 'false', parent_caller_type: 'MOVIES', is_tuesday99: 'false'}));
+  // The keys and order of a link shared from the District app, opened from the cinema so any city setting works.
+  assert.deepEqual(Object.entries(params), Object.entries({movie_id: '176276', cinema_id: '1102426', session_id: '25877', show_date: '2026-11-15', format_id: 'rtb7dmwvuo', movie_variant: 'OBE015', is_free_seating: 'false', parent_caller_type: 'CINEMAS', is_tuesday99: 'false'}));
   assert.equal(new URL(link.searchParams.get('deep_link_value').replace('edition://', 'https://x/')).searchParams.get('link_params'), link.searchParams.get('link_params'));
   assert.equal(link.searchParams.get('af_web_dp'), seat);
   assert.equal(new URL(districtAppLink(seat, '2026-11-14T19:00:00.000Z', {noSlash: true})).pathname, '/DSTRKT');

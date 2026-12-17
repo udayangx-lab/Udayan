@@ -4,8 +4,8 @@ import * as cheerio from 'cheerio';
 // browsers (`__NEXT_DATA__`), so parsing is defensive, every answer is validated, and a failed fetch never replaces
 // good data.
 export const sources = [
-  {id: 'sheoraphuli', districtId: '1102426', url: 'https://www.district.in/movies/udayan-cinema-sheoraphuli-in-howrah-CD1102426'},
-  {id: 'tarakeswar', districtId: '1102427', url: 'https://www.district.in/movies/udayan-cinema-tarakeswar-in-hoogly-CD1102427'},
+  {id: 'sheoraphuli', districtId: '1102426', url: 'https://www.district.in/movies/udayan-cinema-sheoraphuli-CD1102426'},
+  {id: 'tarakeswar', districtId: '1102427', url: 'https://www.district.in/movies/udayan-cinema-tarakeswar-CD1102427'},
 ];
 export const upcomingSource = 'https://www.district.in/movies/upcoming-movies';
 const userAgent = 'UdayanCinemaListings/1.0';

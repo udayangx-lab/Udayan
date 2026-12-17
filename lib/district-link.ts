@@ -26,11 +26,14 @@ export function districtAppLink(seatUrl: string, startsAt: string, options: AppL
   if (parts.length < 4 || !format || !movie || !/^\d+$/.test(parts[0]) || !parts[1] || !parts[2]) return null;
   const date = new Date(startsAt);
   if (Number.isNaN(date.getTime())) return null;
-  // Exactly the keys, order and values of District's own shared show links.
+  // The keys and order of District's own shared show links. The caller is CINEMAS, as when a show is opened from a
+  // cinema's page: the app then loads that cinema's sessions wherever the app's city is set. With MOVIES (a show
+  // opened from a film's page) it looks the show up only in the app's current city, and District files each of our
+  // cinemas under its own city (Sheoraphuli 973, Tarakeswar 2078), so a phone set to one city missed the other's shows.
   const params = JSON.stringify({
     movie_id: movie, cinema_id: parts[0], session_id: parts[1], show_date: date.toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'}),
     format_id: format, movie_variant: parts[2].toUpperCase(), is_free_seating: url.searchParams.get('freeseating') === 'true' ? 'true' : 'false',
-    parent_caller_type: options.callerType || 'MOVIES', is_tuesday99: 'false',
+    parent_caller_type: options.callerType || 'CINEMAS', is_tuesday99: 'false',
   });
   const query = new URLSearchParams({
     pid: 'udayancinema', c: 'showtimes', link_type: 'open_movie_seat_page', link_params: params, source_caller: 'api_v2',

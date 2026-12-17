@@ -201,7 +201,7 @@ same from your seat URL, on the **`/DSTRKT/`** path:
 https://link.district.in/DSTRKT/?pid=<yoursite>&c=showtimes&link_type=open_movie_seat_page
   &link_params={"movie_id":"<contentId>","cinema_id":"<cinemaId>","session_id":"<sid>","show_date":"<YYYY-MM-DD IST>",
                 "format_id":"<frmtid lower-case>","movie_variant":"<MID upper-case>","is_free_seating":"false",
-                "parent_caller_type":"MOVIES","is_tuesday99":"false"}
+                "parent_caller_type":"CINEMAS","is_tuesday99":"false"}
   &source_caller=api_v2
   &deep_link_value=edition://resolve-onelink?link_type=open_movie_seat_page&link_params=<same JSON, URL-encoded>&utm_source=<yoursite>
   &af_dp=edition://resolve-onelink&af_force_deeplink=true
@@ -216,12 +216,12 @@ export function districtAppLink(seatUrl: string, startsAt: string): string | nul
   const [cinema, session, variant] = (url.searchParams.get('encsessionid') || '').split('-');
   const movie = url.searchParams.get('contentid');
   if (!format || !movie || !/^\d+$/.test(cinema) || !session || !variant) return null;
-  // Exactly the keys, order and values of District's own shared show links.
+  // The keys and order of District's own shared show links, opened from the cinema (CINEMAS).
   const params = JSON.stringify({
     movie_id: movie, cinema_id: cinema, session_id: session,
     show_date: new Date(startsAt).toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'}),
     format_id: format, movie_variant: variant.toUpperCase(), is_free_seating: 'false',
-    parent_caller_type: 'MOVIES', is_tuesday99: 'false',
+    parent_caller_type: 'CINEMAS', is_tuesday99: 'false',
   });
   return 'https://link.district.in/DSTRKT/?' + new URLSearchParams({   // the slash: the app claims /DSTRKT/*
     pid: '<yoursite>', c: 'showtimes', link_type: 'open_movie_seat_page', link_params: params, source_caller: 'api_v2',
@@ -232,8 +232,12 @@ export function districtAppLink(seatUrl: string, startsAt: string): string | nul
 }
 ```
 
-* Check your `link_params` against a District share link for the same kind of show: the JSON string should be
-  identical, key order included.
+* Use `parent_caller_type: "CINEMAS"`, not `"MOVIES"`, even though a share link made from a film's page says
+  `MOVIES`. With `MOVIES` the app looks the show up only in the **city the app is set to**, and District files
+  nearby cinemas under different cities (Udayan Sheoraphuli is city 973, Udayan Tarakeswar 2078). A phone set to
+  Sheoraphuli then opened Sheoraphuli shows but none at Tarakeswar. `CINEMAS` loads the cinema's own sessions,
+  whatever the city. If you run several cinemas, test a show at **each** of them on one phone.
+* Apart from that, check your `link_params` against a District share link: same keys, same order.
 * Swap the link's `href` to the OneLink **during the tap itself**, on phones only (a genuine tap is what lets a page
   open an app), then restore it after about a second. Desktop keeps the plain seat link.
 
@@ -258,12 +262,12 @@ function onClick(event) {
 ### Testing on a real phone
 
 Only a phone with the app installed shows what the app does. Use a hidden test page (`noindex`, not linked anywhere)
-listing a Hindi and an English show on the same day, plus a show on the last date, each opened a few ways:
+listing, for **every cinema**, a Hindi show and a show in another language, each opened a few ways:
 
 | | Variant | Why test it |
 |---|---|---|
 | A | The app link exactly as above | The default |
-| B | `parent_caller_type: "CINEMAS"` | The app's cinema flow instead of its film flow |
+| B | `parent_caller_type: "MOVIES"` | The app's film flow instead of its cinema flow (city-bound) |
 | C | A without the slash (`/DSTRKT?…`) | Control: should behave like the web seat link |
 | D | The web seat URL, opened via a page on your own domain that calls `location.replace(seatUrl)` | Whether the phone stays in the browser |
 | E | The web seat URL, direct | Confirms the app takes over `www.district.in` |
@@ -403,6 +407,7 @@ section 6).
 | A button opens another cinema's show | Session ID from another cinema | Check every `encSessionId` part (section 4) |
 | Phone opens the District app's home, not the seat | The app claims every `www.district.in` link but can't open seat-layout URLs | OneLink with `open_movie_seat_page` (section 6) |
 | Phone app opens Hindi shows at the film page, English works (every link variant alike) | OneLink on `/DSTRKT?…`: the app claims only `/DSTRKT/*`, so the phone fell back to the web seat page, which the app opens at the default (English) version | Use `/DSTRKT/?…` with District's share-link parameters (section 6) |
+| Every show at one cinema fails in the app, another cinema works | `parent_caller_type: MOVIES` finds shows only in the app's current city, and the cinemas are in different District cities | Use `CINEMAS` (section 6) |
 | A language's shows look wrong or missing | Language or variant taken from film-level fields | Read `lang`, `mid` and `fid` from each session (section 2) |
 | Fixed, but old links still appear | A listings cache or CDN | Re-sync and refresh caches (section 7) |
 | District checkout inside an iframe loops or logs out | Third-party cookies are blocked | Always open District in a new tab or the app |

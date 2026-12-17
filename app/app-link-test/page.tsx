@@ -10,38 +10,30 @@ export const metadata: Metadata = {title: 'District app link test', robots: {ind
 
 type Row = {label: string; show: Show};
 
-function rows(movies: {title: string; sessions: Show[]}[]): Row[] {
+function rows(cinema: string, movies: {title: string; sessions: Show[]}[]): Row[] {
   const now = Date.now();
-  const film = [...movies].sort((a, b) => b.sessions.length - a.sessions.length)[0];
-  if (!film) return [];
-  const open = film.sessions.filter(show => show.seat && Date.parse(show.startsAt) > now);
-  const days = [...new Set(open.map(show => show.date))].sort();
-  const first = days[0], last = days.at(-1);
-  const pick = (date: string | undefined, language: string) => open.find(show => show.date === date && show.language === language);
+  const open = movies.flatMap(movie => movie.sessions.filter(show => show.seat && Date.parse(show.startsAt) > now).map(show => ({movie: movie.title, show})))
+    .sort((a, b) => a.show.startsAt.localeCompare(b.show.startsAt));
   const day = (date: string) => new Date(date + 'T12:00:00+05:30').toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata'});
-  const out: Row[] = [];
-  for (const [date, language, note] of [[first, 'Hindi', 'nearest date'], [first, 'English', 'nearest date, same day'], [last, 'Hindi', 'furthest date']] as const) {
-    const show = pick(date, language);
-    if (show) out.push({label: `${film.title} · ${language} · ${day(show.date)} ${show.time} (${note})`, show});
-  }
-  return out;
+  // The next Hindi show and the next show in another language, so a failure can be told apart from the Hindi issue.
+  const picks = [open.find(item => item.show.language === 'Hindi'), open.find(item => item.show.language !== 'Hindi')].filter(Boolean) as {movie: string; show: Show}[];
+  return picks.map(({movie, show}) => ({label: `${cinema} · ${movie} · ${show.language} · ${day(show.date)} ${show.time}`, show}));
 }
 
 export default async function AppLinkTest() {
   const feed = await readListings();
-  const venue = feed?.venues?.sheoraphuli;
-  const list = venue ? rows(venue.movies) : [];
+  const list = [...rows('Sheoraphuli', feed?.venues?.sheoraphuli?.movies || []), ...rows('Tarakeswar', feed?.venues?.tarakeswar?.movies || [])];
   const ways = (show: Show) => [
-    {key: 'A', what: 'App link, as the site sends it now (District’s own share format)', href: districtAppLink(show.districtUrl, show.startsAt)},
-    {key: 'B', what: 'Same, opened from the cinema instead of the film', href: districtAppLink(show.districtUrl, show.startsAt, {callerType: 'CINEMAS'})},
+    {key: 'A', what: 'App link, as the site sends it now (opened from the cinema)', href: districtAppLink(show.districtUrl, show.startsAt)},
+    {key: 'B', what: 'Same, opened from the film (how it was on 16–17 December)', href: districtAppLink(show.districtUrl, show.startsAt, {callerType: 'MOVIES'})},
     {key: 'C', what: 'Same as A without the slash after DSTRKT (how it was until 16 December)', href: districtAppLink(show.districtUrl, show.startsAt, {noSlash: true})},
     {key: 'D', what: 'Website seat page, through our page first', href: `/app-link-test/go?to=${encodeURIComponent(show.districtUrl)}`},
     {key: 'E', what: 'Website seat page, direct', href: show.districtUrl},
   ];
   return <main style={{maxWidth: 640, margin: '0 auto', padding: '24px 16px 60px', fontFamily: 'system-ui, sans-serif', color: '#121117'}}>
     <h1 style={{fontSize: 22, margin: '0 0 6px'}}>District app link test</h1>
-    <p style={{margin: '0 0 18px', color: '#555', lineHeight: 1.45}}>On your phone, with the District app installed: tap each button, note whether it opened the <b>exact seat page</b> for that show, then come back here. Report it as, for example, “Hindi nearest: A yes, B yes, C no …”. The Hindi and English shows on the same day tell us whether it is the language or the date.</p>
-    {!list.length && <p>No Sheoraphuli shows with seat links right now.</p>}
+    <p style={{margin: '0 0 18px', color: '#555', lineHeight: 1.45}}>On your phone, with the District app installed: tap each button, note whether it opened the <b>exact seat page</b> for that show, then come back here. Report it as, for example, “Hindi nearest: A yes, B yes, C no …”. Each cinema has a Hindi show and a show in another language, so we can tell a cinema problem from a language problem.</p>
+    {!list.length && <p>No shows with seat links right now.</p>}
     {list.map(({label, show}) => <section key={show.id} style={{border: '1px solid #ddd', borderRadius: 14, padding: 14, margin: '0 0 14px'}}>
       <h2 style={{fontSize: 16, margin: '0 0 4px'}}>{label}</h2>
       <p style={{fontSize: 12, color: '#777', margin: '0 0 10px', wordBreak: 'break-all'}}>Session {show.id.split('-')[1]} · {show.districtUrl.split('?')[0].split('/').pop()}</p>
