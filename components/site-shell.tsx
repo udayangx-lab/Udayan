@@ -103,7 +103,7 @@ export default function SiteShell({content, children, extra = {more: [], footer:
         <div className="footer-cinemas"><h3>Find your Udayan</h3>{cinemas.map(c => <div key={c.id}><Link href="/contact">{c.name}<ArrowUpRight size={15}/></Link><a href={'tel:+91' + c.phone}><Phone size={14}/>+91 {c.phone}</a></div>)}</div>
       </div>
       <div className="container"><CinemaScene/></div>
-      <div className="container footer-bottom"><span>© {new Date().getFullYear()} Udayan Cinema. All rights reserved.</span><span className="footer-credit">Designed &amp; developed with <span className="footer-heart" role="img" aria-label="love">❤️</span> by{' '}
+      <div className="container footer-bottom"><span>© {new Date().getFullYear()} Udayan Cinema. All rights reserved. <Link href="/privacy">Privacy</Link></span><span className="footer-credit">Designed &amp; developed with <span className="footer-heart" role="img" aria-label="love">❤️</span> by{' '}
         <a href="https://grindx.in" target="_blank" rel="noopener" title="GrindX Technologies Pvt. Ltd. | Website design and development agency">GrindX Technologies Pvt. Ltd.</a></span></div>
     </footer>
     {/* The menu sheet and its scrim sit outside the header so the glass effect's backdrop filter cannot capture them. */}

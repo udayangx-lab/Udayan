@@ -1,4 +1,4 @@
-import {BarChart3, Files, Film, Gauge, History, Inbox, LayoutDashboard, Mail, MapPin, MonitorPlay, Newspaper, PenLine, Settings2, Users} from 'lucide-react';
+import {BarChart3, BellRing, Files, Film, Gauge, History, Inbox, LayoutDashboard, Mail, MapPin, MonitorPlay, Newspaper, PenLine, Settings2, SlidersHorizontal, Smartphone, TabletSmartphone, Users, UsersRound} from 'lucide-react';
 import {NavLink} from './controls';
 
 export type NavAccess = {content: boolean; settings: boolean; unread: number};
@@ -21,6 +21,12 @@ export default function AdminNav({access}: {access: NavAccess}) {
       <NavLink href="/admin/content"><PenLine size={21} strokeWidth={1.8}/>Sections & photos</NavLink>
       <NavLink href="/admin/cinemas"><MapPin size={21} strokeWidth={1.8}/>Cinemas</NavLink>
       <NavLink href="/admin/site"><Settings2 size={21} strokeWidth={1.8}/>Site & Google</NavLink>
+      <span className="admin-nav-label">Application</span>
+      <NavLink href="/admin/app" exact><Smartphone size={21} strokeWidth={1.8}/>App overview</NavLink>
+      <NavLink href="/admin/app/screens"><TabletSmartphone size={21} strokeWidth={1.8}/>Intro & home</NavLink>
+      <NavLink href="/admin/app/notifications"><BellRing size={21} strokeWidth={1.8}/>App notifications</NavLink>
+      {access.settings && <NavLink href="/admin/app/users"><UsersRound size={21} strokeWidth={1.8}/>App customers</NavLink>}
+      {access.settings && <NavLink href="/admin/app/settings"><SlidersHorizontal size={21} strokeWidth={1.8}/>App settings</NavLink>}
     </>}
     {access.settings && <>
       <span className="admin-nav-label">Settings</span>

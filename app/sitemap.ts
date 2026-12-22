@@ -24,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: page === 'home' ? 1 : page === 'movies' ? .9 : page === 'contact' || page === 'experience' ? .7 : .5,
     images: page === 'gallery' ? content.gallery.photos.slice(0, 50).map(photo => absoluteUrl(photo.src)) : undefined,
   }));
+  pages.push({url: absoluteUrl('/privacy'), changeFrequency: 'yearly', priority: .2});
   const live = posts.filter(post => !post.seo.noindex && !post.seo.canonical);
   const blog: MetadataRoute.Sitemap = live.some(post => post.kind === 'post')
     ? [{url: absoluteUrl('/blog'), lastModified: new Date(live.find(post => post.kind === 'post')!.updatedAt), changeFrequency: 'daily', priority: .8},

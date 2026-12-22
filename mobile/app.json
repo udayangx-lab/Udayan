@@ -1,0 +1,86 @@
+{
+  "expo": {
+    "name": "Udayan Cinema",
+    "slug": "udayan-cinema",
+    "scheme": "udayancinema",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#1A0508",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.udayancinema.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "android": {
+      "package": "com.udayancinema.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFC81E",
+        "foregroundImage": "./assets/android-foreground.png",
+        "monochromeImage": "./assets/android-monochrome.png"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-web-browser",
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1A0508",
+          "image": "./assets/splash.png",
+          "imageWidth": 190
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification.png",
+          "color": "#E3122D",
+          "defaultChannel": "news"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Udayan uses your location to suggest the cinema nearest to you."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Udayan opens your photos so you can choose a profile picture.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "apiUrl": "https://udayancinema.com"
+    }
+  }
+}

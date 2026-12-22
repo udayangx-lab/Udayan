@@ -1341,3 +1341,5 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.listen.playing .listen-bars i,.listen.playing .listen-play:after{animation:none}}
 @media (max-width:560px){.listen{gap:14px;padding:16px}.listen-play{width:54px;height:54px}.listen-meta{display:none}.listen-bars i:nth-child(even){display:none}}
+
+.privacy-prose{max-width:760px}.privacy-prose h2{font-size:26px;margin:38px 0 10px;scroll-margin-top:120px}.privacy-prose h2:first-child{margin-top:0}.privacy-prose a{color:var(--red);text-decoration:underline}

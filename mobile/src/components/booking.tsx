@@ -1,0 +1,69 @@
+import {createContext, use, useCallback, useMemo, useRef, useState, type ReactNode} from 'react';
+import {BellOff, BellRing, ExternalLink, X} from 'lucide-react-native';
+import {Linking, Modal, Pressable, StyleSheet, View} from 'react-native';
+import Animated, {FadeIn, FadeOut, SlideInDown, SlideOutDown} from 'react-native-reanimated';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import type {Cinema, Film, Show} from '@/lib/api';
+import {useApp} from '@/lib/app-state';
+import {dayName, runtime} from '@/lib/dates';
+import {c, font, gutter, lift, radius} from '@/lib/theme';
+import {Banner, Button, cheer, Photo, Press, RoundButton, T, thud} from './ui';
+
+type Picked = {film: Film; show: Show; cinema: Cinema};
+const Context = createContext<(picked: Picked) => void>(() => {});
+/** Opens the ticket for one show, from anywhere in the app. */
+export const useBooking = () => use(Context);
+
+/** Opens District's app at this exact show. Without that app, the same link opens the seat page in the browser. */
+export async function openShow(show: Pick<Show, 'app' | 'web'>) {
+  try {await Linking.openURL(show.app || show.web);} catch {await Linking.openURL(show.web);}
+}
+
+export function BookingProvider({children}: {children: ReactNode}) {
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const open = useCallback((next: Picked) => {thud(); setPicked(next);}, []);
+  return <Context value={open}>{children}{picked && <Ticket {...picked} onClose={() => setPicked(null)}/>}</Context>;
+}
+
+const Label = ({name, value, wide}: {name: string; value: string; wide?: boolean}) => <View style={{width: wide ? '100%' : '50%', paddingRight: 10}}><T as="small" color={c.muted}>{name}</T><T as="h3" numberOfLines={2}>{value}</T></View>;
+
+function Ticket({film, show, cinema, onClose}: Picked & {onClose: () => void}) {
+  const {bottom} = useSafeAreaInsets(), {remindShow, reminders, track} = useApp();
+  const [note, setNote] = useState<{text: string; tone: 'good' | 'bad' | 'plain'} | null>(null), [busy, setBusy] = useState(false), closing = useRef(false), [shown, setShown] = useState(true);
+  const set = reminders.some(item => item.key === `show:${show.id}`);
+  const canRemind = useMemo(() => Date.parse(show.at) - Date.now() > 61 * 6e4, [show.at]);
+  const close = () => {if (closing.current) return; closing.current = true; setShown(false); setTimeout(onClose, 220);};
+  const book = async () => {setBusy(true); track('book', film.title); try {await openShow(show);} catch {setNote({text: 'District could not be opened. Please try again.', tone: 'bad'});} setBusy(false);};
+  const remind = async () => {
+    const result = await remindShow(film, show, cinema);
+    if (result === 'set') cheer();
+    setNote({set: {text: 'Done. We’ll remind you an hour before the show.', tone: 'good' as const}, removed: {text: 'Reminder removed.', tone: 'plain' as const}, late: {text: 'This show starts in less than an hour.', tone: 'plain' as const},
+      blocked: {text: 'Notifications are off for Udayan. Switch them on in your phone’s settings to get reminders.', tone: 'bad' as const}}[result]);
+  };
+  return <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={close}>
+    {shown && <><Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(180)} style={[StyleSheet.absoluteFill, {backgroundColor: 'rgba(18,4,7,.66)'}]}><Pressable style={{flex: 1}} onPress={close} accessibilityLabel="Close" accessibilityRole="button"/></Animated.View>
+    <Animated.View entering={SlideInDown.springify().damping(19).stiffness(190)} exiting={SlideOutDown.duration(200)} style={{position: 'absolute', left: 12, right: 12, bottom: bottom + 12}} accessibilityViewIsModal>
+      <View style={[s.top, lift(2)]}>
+        <View style={{flexDirection: 'row', gap: 14, alignItems: 'center'}}><Photo src={film.poster} style={{width: 62, height: 88, borderRadius: 12}}/>
+          <View style={{flex: 1, gap: 3}}><T as="h2" numberOfLines={2}>{film.title}</T><T as="small" color={c.muted} numberOfLines={1}>{[show.language, show.format, film.censor, runtime(film.duration)].filter(Boolean).join(' · ')}</T></View>
+          <View style={{alignSelf: 'flex-start'}}><RoundButton icon={X} label="Close" size={38} onPress={close}/></View></View>
+        <View style={{flexDirection: 'row', flexWrap: 'wrap', rowGap: 14, marginTop: 20}}><Label name="Day" value={dayName(show.date)}/><Label name="Time" value={show.time}/><Label name="Cinema" value={`Udayan ${cinema.name}`}/><Label name="Screen" value={show.screen.toLowerCase().replace(/^./, letter => letter.toUpperCase())}/></View>
+      </View>
+      {/* The tear line: two punched holes and a row of dots, like the stub of a printed ticket. */}
+      <View style={s.tear}><View style={[s.hole, {left: -11}]}/><View style={s.dots}>{Array.from({length: 24}, (_, i) => <View key={i} style={s.dot}/>)}</View><View style={[s.hole, {right: -11}]}/></View>
+      <View style={s.stub}>
+        {show.price > 0 && <View style={{flexDirection: 'row', alignItems: 'baseline', gap: 6}}><T as="small" color={c.muted}>Seats from</T><T style={{fontFamily: font.heavy, fontSize: 25, lineHeight: 30, letterSpacing: -.6}}>₹{show.price}</T></View>}
+        {note && <Banner {...note}/>}
+        <Button label="Choose seats on District" icon={ExternalLink} busy={busy} onPress={() => void book()}/>
+        {(canRemind || set) && <Press onPress={() => void remind()} style={s.remind}>{set ? <BellOff size={18} color={c.ink}/> : <BellRing size={18} color={c.ink}/>}<T as="label">{set ? 'Remove reminder' : 'Remind me an hour before'}</T></Press>}
+        <T as="small" color={c.muted} center>Seats, payment and tickets are handled by District.</T>
+      </View>
+    </Animated.View></>}
+  </Modal>;
+}
+const s = StyleSheet.create({
+  top: {backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: gutter, paddingBottom: 16},
+  tear: {height: 22, backgroundColor: '#fff', justifyContent: 'center', overflow: 'hidden'}, hole: {position: 'absolute', width: 22, height: 22, borderRadius: 11, backgroundColor: '#50343A'},
+  dots: {flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: 24}, dot: {width: 5, height: 5, borderRadius: 3, backgroundColor: '#DAD5DA'},
+  stub: {backgroundColor: '#fff', borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, padding: gutter, paddingTop: 10, gap: 12}, remind: {minHeight: 48, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center'},
+});

@@ -72,6 +72,32 @@ const schema = [
   `CREATE TABLE IF NOT EXISTS presence (
     session TEXT PRIMARY KEY, visitor TEXT NOT NULL, path TEXT NOT NULL, device TEXT NOT NULL, source TEXT NOT NULL DEFAULT '',
     started_at TIMESTAMPTZ NOT NULL DEFAULT now(), seen_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  // ---- The mobile app (Admin → Application) ----
+  // Customers who made an account in the app. Kept apart from `users`, who are admin-panel staff.
+  `CREATE TABLE IF NOT EXISTS app_users (
+    id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, password_hash TEXT NOT NULL, avatar TEXT NOT NULL DEFAULT '',
+    cinema TEXT NOT NULL DEFAULT '', saved JSONB NOT NULL DEFAULT '[]', active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS app_users_email ON app_users (lower(email))`,
+  // One row per signed-in phone. Only a hash of the token is kept.
+  `CREATE TABLE IF NOT EXISTS app_sessions (
+    token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, platform TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(), used_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS app_sessions_user ON app_sessions (user_id)`,
+  `CREATE TABLE IF NOT EXISTS app_resets (
+    user_id INTEGER PRIMARY KEY REFERENCES app_users(id) ON DELETE CASCADE, code_hash TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, expires_at TIMESTAMPTZ NOT NULL)`,
+  // Phones that allowed notifications.
+  `CREATE TABLE IF NOT EXISTS app_devices (
+    token TEXT PRIMARY KEY, user_id INTEGER REFERENCES app_users(id) ON DELETE SET NULL, platform TEXT NOT NULL DEFAULT '', cinema TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(), seen_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS app_notices (
+    id SERIAL PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, link TEXT NOT NULL DEFAULT '', audience TEXT NOT NULL DEFAULT 'all',
+    sent INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, sent_by TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  // App use: opens, booking taps and so on. `install` is a random ID made by the app, hashed; no phone details.
+  `CREATE TABLE IF NOT EXISTS app_events (
+    id BIGSERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), name TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', platform TEXT NOT NULL DEFAULT '',
+    version TEXT NOT NULL DEFAULT '', install TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS app_events_at ON app_events (at)`,
 ];
 
 const shared = globalThis as typeof globalThis & {udayanQuery?: Promise<Query>};

@@ -20,7 +20,9 @@ export async function allow(key: string, limit: number, windowMs: number) {
   return true;
 }
 
+/** The visitor's address for rate limits. nginx sets X-Real-IP itself; the start of X-Forwarded-For is whatever the
+ * visitor sent, so trusting it first would let someone dodge the sign-in limits by changing it on every try. */
 export async function clientAddress() {
   const list = await headers();
-  return list.get('x-forwarded-for')?.split(',')[0].trim() || list.get('x-real-ip') || 'local';
+  return list.get('x-real-ip') || list.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local';
 }

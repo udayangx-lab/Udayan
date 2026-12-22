@@ -43,7 +43,7 @@ export function slugify(text: string) {
 }
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Addresses a custom page may not take: the site's own pages and routes. */
-export const reservedSlugs = new Set<string>([...pageSlugs, 'blog', 'admin', 'api', 'media', 'data', 'images', 'brands', 'sitemap.xml', 'robots.txt', 'manifest.webmanifest', 'favicon.ico', 'feed', 'search', 'login']);
+export const reservedSlugs = new Set<string>([...pageSlugs, 'privacy', 'blog', 'admin', 'api', 'media', 'data', 'images', 'brands', 'sitemap.xml', 'robots.txt', 'manifest.webmanifest', 'favicon.ico', 'feed', 'search', 'login']);
 
 /* ---------- cleaning editor content ---------- */
 const align = (value: unknown) => ['left', 'center', 'right', 'justify'].includes(String(value)) ? String(value) : null;
