@@ -7,9 +7,9 @@ import {useEffect, useId, useState, type ComponentType, type ReactNode} from 're
 import {ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle} from 'react-native';
 import Animated, {FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import Svg, {Defs, LinearGradient as SvgGradient, Stop, Text as SvgText} from 'react-native-svg';
+import Svg, {Defs, LinearGradient as SvgGradient, Path, Stop, Text as SvgText} from 'react-native-svg';
 import {asset} from '@/lib/api';
-import {c, font, gutter, lift, radius, redGrad, sunGrad, type, type TypeName} from '@/lib/theme';
+import {c, font, gutter, lift, radius, redGrad, rubyGrad, sunGrad, type, type TypeName} from '@/lib/theme';
 
 export const tap = () => {if (Platform.OS !== 'web') void Haptics.selectionAsync();};
 export const thud = () => {if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);};
@@ -31,20 +31,21 @@ export function Press({children, style, scale = .97, onPress, quiet, ...rest}: O
 
 export function Button({label, onPress, kind = 'red', icon: IconView, trailing, busy, disabled, style}: {/** Puts the icon after the words, for arrows that point onwards. */ trailing?: boolean; label: string; onPress: () => void; kind?: 'red' | 'dark' | 'light' | 'ghost' | 'glass'; icon?: Icon; busy?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>}) {
   const ink = kind === 'light' || kind === 'ghost' ? c.ink : '#fff', off = busy || disabled;
-  const box = {red: {}, dark: {backgroundColor: c.ink}, light: {backgroundColor: '#fff'}, ghost: {backgroundColor: '#fff', borderWidth: 1.5, borderColor: c.line}, glass: {backgroundColor: 'rgba(255,255,255,.13)', borderWidth: 1, borderColor: c.onDarkLine}}[kind];
+  const box = {red: {}, dark: {backgroundColor: c.wine}, light: {backgroundColor: '#fff'}, ghost: {backgroundColor: '#fff', borderWidth: 1.5, borderColor: c.line}, glass: {backgroundColor: 'rgba(255,255,255,.13)', borderWidth: 1, borderColor: c.onDarkLine}}[kind];
   return <Press onPress={onPress} disabled={off} accessibilityState={{disabled: off, busy}} style={[s.button, box, disabled && {opacity: .5}, style]}>
     {kind === 'red' && <LinearGradient colors={redGrad} start={{x: 0, y: 0}} end={{x: 1, y: 1}} style={[StyleSheet.absoluteFill, {borderRadius: radius.full}]}/>}
     {busy ? <ActivityIndicator color={ink}/> : <View style={{flexDirection: trailing ? 'row-reverse' : 'row', alignItems: 'center', gap: 9}}>{IconView && <View><IconView size={19} color={ink} strokeWidth={2.2}/></View>}<T as="label" color={ink} style={{fontSize: 16}} numberOfLines={1}>{label}</T></View>}
   </Press>;
 }
-export function RoundButton({icon: IconView, label, onPress, dark, active, size = 44}: {icon: Icon; label: string; onPress: () => void; dark?: boolean; active?: boolean; size?: number}) {
+export function RoundButton({icon: IconView, label, onPress, dark: onDark, glass, active, size = 44}: {icon: Icon; label: string; onPress: () => void; dark?: boolean; /** Over a photo, where the picture behind may be bright. */ glass?: boolean; active?: boolean; size?: number}) {
+  const dark = onDark || glass;
   return <Press onPress={onPress} accessibilityLabel={label} accessibilityState={active === undefined ? undefined : {selected: active}} scale={.9} hitSlop={4}
-    style={{width: size, height: size, borderRadius: size, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? c.red : dark ? 'rgba(255,255,255,.14)' : '#fff', borderWidth: 1, borderColor: active ? c.red : dark ? c.onDarkLine : c.line}}>
+    style={{width: size, height: size, borderRadius: size, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? c.red : glass ? 'rgba(20,4,8,.55)' : dark ? 'rgba(255,255,255,.14)' : '#fff', borderWidth: 1, borderColor: active ? c.red : dark ? c.onDarkLine : c.line}}>
     <IconView size={size * .45} color={active || dark ? '#fff' : c.ink} strokeWidth={2.1} fill={active ? '#fff' : 'none'}/></Press>;
 }
 export function Chip({label, active, onPress, dark}: {label: string; active?: boolean; onPress?: () => void; dark?: boolean}) {
   const body = <T as="small" color={active ? (dark ? c.ink : '#fff') : dark ? '#fff' : c.text}>{label}</T>;
-  const style: ViewStyle = {paddingHorizontal: onPress ? 16 : 10, height: onPress ? 40 : 27, justifyContent: 'center', borderRadius: radius.full, backgroundColor: active ? (dark ? '#fff' : c.ink) : dark ? 'rgba(255,255,255,.12)' : onPress ? '#fff' : c.soft, borderWidth: onPress && !active ? 1 : 0, borderColor: dark ? c.onDarkLine : c.line};
+  const style: ViewStyle = {paddingHorizontal: onPress ? 16 : 10, height: onPress ? 40 : 27, justifyContent: 'center', borderRadius: radius.full, backgroundColor: active ? (dark ? '#fff' : c.red) : dark ? 'rgba(255,255,255,.12)' : onPress ? '#fff' : c.soft, borderWidth: active ? 0 : 1, borderColor: dark ? c.onDarkLine : onPress ? c.line : c.edge};
   return onPress ? <Press onPress={onPress} accessibilityState={{selected: active}} style={style}>{body}</Press> : <View style={style}>{body}</View>;
 }
 
@@ -60,21 +61,23 @@ export function SunText({children, size}: {children: string; size: number}) {
 }
 export const SunLine = ({width = 44}: {width?: number}) => <LinearGradient colors={sunGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width, height: 5, borderRadius: 5}}/>;
 
+/** The sunrise arch from the logo, as a small mark in front of every section title. */
+export const SunMark = ({size = 24, dark}: {size?: number; /** On red, the colours swap so it stays visible. */ dark?: boolean}) => <Svg width={size} height={size * .9} viewBox="0 0 40 36"><Path d="M2 14 Q2 10.500 5 9.500 Q20 1 35 9.500 Q38 10.500 38 14 V29 Q38 34 33 34 H7 Q2 34 2 29 Z" fill={dark ? c.sun : c.red}/><Path d="M9 34 A11 11 0 0 1 31 34 Z" fill={dark ? c.red : c.sun}/><Path d="M20 13 V18.500 M10.500 17 L13.600 21.200 M29.500 17 L26.400 21.200" stroke={dark ? c.red : c.sun} strokeWidth={2.800} strokeLinecap="round"/></Svg>;
 export function SectionHead({title, action, onPress, dark}: {title: string; action?: string; onPress?: () => void; dark?: boolean}) {
-  return <View style={s.head}><T as="h2" color={dark ? '#fff' : c.ink} style={{flex: 1}}>{title}</T>{action && onPress && <Press onPress={onPress} hitSlop={12} style={{paddingVertical: 6}}><T as="label" color={dark ? c.sun : c.red}>{action}</T></Press>}</View>;
+  return <View style={s.head}><SunMark dark={dark}/><T as="h2" color={dark ? '#fff' : c.ink} style={{flex: 1}}>{title}</T>{action && onPress && <Press onPress={onPress} hitSlop={12} style={{paddingVertical: 6}}><T as="label" color={dark ? c.sun : c.red}>{action}</T></Press>}</View>;
 }
 
-/** The plain page: a back button, a title that stays, and whatever follows. */
-export function Header({title, right, dark}: {title: string; right?: ReactNode; dark?: boolean}) {
+/** Inner pages: a ruby bar with a gold hem, a back button and the title. */
+export function Header({title, right}: {title: string; right?: ReactNode}) {
   const {top} = useSafeAreaInsets();
-  return <View style={{paddingTop: top + 8, paddingHorizontal: gutter, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: dark ? 'transparent' : '#fff'}}>
-    <RoundButton icon={ArrowLeft} label="Back" dark={dark} onPress={() => router.canGoBack() ? router.back() : router.replace('/')}/><T as="h3" color={dark ? '#fff' : c.ink} numberOfLines={1} style={{flex: 1}}>{title}</T>{right}</View>;
+  return <View style={{zIndex: 2}}><LinearGradient colors={rubyGrad} start={{x: 0, y: 0}} end={{x: .9, y: 1}} style={{paddingTop: top + 8, paddingHorizontal: gutter, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 12}}>
+    <RoundButton icon={ArrowLeft} label="Back" glass onPress={() => router.canGoBack() ? router.back() : router.replace('/')}/><T as="h3" color="#fff" numberOfLines={1} style={{flex: 1}}>{title}</T>{right}</LinearGradient><LinearGradient colors={sunGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{height: 4}}/></View>;
 }
 export function Field({label, error, hint, style, ...input}: {label: string; error?: string; hint?: string} & TextInputProps) {
   const [focus, setFocus] = useState(false);
   return <View style={{gap: 7}}><T as="label" color={c.text}>{label}</T>
     <TextInput accessibilityLabel={label} placeholderTextColor="#8D899A" maxFontSizeMultiplier={1.35} {...input} onFocus={event => {setFocus(true); input.onFocus?.(event);}} onBlur={event => {setFocus(false); input.onBlur?.(event);}}
-      style={[s.input, input.multiline && {minHeight: 112, paddingTop: 15, textAlignVertical: 'top'}, focus && {borderColor: c.ink, backgroundColor: '#fff'}, error && {borderColor: c.red}, style]}/>
+      style={[s.input, input.multiline && {minHeight: 112, paddingTop: 15, textAlignVertical: 'top'}, focus && {borderColor: c.red, backgroundColor: '#fff'}, error && {borderColor: c.red}, style]}/>
     {error ? <T as="small" color={c.redDeep} accessibilityLiveRegion="polite">{error}</T> : hint ? <T as="small" color={c.muted}>{hint}</T> : null}</View>;
 }
 export function Banner({text, tone = 'bad'}: {text: string; tone?: 'bad' | 'good' | 'plain'}) {
@@ -84,20 +87,20 @@ export function Skeleton({style}: {style?: StyleProp<ViewStyle>}) {
   const glow = useSharedValue(.5), calm = useReducedMotion();
   useEffect(() => {if (!calm) glow.value = withRepeat(withTiming(1, {duration: 800}), -1, true);}, [calm, glow]);
   const animated = useAnimatedStyle(() => ({opacity: glow.value}));
-  return <Animated.View style={[{backgroundColor: '#ECEAF0', borderRadius: radius.md}, style, animated]}/>;
+  return <Animated.View style={[{backgroundColor: '#F6EBDB', borderRadius: radius.md}, style, animated]}/>;
 }
 export function Empty({title, text, action, onPress}: {title: string; text: string; action?: string; onPress?: () => void}) {
   return <View style={{alignItems: 'center', paddingVertical: 44, paddingHorizontal: 28, gap: 8}}><SunLine/><T as="h3" center style={{marginTop: 8}}>{title}</T><T color={c.muted} center>{text}</T>{action && onPress && <Button label={action} kind="ghost" onPress={onPress} style={{marginTop: 12}}/>}</View>;
 }
 export function Row({icon: IconView, title, text, onPress, right, danger}: {icon: Icon; title: string; text?: string; onPress?: () => void; right?: ReactNode; danger?: boolean}) {
-  const inside = <><View style={[s.rowIcon, danger && {backgroundColor: c.blush}]}><IconView size={20} color={danger ? c.red : c.ink} strokeWidth={2}/></View><View style={{flex: 1}}><T as="label" color={danger ? c.redDeep : c.ink} style={{fontSize: 15.5}}>{title}</T>{text ? <T as="small" color={c.muted}>{text}</T> : null}</View>{right}</>;
+  const inside = <><View style={[s.rowIcon, danger && {backgroundColor: c.blush, borderColor: '#FBD0D6'}]}><IconView size={20} color={c.red} strokeWidth={2.1}/></View><View style={{flex: 1}}><T as="label" color={danger ? c.redDeep : c.ink} style={{fontSize: 15.5}}>{title}</T>{text ? <T as="small" color={c.muted}>{text}</T> : null}</View>{right}</>;
   return onPress ? <Press onPress={onPress} scale={.985} style={s.row}>{inside}</Press> : <View style={s.row}>{inside}</View>;
 }
 export const card: ViewStyle = {backgroundColor: '#fff', borderRadius: radius.lg, ...lift()};
 const s = StyleSheet.create({
   button: {minHeight: 54, borderRadius: radius.full, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9},
   head: {flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: gutter, marginBottom: 14},
-  input: {fontFamily: font.semi, fontSize: 16, color: c.ink, minHeight: 54, borderRadius: 16, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: c.soft, paddingHorizontal: 16, paddingVertical: 12},
+  input: {fontFamily: font.semi, fontSize: 16, color: c.ink, minHeight: 54, borderRadius: 16, borderWidth: 1.5, borderColor: '#F1E4CF', backgroundColor: c.field, paddingHorizontal: 16, paddingVertical: 12},
   row: {flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 11, minHeight: 60},
-  rowIcon: {width: 42, height: 42, borderRadius: 14, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center'},
+  rowIcon: {width: 44, height: 44, borderRadius: 15, backgroundColor: c.soft, borderWidth: 1, borderColor: c.edge, alignItems: 'center', justifyContent: 'center'},
 });

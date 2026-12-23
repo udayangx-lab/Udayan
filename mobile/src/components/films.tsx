@@ -18,18 +18,26 @@ export function ArchPoster({src, width, behind = '#fff', ratio = 1.46, stroke}: 
   return <View style={{width, height}}><Photo src={src} style={{width, height}} tint="#3A2126"/><ArchMask width={width} height={height} color={behind} stroke={stroke} corner={Math.min(22, width * .12)}/></View>;
 }
 
-/** One show as a little ticket: punched edges, time first, price under it. */
+export const screenName = (screen: string) => screen.toLowerCase().replace(/^./, letter => letter.toUpperCase());
+/** How full a show was at the last update. Only worth saying when it is filling up. */
+export function filling(show: Show) {
+  const {left, total} = show.seats || {left: 0, total: 0}; if (!total) return '';
+  return left === 0 ? 'Sold out' : left / total <= .15 ? 'Almost full' : left / total <= .45 ? 'Filling fast' : '';
+}
+
+/** One show as a little cream ticket with punched edges: the time first, then the screen. */
 export function TimeTicket({show, onPress, behind = '#fff', detail}: {show: Show; onPress: () => void; behind?: string; detail?: string}) {
-  const line = detail ?? [show.price ? `₹${show.price}` : '', show.format].filter(Boolean).join(' · ');
-  return <Press onPress={onPress} scale={.94} accessibilityLabel={`${show.time}, ${dayName(show.date)}, ${show.language} ${show.format}, ${show.screen}${show.price ? `, from ${show.price} rupees` : ''}`} style={s.time}>
-    <T as="time">{show.time}</T><T as="small" color={c.muted} style={{fontSize: 12.5}} numberOfLines={1}>{line}</T><View style={[s.notch, {left: -8, backgroundColor: behind}]}/><View style={[s.notch, {right: -8, backgroundColor: behind}]}/></Press>;
+  const line = detail ?? screenName(show.screen);
+  const full = filling(show);
+  return <Press onPress={onPress} scale={.94} accessibilityLabel={`${full ? `${full}. ` : ''}${show.time}, ${dayName(show.date)}, ${show.language} ${show.format}, ${show.screen}`} style={s.time}>
+    <T as="time">{show.time}</T><T as="small" color={c.muted} style={{fontSize: 12.5}} numberOfLines={1}>{line}</T>{full && detail !== show.language ? <T as="small" color={full === 'Filling fast' ? '#A35200' : c.redDeep} style={{fontSize: 12}} numberOfLines={1}>{full}</T> : null}<View style={[s.notch, {left: -8, backgroundColor: behind}]}/><View style={[s.notch, {right: -8, backgroundColor: behind}]}/></Press>;
 }
 
 /** The day picker: big dates, the chosen one lit in red. */
 export function DayStrip({dates, value, onChange, dark}: {dates: string[]; value: string; onChange: (date: string) => void; dark?: boolean}) {
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: gutter, gap: 9}}>{dates.map(date => {
     const on = date === value, away = daysUntil(date), color = on || dark ? '#fff' : c.ink;
-    return <Press key={date} onPress={() => onChange(date)} accessibilityLabel={dayName(date)} accessibilityState={{selected: on}} scale={.93} style={[s.day, {backgroundColor: on ? c.red : dark ? 'rgba(255,255,255,.1)' : c.soft}]}>
+    return <Press key={date} onPress={() => onChange(date)} accessibilityLabel={dayName(date)} accessibilityState={{selected: on}} scale={.93} style={[s.day, {backgroundColor: on ? c.red : dark ? 'rgba(255,255,255,.1)' : c.soft, borderColor: on ? c.red : dark ? c.onDarkLine : c.edge}]}>
       <T as="small" color={color} style={{opacity: on ? 1 : .75, fontSize: 12.5}}>{away === 0 ? 'Today' : away === 1 ? 'Tmrw' : weekday(date)}</T><T color={color} style={{fontFamily: font.heavy, fontSize: 22, lineHeight: 27, letterSpacing: -.6}}>{dayNumber(date)}</T><T as="small" color={color} style={{opacity: on ? 1 : .75, fontSize: 12.5}}>{month(date)}</T></Press>;
   })}</ScrollView>;
 }
@@ -40,7 +48,7 @@ export function ShowGroups({film, date, cinema, behind = '#fff'}: {film: Film; d
   const book = useBooking();
   const groups = useMemo(() => {const map = new Map<string, Show[]>(); for (const show of film.shows) if (show.date === date) {const key = [show.language, show.format].filter(Boolean).join(' · '); map.set(key, [...(map.get(key) || []), show]);} return [...map];}, [date, film.shows]);
   return <View style={{gap: 16}}>{groups.map(([name, shows]) => <View key={name} style={{gap: 9}}><T as="small" color={c.muted}>{name}</T>
-    <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 9}}>{shows.map(show => <TimeTicket key={show.id} show={show} behind={behind} detail={[show.price ? `₹${show.price}` : '', show.screen.replace(/screen/i, 'Scr')].filter(Boolean).join(' · ')} onPress={() => book({film, show, cinema})}/>)}</View></View>)}</View>;
+    <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 9}}>{shows.map(show => <TimeTicket key={show.id} show={show} behind={behind} onPress={() => book({film, show, cinema})}/>)}</View></View>)}</View>;
 }
 export function FilmRow({film, date, cinema}: {film: Film; date: string; cinema: Cinema}) {
   return <View style={[card, {padding: 16, gap: 16}]}><Press onPress={() => openFilm(film.id)} scale={.985} accessibilityLabel={`${film.title}, details`} style={{flexDirection: 'row', gap: 15, alignItems: 'center'}}><ArchPoster src={film.poster} width={84}/>
@@ -65,6 +73,6 @@ export function NextUp({films, cinema}: {films: Film[]; cinema: Cinema}) {
       <View style={{flex: 1, justifyContent: 'center', gap: 2}}><T style={{fontFamily: font.heavy, fontSize: 23, lineHeight: 28, letterSpacing: -.7}}>{show.time}</T><T as="small" numberOfLines={1}>{film.title}</T><T as="small" color={soon ? c.redDeep : c.muted} numberOfLines={1}>{soon ? soon.replace(/^./, letter => letter.toUpperCase()) : dayName(show.date)} · {show.language}</T></View></Press>;})}</ScrollView>;
 }
 const s = StyleSheet.create({
-  time: {minWidth: 100, paddingHorizontal: 13, paddingVertical: 10, borderRadius: 14, backgroundColor: c.soft, overflow: 'hidden', gap: 1}, notch: {position: 'absolute', top: '50%', marginTop: -8, width: 16, height: 16, borderRadius: 8},
-  day: {width: 66, paddingVertical: 11, borderRadius: radius.md, alignItems: 'center'}, bell: {position: 'absolute', right: 10, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center'}, next: {width: 252, padding: 11, borderRadius: 22, flexDirection: 'row', gap: 13},
+  time: {minWidth: 100, paddingHorizontal: 13, paddingVertical: 10, borderRadius: 14, backgroundColor: '#FFEFD0', overflow: 'hidden', gap: 1}, notch: {position: 'absolute', top: '50%', marginTop: -8, width: 16, height: 16, borderRadius: 8},
+  day: {width: 66, paddingVertical: 11, borderRadius: radius.md, borderWidth: 1, alignItems: 'center'}, bell: {position: 'absolute', right: 10, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center'}, next: {width: 252, padding: 11, borderRadius: 22, flexDirection: 'row', gap: 13},
 });

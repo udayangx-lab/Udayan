@@ -7,11 +7,12 @@ export const version = Constants.expoConfig?.version || '1.0.0';
 export const asset = (path: string) => !path ? '' : /^https?:/.test(path) ? path : siteUrl + encodeURI(path);
 
 export type Cinema = {id: string; name: string; tagline: string; since: string; address: string; phone: string; parking: string; district: string; maps: string; image: string; coordinates: {latitude: number; longitude: number}};
-export type Show = {id: string; at: string; date: string; time: string; language: string; format: string; screen: string; label: string; price: number; web: string; app: string};
-export type Film = {id: string; title: string; poster: string; languages: string[]; formats: string[]; censor: string; duration: number; genres: string[]; releaseDate: string; shows: Show[]};
+export type Show = {id: string; at: string; date: string; time: string; language: string; format: string; screen: string; label: string; seatTypes?: string[]; seats?: {left: number; total: number} | null; web: string; app: string};
+export type Film = {id: string; title: string; poster: string; languages: string[]; formats: string[]; censor: string; duration: number; genres: string[]; releaseDate: string; cover?: string; trailer?: string; ratings?: {by: string; score: number; of: number}[]; shows: Show[]};
+export type FilmDetails = {description: string; directors: string[]; cast: {name: string; photo: string}[]};
 export type SoonFilm = {id: string; title: string; poster: string; releaseDate: string; language: string; description: string; censor: string; duration: number; genres: string[]};
 export type Venue = {updatedAt: string | null; live: boolean; movies: Film[]};
-export type Listings = {at: string; venues: Record<string, Venue>; soon: SoonFilm[]};
+export type Listings = {at: string; venues: Record<string, Venue>; details?: Record<string, FilmDetails>; soon: SoonFilm[]};
 export type Photo = {id: string; src: string; alt: string};
 export type Feature = {id: string; icon: string; label: string; title: string; text: string};
 export type FormField = {name: string; label: string; type: 'text' | 'tel' | 'email' | 'textarea' | 'select' | 'cinema' | 'date' | 'number' | 'checkboxes' | 'rating' | 'file'; required: boolean; placeholder?: string; hint?: string; allCinemas?: string; min?: number; max?: number; options?: string[]};

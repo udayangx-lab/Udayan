@@ -52,11 +52,10 @@ function Ticket({film, show, cinema, onClose}: Picked & {onClose: () => void}) {
       {/* The tear line: two punched holes and a row of dots, like the stub of a printed ticket. */}
       <View style={s.tear}><View style={[s.hole, {left: -11}]}/><View style={s.dots}>{Array.from({length: 24}, (_, i) => <View key={i} style={s.dot}/>)}</View><View style={[s.hole, {right: -11}]}/></View>
       <View style={s.stub}>
-        {show.price > 0 && <View style={{flexDirection: 'row', alignItems: 'baseline', gap: 6}}><T as="small" color={c.muted}>Seats from</T><T style={{fontFamily: font.heavy, fontSize: 25, lineHeight: 30, letterSpacing: -.6}}>₹{show.price}</T></View>}
         {note && <Banner {...note}/>}
         <Button label="Choose seats on District" icon={ExternalLink} busy={busy} onPress={() => void book()}/>
         {(canRemind || set) && <Press onPress={() => void remind()} style={s.remind}>{set ? <BellOff size={18} color={c.ink}/> : <BellRing size={18} color={c.ink}/>}<T as="label">{set ? 'Remove reminder' : 'Remind me an hour before'}</T></Press>}
-        <T as="small" color={c.muted} center>Seats, payment and tickets are handled by District.</T>
+        <T as="small" color={c.muted} center>Live prices, seats and payment are on District.</T>
       </View>
     </Animated.View></>}
   </Modal>;

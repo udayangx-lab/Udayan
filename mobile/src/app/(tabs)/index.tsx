@@ -7,6 +7,7 @@ import {RefreshControl, StyleSheet, useWindowDimensions, View} from 'react-nativ
 import Animated, {Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Pelmet} from '@/art/curtains';
+import {StageBackdrop} from '@/art/stage-light';
 import {ArchPoster, filmLine, NextUp, openFilm, SoonCard, TimeTicket} from '@/components/films';
 import {useBooking} from '@/components/booking';
 import {StageEdge} from '@/components/stage';
@@ -26,7 +27,7 @@ function Poster({film, index, x, step, width}: {film: Film; index: number; x: Sh
 
 export default function Home() {
   const app = useApp(), {start, listings, cinema, offline, user, chooseCinema} = app, {width} = useWindowDimensions(), {top} = useSafeAreaInsets(), book = useBooking();
-  const [posts, setPosts] = useState<PostCard[]>([]), [pulling, setPulling] = useState(false), [page, setPage] = useState(0), x = useSharedValue(0), y = useSharedValue(0);
+  const [posts, setPosts] = useState<PostCard[]>([]), [pulling, setPulling] = useState(false), [page, setPage] = useState(0), [stage, setStage] = useState(0), x = useSharedValue(0), y = useSharedValue(0);
   const films = useMemo(() => filmsAt(listings, cinema?.id), [cinema?.id, listings]), soon = listings?.soon || [];
   const getPosts = useCallback(async () => {try {const result = await api<{posts: PostCard[]}>('/posts'); setPosts(result.posts); void save('posts', result.posts);} catch {const kept = await load<PostCard[]>('posts'); if (kept) setPosts(kept);}}, []);
   useEffect(() => {void getPosts();}, [getPosts]);
@@ -37,9 +38,9 @@ export default function Home() {
   const drape = useAnimatedStyle(() => ({transform: [{translateY: interpolate(y.value, [-120, 0, 200], [34, 0, -70], Extrapolation.CLAMP)}, {scaleY: interpolate(y.value, [-120, 0], [1.35, 1], Extrapolation.CLAMP)}]}));
   if (!start || !cinema) return null;
   const {home} = start.settings, day = film?.shows[0]?.date, shows = film?.shows.filter(show => show.date === day).slice(0, 3) || [], other = start.cinemas.find(item => item.id !== cinema.id);
-  return <View style={{flex: 1, backgroundColor: '#fff'}}><View style={{position: 'absolute', top: 0, left: 0, right: 0, height: 420, backgroundColor: '#5C0714'}}/>
+  return <View style={{flex: 1, backgroundColor: '#fff'}}><View style={{position: 'absolute', top: 0, left: 0, right: 0, height: 420, backgroundColor: '#4A0812'}}/>
     <Animated.ScrollView onScroll={scroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: tabBarSpace, backgroundColor: '#fff'}} refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} tintColor={c.sun} colors={[c.red]} progressViewOffset={top + 60}/>}>
-      <LinearGradient colors={['#5C0714', '#3A0910', c.night]} locations={[0, .4, 1]}>
+      <View onLayout={event => setStage(event.nativeEvent.layout.height)}>{stage > 0 && <StageBackdrop width={width} height={stage} focus={top + 104 + poster * .73}/>}
         <Animated.View style={[{position: 'absolute', top: 0, left: 0, right: 0, height: top + 96, transformOrigin: 'top'}, drape]}><Pelmet/></Animated.View>
         <View style={{paddingTop: top + 12, paddingHorizontal: gutter, flexDirection: 'row', alignItems: 'center', gap: 10}}>
           <Image source={require('../../../assets/logo.png')} style={{width: 58, height: 49}} contentFit="contain" accessibilityLabel="Udayan Cinema"/>
@@ -52,12 +53,12 @@ export default function Home() {
               onMomentumScrollEnd={event => setPage(Math.round(event.nativeEvent.contentOffset.x / step))}>{films.map((item, index) => <Poster key={item.id} film={item} index={index} x={x} step={step} width={poster}/>)}</Animated.ScrollView>
             <View style={{paddingHorizontal: gutter, alignItems: 'center', gap: 5, marginTop: 24}}><T as="h1" color="#fff" center numberOfLines={2}>{film.title}</T><T as="small" color={c.onDarkSoft} center>{filmLine(film)}</T>
               <T as="label" color={c.sun} style={{marginTop: 14}}>{dayName(day!)}</T>
-              <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 9, marginTop: 6}}>{shows.map(show => <TimeTicket key={show.id} show={show} behind="#23070C" detail={show.language} onPress={() => book({film, show, cinema})}/>)}</View>
+              <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 9, marginTop: 6}}>{shows.map(show => <TimeTicket key={show.id} show={show} behind="#2A050B" detail={show.language} onPress={() => book({film, show, cinema})}/>)}</View>
               <Button label="All showtimes" kind="glass" icon={Ticket} onPress={() => openFilm(film.id)} style={{marginTop: 14, minHeight: 50}}/></View></>
           : listings ? <View style={{paddingHorizontal: gutter + 10, paddingVertical: 60, alignItems: 'center', gap: 10}}><T as="h1" color="#fff" center>The screens are resting.</T><T color={c.onDarkSoft} center>No shows are listed at {cinema.name} right now.</T>{other && filmsAt(listings, other.id).length > 0 && <Button label={`See ${other.name}`} kind="glass" onPress={() => chooseCinema(other.id)} style={{marginTop: 12}}/>}</View>
           : <View style={{alignItems: 'center', gap: 20}}><Skeleton style={{width: poster, height: poster * 1.46, borderRadius: 30, backgroundColor: '#5A2830'}}/><Skeleton style={{width: 200, height: 28, backgroundColor: '#5A2830'}}/></View>}
         </View><View style={{height: 26}}/><StageEdge/>
-      </LinearGradient>
+      </View>
       <View style={{gap: 40, paddingTop: 20}}>
         {(home.announcement || offline) && <View style={{paddingHorizontal: gutter, gap: 10}}>{offline && <View style={s.note}><WifiOff size={18} color={c.text}/><T as="small" color={c.text} style={{flex: 1}}>You’re offline. These are the last showtimes we saved.</T></View>}{home.announcement ? <View style={[s.note, {backgroundColor: c.cream}]}><Megaphone size={18} color={c.redDeep}/><T as="small" style={{flex: 1}}>{home.announcement}</T></View> : null}</View>}
         {films.length > 0 && <View><SectionHead title="Catch the next show" action="All" onPress={() => router.push('/movies')}/><NextUp films={films} cinema={cinema}/></View>}

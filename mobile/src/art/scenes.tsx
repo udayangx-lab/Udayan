@@ -92,8 +92,8 @@ function CinemasScene({w, h, active}: {w: number; h: number; active: boolean}) {
     <Pin x={w * .33} y={h * .56} delay={700} active={active} color="#E3122D"/><Pin x={w * .63} y={h * .42} delay={950} active={active} color="#5C0714"/></View>;
 }
 
-export function IntroArt({scene, width, height, active}: {scene: Scene; width: number; height: number; active: boolean}) {
-  return <Marquee width={width} height={height}>
+export function IntroArt({scene, width, height, active, tone}: {scene: Scene; width: number; height: number; active: boolean; tone?: 'gold' | 'cream'}) {
+  return <Marquee width={width} height={height} tone={tone}>
     {scene === 'projector' && <ProjectorScene w={width} h={height} active={active}/>}{scene === 'ticket' && <TicketScene w={Math.min(width, height * .94)} box={width} active={active}/>}
     {scene === 'reminder' && <ReminderScene w={Math.min(width, height * 1.05)} active={active}/>}{scene === 'cinemas' && <CinemasScene w={width} h={height} active={active}/>}
   </Marquee>;

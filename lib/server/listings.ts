@@ -1,8 +1,8 @@
-import {collectListings, collectUpcoming} from '@/scripts/lib/listings.mjs';
+import {collectFilmDetails, collectListings, collectUpcoming} from '@/scripts/lib/listings.mjs';
 import {query} from './db';
 import {readContent, readSetting, writeSetting} from './content';
 import {buildComingSoon, defaultUpcomingSettings, type UpcomingSettings} from '@/lib/coming-soon';
-import {indiaDate, type DistrictUpcoming, type ListingsFeed, type LiveListings} from '@/lib/listings';
+import {indiaDate, type DistrictUpcoming, type FilmDetails, type ListingsFeed, type LiveListings} from '@/lib/listings';
 
 export type ListingOverrides = {hidden: string[]; titles: Record<string, string>; posters: Record<string, string>};
 export type SyncSettings = {automatic: boolean; updatedAt?: string};
@@ -13,6 +13,7 @@ export async function readListings() {
   const feed = await readSetting<LiveListings>('live-listings');
   return feed?.version === 2 ? feed : null;
 }
+export async function readFilmDetails() {return await readSetting<Record<string, FilmDetails>>('film-details') || {};}
 export async function readUpcoming() {return await readSetting<DistrictUpcoming>('upcoming-district');}
 
 export async function readOverrides(): Promise<ListingOverrides> {
@@ -82,6 +83,11 @@ export async function refreshListings() {
       collectUpcoming({previous: previousUpcoming}) as Promise<DistrictUpcoming>,
     ]);
     await Promise.all([writeSetting('live-listings', result), writeSetting('upcoming-district', upcoming)]);
+    // Extra reading for the app's film pages. It comes last and can only add: if it fails, the showtimes above are already safe.
+    try {
+      const films = [...new Map(Object.values(result.venues).flatMap(venue => venue.movies).map(movie => [movie.id, movie])).values()];
+      await writeSetting('film-details', await collectFilmDetails({films, previous: await readFilmDetails()}));
+    } catch (error) {console.error('[listings] film details:', error);}
     return {...result, upcoming};
   } finally {
     await query("UPDATE settings SET value = '{\"until\":0}'::jsonb WHERE key = 'listings-lease'");

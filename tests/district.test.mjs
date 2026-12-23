@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {parseDistrict, parseUpcoming, collectListings, collectUpcoming, sources} from '../scripts/lib/listings.mjs';
+import {parseDistrict, parseFilm, parseUpcoming, collectFilmDetails, collectListings, collectUpcoming, sources} from '../scripts/lib/listings.mjs';
 import {buildComingSoon, languageMatch} from '../lib/coming-soon.ts';
 import {districtAppLink} from '../lib/district-link.ts';
 import {dayLabel, titleKey} from '../lib/listings.ts';
@@ -179,4 +179,34 @@ test('labels days in India and matches titles across punctuation', () => {
   assert.equal(dayLabel('2026-11-14', now), 'Tomorrow');
   assert.match(dayLabel('2026-11-15', now), /Sun, 15 Nov/);
   assert.equal(titleKey('Avengers: Doomsday'), titleKey('avengers doomsday'));
+});
+
+const filmHtml = (id, movie = {}, schema = {}) => `<script type="application/ld+json">{bad json</script><script type="application/ld+json">${JSON.stringify({'@type': 'Movie', url: `https://www.district.in/movies/ramayana-movie-tickets-MV${id}`,
+  director: [{name: 'Nitesh Tiwari'}], actor: [{name: 'Ranbir Kapoor'}, {name: 'Sai Pallavi'}, {name: 'Ranbir Kapoor'}], ...schema})}</script><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({props: {pageProps: {data: {movieData: {meta: {movie: {
+  description: 'An  epic\nretold.', cast_info: [{cast_name: 'Ranbir Kapoor', cast_image: 'https://cdn.district.in/a.png'}, {cast_name: 'Sai Pallavi', cast_image: 'https://evil.example/b.png'}], ...movie}}}}}}})}</script>`;
+
+test('captures seat types, how full a show is, the trailer and critics’ scores, and drops anything malformed', () => {
+  const html = districtPage({sessions: [session(1, '2026-11-12T13:00', {total: 200, avail: 20}), session(2, '2026-11-12T16:00', {total: 10, avail: 50})]})
+    .replace('"appImgPath":""', '"appImgPath":"","bannerImageApp":"https://evil.example/x.jpg","appCvrPath":"https://cdn.district.in/wide.jpg","rnr":{"rating":[{"src":"the times of india","val1":"3.5","base":"5"},{"src":"x","val1":"9","base":"5"}]}')
+    .replace('"contentId":176276,"appImgPath"', '"contentId":176276,"trailer":"https://youtu.be/7SlptRQ_kPU?si=x","appImgPath"');
+  const movie = parseDistrict(html, source).movies[0];
+  assert.equal(movie.trailer, 'https://www.youtube.com/watch?v=7SlptRQ_kPU');
+  assert.equal(movie.cover, 'https://cdn.district.in/wide.jpg');
+  assert.deepEqual(movie.ratings, [{by: 'The Times of India', score: 3.5, of: 5}]);
+  assert.deepEqual(movie.sessions[0].classes, [{name: 'Gold', price: 250}, {name: 'Silver', price: 230}]);
+  assert.deepEqual(movie.sessions.map(show => [show.seatsLeft, show.seatsTotal]), [[20, 200], [undefined, undefined]]);
+});
+test('reads a film’s story and cast, only from the right film’s page', () => {
+  assert.deepEqual(parseFilm(filmHtml(176276), '176276'), {description: 'An epic retold.', directors: ['Nitesh Tiwari'], cast: [{name: 'Ranbir Kapoor', photo: 'https://cdn.district.in/a.png'}, {name: 'Sai Pallavi', photo: ''}]});
+  assert.throws(() => parseFilm(filmHtml(999), '176276'), /another film/);
+});
+test('film pages are read once a day, and a failure keeps what was known', async () => {
+  const film = {id: '176276', contentId: '176276', filmUrl: 'https://www.district.in/movies/ramayana-movie-tickets-MV176276'}, now = Date.parse('2026-11-12T06:00:00Z');
+  let calls = 0; const good = async () => {calls++; return new Response(filmHtml(176276));}, bad = async () => {calls++; return new Response('', {status: 500});};
+  const first = await collectFilmDetails({films: [film, {id: '2'}], fetchImpl: good, log: quiet, now});
+  assert.equal(first['176276'].description, 'An epic retold.'); assert.equal(calls, 1);
+  await collectFilmDetails({films: [film], previous: first, fetchImpl: good, log: quiet, now: now + 36e5}); assert.equal(calls, 1, 'not read again the same day');
+  const later = await collectFilmDetails({films: [film], previous: first, fetchImpl: bad, log: quiet, now: now + 25 * 36e5});
+  assert.equal(calls, 2); assert.equal(later['176276'].description, 'An epic retold.');
+  assert.deepEqual(await collectFilmDetails({films: [], previous: first, fetchImpl: good, log: quiet, now}), {}, 'films that left are forgotten');
 });

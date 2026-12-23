@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
-    "backgroundColor": "#1A0508",
+    "backgroundColor": "#E3122D",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.udayancinema.app",
@@ -47,9 +47,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#1A0508",
+          "backgroundColor": "#E3122D",
           "image": "./assets/splash.png",
-          "imageWidth": 190
+          "imageWidth": 148
         }
       ],
       [

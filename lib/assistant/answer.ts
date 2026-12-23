@@ -15,12 +15,14 @@ function allow(req:Request){const ip=clientIp(req);const now=Date.now(),recent=(
 // The chat window's opening suggestions, from the films playing now.
 export async function openingReply(){return json(starters(await assistantData()))}
 /** Answers one chat message. The website route checks the origin first; the app has its own route. */
-export async function answer(req:Request){
+export async function answer(req:Request,{prices=true}:{prices?:boolean}={}){
  let input;try{input=conversation.safeParse(await body(req))}catch{return json({error:'Please send a shorter message.'},400)}
  if(!input.success)return json({error:'Please type a question.'},400);
  if(!allow(req))return json({error:'You have sent several messages in a short time. Please try again in a few minutes.'},429);
  const history=input.data.messages,question=history[history.length-1].content;
- const data=await assistantData();
+ const loaded=await assistantData();
+ // The app leaves ticket prices to District, because they change from show to show.
+ const data=prices?loaded:{...loaded,shows:new Map([...loaded.shows].map(([id,list])=>[id,list.map(show=>({...show,price:undefined}))]))};
  // Finding or booking a show: the booking agent (it keeps the conversation's details in `state`).
  // Speech recognisers return a few guesses for what was said; the one the agent understands best wins.
  const prev=input.data.state||{},hints=input.data.hints||{};

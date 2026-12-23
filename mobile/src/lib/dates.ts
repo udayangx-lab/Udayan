@@ -18,6 +18,8 @@ export function startsIn(iso: string, now = Date.now()) {
   const minutes = Math.round((Date.parse(iso) - now) / 6e4);
   return minutes < 1 ? 'starting now' : minutes < 60 ? `in ${minutes} min` : minutes < 600 ? `in ${Math.floor(minutes / 60)} hr${minutes % 60 >= 10 ? ` ${minutes % 60} min` : ''}` : '';
 }
+/** "10:30 am" in India, for a moment in time. */
+export function clockTime(iso: string) {const d = new Date(Date.parse(iso) + offset), h = d.getUTCHours(); return `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;}
 export const runtime = (minutes: number) => minutes ? `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m` : '';
 /** 9:00 in the morning in India on a date, as a moment in time. */
 export const morningOf = (date: string) => new Date(Date.parse(date + 'T09:00:00+05:30'));

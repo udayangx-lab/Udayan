@@ -26,4 +26,7 @@ const file = path => new URL(path, import.meta.url).pathname.replace(/%20/g, ' '
 const plate = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="524" height="476"><rect x="64" y="306" width="396" height="122" rx="14" fill="#fff"/></svg>');
 const logo = await sharp({create: {width: 524, height: 476, channels: 4, background: {r: 0, g: 0, b: 0, alpha: 0}}}).composite([{input: plate}, {input: file('../../public/images/udayancinema-logo.png')}]).png().toBuffer();
 await sharp(logo).extract({left: 0, top: 0, width: 524, height: 438}).png({palette: true}).toFile(file('../assets/logo.png'));
-await sharp(file('../assets/logo.png')).resize(760).png({palette: true}).toFile(file('../assets/splash.png'));
+// The splash is only the arch window, in white on red. src/components/opening.tsx carries on from exactly this shape.
+const rise = 148 * .11 + 10;
+const arch = `M0 ${rise + 6} Q0 ${rise - 4} 10 ${rise - 9} Q74 ${-rise * .72} 138 ${rise - 9} Q148 ${rise - 4} 148 ${rise + 6} V106 Q148 128 126 128 H22 Q0 128 0 106 Z`;
+await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="1184" viewBox="0 -10 148 148"><path d="${arch}" fill="#fff"/></svg>`)).png().toFile(file('../assets/splash.png'));

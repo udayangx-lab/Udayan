@@ -3,11 +3,13 @@ import {Platform, type TextStyle, type ViewStyle} from 'react-native';
 // The website's own colours (app/globals.css), so app and website are recognisably one brand.
 export const c = {
   red: '#E3122D', redBright: '#FF2D46', redDeep: '#B00C22', wine: '#5C0714', velvet: '#2B070D', night: '#1A0508', black: '#0C0B0F',
-  ink: '#121117', text: '#363442', muted: '#6B6878', line: 'rgba(18,17,23,.10)', paper: '#FFFFFF', soft: '#F5F5F8', blush: '#FFF0F2',
-  sun: '#FFC81E', amber: '#FF9A1A', flame: '#F4511E', cream: '#FFF6E3',
+  ink: '#121117', text: '#363442', muted: '#6B6878', line: 'rgba(18,17,23,.10)', paper: '#FFFFFF', /** Warm surfaces: cards and tickets, then form fields. */ soft: '#FFF5E4', field: '#FBF4EA', blush: '#FFEDEF', edge: '#F6DFB4',
+  sun: '#FFC81E', amber: '#FF9A1A', flame: '#F4511E', cream: '#FFF5E4',
   onDark: '#FFFFFF', onDarkSoft: 'rgba(255,255,255,.72)', onDarkLine: 'rgba(255,255,255,.14)', green: '#137A4B',
 };
 export const redGrad = ['#FF2D46', '#E3122D', '#B00C22'] as const;
+/** The deep red of the nav bar, page headers and curtain. */
+export const rubyGrad = ['#D9132D', '#B00C22', '#8F0A1C'] as const;
 export const sunGrad = ['#FFD23F', '#FFA41B', '#F4511E', '#E3122D'] as const;
 export const font = {body: 'PlusJakartaSans_500Medium', semi: 'PlusJakartaSans_600SemiBold', bold: 'PlusJakartaSans_700Bold', heavy: 'PlusJakartaSans_800ExtraBold', bengali: 'AnekBangla_700Bold'};
 export const gutter = 20;

@@ -35,6 +35,16 @@ function filmUrl(entityUrl) {
   return /^\/[\w-]+-MV\d+$/.test(path) ? 'https://www.district.in/movies' + path : '';
 }
 
+/** A YouTube address, rebuilt from its video ID so nothing else can ride along. */
+function youtube(value) {
+  const id = text(value).match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})(?![\w-])/)?.[1];
+  return id ? `https://www.youtube.com/watch?v=${id}` : undefined;
+}
+const named = value => value.toLowerCase().replace(/(^|\s)(?!(?:of|and|the|in)\s)\S/g, letter => letter.toUpperCase()).replace(/^./, letter => letter.toUpperCase());
+/** Critics' scores as District shows them, each with its source. */
+const criticScores = list => (Array.isArray(list) ? list : []).map(item => ({by: named(text(item?.src)), score: Number(item?.val1), of: Number(item?.base)}))
+  .filter(item => item.by && item.score > 0 && item.of > 0 && item.score <= item.of).slice(0, 4);
+
 /**
  * One District cinema page (the main page or a `?fromdate=` page). Throws when the page has no show data or belongs
  * to another cinema, so the caller keeps its previous listings instead of storing an empty schedule.
@@ -47,6 +57,7 @@ export function parseDistrict(html, source) {
   const state = entries.find(entry => String(entry.meta?.cinema?.id) === source.districtId);
   if (String(page?.cinemaId) !== source.districtId || !state || !Array.isArray(state.data?.sessionDates)) throw new Error('District listing format or cinema identity changed');
   const posters = new Map((state.meta?.movies || []).map(movie => [String(movie.contentId), movie.appImgPath || movie.imgPath]));
+  const trailers = new Map((state.meta?.movies || []).map(movie => [String(movie.contentId), youtube(movie.trailer)]));
   const movies = [];
   for (const group of state.arrangedSessions) {
     if (!Array.isArray(group.sessions)) throw new Error('District sessions are missing');
@@ -70,7 +81,8 @@ export function parseDistrict(html, source) {
         const genres = (Array.isArray(film.genre) ? film.genre : Array.isArray(film.grn) ? film.grn : []).filter(item => typeof item === 'string');
         movie = {id, title, languages: [], formats: [], poster: posterHosts.test(poster) ? poster : fallbackPoster, contentId,
           censor: text(film.censor), duration: Number.isFinite(film.duration) && film.duration > 0 ? film.duration : undefined, genres,
-          releaseDate: isDate(film.releaseDate) ? film.releaseDate : undefined, filmUrl: filmUrl(group.entityUrl) || undefined, sessions: []};
+          releaseDate: isDate(film.releaseDate) ? film.releaseDate : undefined, filmUrl: filmUrl(group.entityUrl) || undefined,
+          cover: [film.bannerImageApp, film.appCvrPath].map(text).find(url => posterHosts.test(url)), trailer: trailers.get(contentId), ratings: criticScores(film.rnr?.rating), sessions: []};
         movies.push(movie);
       }
       const date = indiaDate(startsAt);
@@ -88,14 +100,18 @@ export function parseDistrict(html, source) {
       const consistent = !extraParts.length && cinemaPart === source.districtId && sessionPart === String(session.sid) && formatPart === code
         && (!session.mid || variantPart === text(session.mid).toLowerCase()) && (!session.showDate || session.showDate === date);
       const seat = safe(code) && safe(encSession) && consistent && /^\d+$/.test(contentId);
-      const prices = (Array.isArray(session.areas) ? session.areas : []).map(area => area?.price).filter(price => typeof price === 'number' && price > 0);
+      const areas = (Array.isArray(session.areas) ? session.areas : []).filter(area => typeof area?.price === 'number' && area.price > 0);
+      const prices = areas.map(area => area.price);
+      // Seat types with their prices, dearest first, and how full the show was when the listings were read.
+      const classes = areas.filter(area => text(area.label)).map(area => ({name: named(text(area.label)), price: area.price})).sort((a, b) => b.price - a.price);
+      const total = Number(session.total), left = Number(session.avail), counted = total > 0 && left >= 0 && left <= total;
       if (!movie.languages.includes(language)) movie.languages.push(language);
       if (format && !movie.formats.includes(format)) movie.formats.push(format);
       const show = {id: `${source.districtId}-${session.sid}`, startsAt: startsAt.toISOString(), date, time: indiaTime(startsAt), language, format,
         screen: text(session.audi) || text(session.premiumLabel), label: text(session.premiumLabel) || undefined,
         // District's format ID as District writes it ("zdwDdFFDqQ"); seat links use it lower-case.
         formatId: seat && text(session.fid).toLowerCase() === code ? text(session.fid) : undefined,
-        price: prices.length ? Math.min(...prices) : undefined, seat,
+        price: prices.length ? Math.min(...prices) : undefined, classes: classes.length ? classes : undefined, seatsLeft: counted ? left : undefined, seatsTotal: counted ? total : undefined, seat,
         districtUrl: seat ? `https://www.district.in/movies/seat-layout/${code}?encsessionid=${encSession}&fromdate=${date}&freeseating=false&fromsessions=true&type=CINEMAS&contentid=${contentId}` : `${source.url}?fromdate=${date}`};
       if (!movie.sessions.some(item => item.id === show.id)) movie.sessions.push(show);
     }
@@ -111,7 +127,7 @@ export function mergeMovies(pages) {
     const target = merged.get(movie.id);
     for (const [key, value] of Object.entries(movie)) {
       if (key === 'sessions') continue;
-      if (Array.isArray(value) && Array.isArray(target[key])) { for (const item of value) if (!target[key].includes(item)) target[key].push(item); }
+      if (Array.isArray(value) && Array.isArray(target[key]) && value.every(item => typeof item === 'string')) { for (const item of value) if (!target[key].includes(item)) target[key].push(item); }
       else if (target[key] == null || target[key] === '' || (key === 'poster' && target.poster === fallbackPoster)) target[key] = value;
     }
     for (const show of movie.sessions) if (!target.sessions.some(item => item.id === show.id)) target.sessions.push(show);
@@ -175,6 +191,45 @@ export async function collectListings({previous = {venues: {}}, fetchImpl = fetc
   }));
   // Version 2: one movie per film, shows tagged with language and format. Older stored feeds are refetched, not served.
   return {version: 2, refreshIntervalMinutes: 30, lastAttemptAt: attemptedAt, venues};
+}
+
+/** The story, director and cast from a film's own District page. */
+export function parseFilm(html, contentId) {
+  const movie = nextData(html).props?.pageProps?.data?.movieData?.meta?.movie;
+  if (!movie) throw new Error('District film data is missing');
+  const page = cheerio.load(html), blocks = page('script[type="application/ld+json"]').map((_, node) => page(node).text()).get();
+  const schema = blocks.flatMap(block => {try {return [JSON.parse(block)];} catch {return [];}}).find(item => item?.['@type'] === 'Movie');
+  if (!schema || !text(schema.url).endsWith(`-MV${contentId}`)) throw new Error('District answered with another film');
+  const people = list => (Array.isArray(list) ? list : []).map(person => text(person?.name)).filter(Boolean);
+  const photos = new Map((Array.isArray(movie.cast_info) ? movie.cast_info : []).map(person => [text(person?.cast_name), text(person?.cast_image)]));
+  return {description: text(movie.description || schema.description).replace(/\s+/g, ' ').slice(0, 1200), directors: people(schema.director).slice(0, 4),
+    cast: [...new Set(people(schema.actor))].slice(0, 12).map(name => ({name, photo: posterHosts.test(photos.get(name) || '') ? photos.get(name) : ''}))};
+}
+
+/**
+ * Story and cast for films now showing. Each film's page is read at most once a day, a few per run and one at a time;
+ * a page that fails keeps what was known and is tried again after six hours.
+ * @param {{films?: {id: string; contentId?: string; filmUrl?: string}[]; previous?: Record<string, any>; fetchImpl?: typeof fetch; log?: Pick<Console, 'warn'>; now?: number; limit?: number}} [options]
+ * @returns {Promise<Record<string, import('../../lib/listings').FilmDetails>>}
+ */
+export async function collectFilmDetails({films = [], previous = {}, fetchImpl = fetch, log = console, now = Date.now(), limit = 4} = {}) {
+  const details = {}, due = [];
+  for (const film of films) {
+    const known = previous[film.id];
+    if (known) details[film.id] = known;
+    if (film.filmUrl && film.contentId && (!known || Date.parse(known.checkAfter) <= now)) due.push(film);
+  }
+  for (const film of due.slice(0, limit)) {
+    try {
+      const response = await fetchImpl(film.filmUrl, {signal: AbortSignal.timeout(9000), headers: {'User-Agent': userAgent, 'Accept': 'text/html'}});
+      if (!response.ok) throw new Error(`District returned HTTP ${response.status}`);
+      details[film.id] = {...parseFilm(await response.text(), film.contentId), checkAfter: new Date(now + 24 * 36e5).toISOString()};
+    } catch (error) {
+      log.warn(`[listings] film ${film.id}: ${error.message}`);
+      details[film.id] = {description: '', directors: [], cast: [], ...details[film.id], checkAfter: new Date(now + 6 * 36e5).toISOString()};
+    }
+  }
+  return details;
 }
 
 // District picks the upcoming list's city from a `location` cookie and otherwise assumes Delhi NCR, whose list differs.

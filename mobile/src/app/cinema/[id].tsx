@@ -22,5 +22,5 @@ export default function CinemaScreen() {
       {films.length > 0 && <View><SectionHead title="Next shows" action="All" onPress={() => {chooseCinema(cinema.id); restart('/movies');}}/><NextUp films={films} cinema={cinema}/></View>}
       {photos.length > 0 && <View><SectionHead title="Take a look inside" action="Gallery" onPress={() => router.push('/gallery')}/><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: gutter, gap: 12}}>{photos.map(photo => <Photo key={photo.id} src={photo.src} alt={photo.alt} style={{width: 250, height: 178, borderRadius: radius.md}}/>)}</ScrollView></View>}
       <T as="small" color={c.muted} center style={{paddingHorizontal: gutter}}>Seats and tickets are handled by District.</T></View></ScrollView>
-    <View style={{position: 'absolute', top: top + 8, left: gutter}}><RoundButton icon={ArrowLeft} label="Back" dark onPress={() => router.canGoBack() ? router.back() : router.replace('/')}/></View></View>;
+    <View style={{position: 'absolute', top: top + 8, left: gutter}}><RoundButton icon={ArrowLeft} label="Back" glass onPress={() => router.canGoBack() ? router.back() : router.replace('/')}/></View></View>;
 }

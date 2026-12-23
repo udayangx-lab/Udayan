@@ -25,17 +25,17 @@ export default function Layout() {
   useEffect(() => {if (fonts || fontError) void SplashScreen.hideAsync();}, [fonts, fontError]);
   useEffect(() => {void prepareChannels();}, []);
   if (!fonts && !fontError) return null;
-  return <GestureHandlerRootView style={{flex: 1, backgroundColor: c.night}}><SafeAreaProvider><AppProvider><BookingProvider><Shell/></BookingProvider></AppProvider></SafeAreaProvider></GestureHandlerRootView>;
+  return <GestureHandlerRootView style={{flex: 1, backgroundColor: c.red}}><SafeAreaProvider><AppProvider><BookingProvider><Shell/></BookingProvider></AppProvider></SafeAreaProvider></GestureHandlerRootView>;
 }
 
 function Shell() {
-  const {ready, start, prefs, refresh} = useApp(), [opened, setOpened] = useState(false), [busy, setBusy] = useState(false), pending = useRef('');
+  const {ready, start, refresh} = useApp(), [opened, setOpened] = useState(false), [busy, setBusy] = useState(false), pending = useRef('');
   const settled = opened && ready, settledRef = useRef(false);
   useEffect(() => onNotificationTap(link => {if (settledRef.current) follow(link); else pending.current = link;}), []);
   useEffect(() => {settledRef.current = settled; if (settled && pending.current) {follow(pending.current); pending.current = '';}}, [settled]);
   const retry = async () => {setBusy(true); await refresh(); setBusy(false);};
   const status = start?.settings.status, store = Platform.OS === 'ios' ? status?.iosUrl : status?.androidUrl, old = status ? outdated(status.minVersion) : false;
-  const first = !prefs.introSeen, done = useCallback(() => setOpened(true), []);
+  const done = useCallback(() => setOpened(true), []);
   return <View style={{flex: 1}}><StatusBar style="light"/>
     {ready && (!start ? <Stop title="No connection" text="We couldn’t reach Udayan. Check your internet and try again." action="Try again" icon={RefreshCw} onPress={() => void retry()} busy={busy}/>
       : status?.maintenance ? <Stop title="Back in a moment" text={status.message} action="Check again" icon={RefreshCw} onPress={() => void retry()} busy={busy}/>
@@ -43,7 +43,7 @@ function Shell() {
       : <Stack screenOptions={{headerShown: false, contentStyle: {backgroundColor: '#fff'}, animation: 'slide_from_right'}}>
           <Stack.Screen name="(tabs)" options={{animation: 'fade'}}/><Stack.Screen name="intro" options={{animation: 'fade', gestureEnabled: false}}/><Stack.Screen name="welcome" options={{animation: 'fade'}}/><Stack.Screen name="pick-cinema" options={{animation: 'fade'}}/>
           <Stack.Screen name="film/[id]" options={{animation: 'slide_from_bottom', contentStyle: {backgroundColor: c.night}}}/><Stack.Screen name="chat" options={{animation: 'slide_from_bottom'}}/></Stack>)}
-    {!opened && <Opening full={first} ready={ready} onDone={done}/>}
+    {!opened && <Opening ready={ready} onDone={done}/>}
   </View>;
 }
 function Stop({title, text, action, icon, onPress, busy}: {title: string; text: string; action?: string; icon: typeof RefreshCw; onPress: () => void; busy?: boolean}) {

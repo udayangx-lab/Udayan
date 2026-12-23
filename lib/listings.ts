@@ -1,10 +1,13 @@
 // `seat`: districtUrl opens District's seat selection for this exact show (otherwise the cinema's page for that date).
-export type Show = {id: string; startsAt: string; date: string; time: string; language: string; format: string; screen: string; label?: string; price?: number; seat?: boolean; formatId?: string; districtUrl: string};
+export type Show = {id: string; startsAt: string; date: string; time: string; language: string; format: string; screen: string; label?: string; price?: number; /** Seat types, dearest first. */ classes?: {name: string; price: number}[]; /** Seats free when the listings were last read. */ seatsLeft?: number; seatsTotal?: number; seat?: boolean; formatId?: string; districtUrl: string};
 /** One film at one cinema. Its shows may be in several formats (2D, 3D) and languages. */
 export type LiveMovie = {
   id: string; title: string; languages: string[]; formats: string[]; poster: string; sessions: Show[];
   contentId?: string; censor?: string; duration?: number; genres?: string[]; releaseDate?: string; filmUrl?: string;
+  /** Wide artwork, a YouTube trailer, and critics' scores. */ cover?: string; trailer?: string; ratings?: {by: string; score: number; of: number}[];
 };
+/** From each film's own District page, read once a day (stored as `film-details`). */
+export type FilmDetails = {description: string; directors: string[]; cast: {name: string; photo: string}[]; checkAfter: string};
 export type VenueListings = {
   source: string; sourceUrl: string; lastSuccessAt?: string; lastAttemptAt: string; error: string | null;
   dates?: string[]; failedDates?: string[]; movies: LiveMovie[];

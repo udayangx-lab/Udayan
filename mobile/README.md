@@ -1,6 +1,6 @@
 # Udayan Cinema app
 
-The Android and iPhone app (Expo, React Native). It shows what the website shows: films, showtimes, cinemas, café, gallery, blog and forms all come from the website's server through `/api/app/v1` (`app/api/app/v1` and `lib/server/app` in the folder above). The app never contacts District for listings; the server's existing 30-minute sync does. Tapping a show opens District's app, or its website if the app isn't installed. Those links are made on the server, so a change at District needs no app update.
+The Android and iPhone app (Expo, React Native). It shows what the website shows: films, showtimes, cinemas, café, gallery, blog and forms all come from the website's server through `/api/app/v1` (`app/api/app/v1` and `lib/server/app` in the folder above). The app never contacts District for listings; the server's existing 30-minute sync does. Tapping a show opens District's app, or its website if the app isn't installed. The app never shows ticket prices, because they differ from show to show; people see them on District. Those links are made on the server, so a change at District needs no app update.
 
 It is managed in the website's admin panel under **Application**.
 
