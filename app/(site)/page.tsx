@@ -23,11 +23,11 @@ export default async function Home() {
   const {cinemas, home: h} = content;
   const shows = screenings(await assistantData(), content, 30);
   // A Bengali greeting is shown large; an English small heading as a label.
-  const bengali = /[ঀ-৿]/.test(h.heroEyebrow);
+  const isBengali = (text: string) => /[ঀ-৿]/.test(text), bengali = isBengali(h.heroEyebrow);
   const intro = <>
     <p className={bengali ? 'hero-accent bengali' : 'hero-accent'} lang={bengali ? 'bn' : undefined}>{h.heroEyebrow}<span aria-hidden="true"/></p>
     <h1><Lines text={h.heroHeading}/></h1>
-    <p className="hero-lede"><Lines text={h.heroText}/></p>
+    <p className={isBengali(h.heroText) ? 'hero-lede bengali' : 'hero-lede'} lang={isBengali(h.heroText) ? 'bn' : undefined}><Lines text={h.heroText}/></p>
   </>;
   const stats = [
     {value: <YearCounter year={Number(h.heritageYear) || 1946}/>, label: 'Entertaining since'},

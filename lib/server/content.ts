@@ -1,6 +1,6 @@
 import {connection} from 'next/server';
 import {query} from './db';
-import {defaultContent, type Cinema, type SiteContent} from '@/lib/data';
+import {currentHero, defaultContent, type Cinema, type SiteContent} from '@/lib/data';
 import {formTypes, type FormType} from '@/lib/forms';
 
 export type AutoReply = {enabled: boolean; forms: FormType[]; subject: string; message: string};
@@ -34,6 +34,7 @@ export function merge<T>(defaults: T, saved: unknown): T {
 export async function readContent(): Promise<SiteContent> {
   const saved = await readSetting<Partial<SiteContent>>('content') || {};
   const content = merge(defaultContent, saved);
+  content.home = currentHero(content.home);
   // Cinema IDs are fixed: live listings and saved visitor preferences depend on them.
   const savedCinemas = Array.isArray(saved.cinemas) ? saved.cinemas : [];
   content.cinemas = defaultContent.cinemas.map(cinema => merge<Cinema>(cinema, savedCinemas.find(item => item?.id === cinema.id)));

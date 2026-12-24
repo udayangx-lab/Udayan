@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {findSection, readSection, sectionValues, sections} from '../lib/content-schema.ts';
 import {hashPassword, verifyPassword, passwordProblem} from '../lib/server/passwords.ts';
-import {defaultContent} from '../lib/data.ts';
+import {currentHero, defaultContent} from '../lib/data.ts';
 
 const form = entries => ({get: key => entries.find(([name]) => name === key)?.[1] ?? null, getAll: key => entries.filter(([name]) => name === key).map(([, value]) => value)});
 const file = name => new File([new Uint8Array([0xff, 0xd8, 0xff, 1])], name, {type: 'image/jpeg'});
@@ -65,4 +65,11 @@ test('edited form choices replace the built-in ones for validation', async () =>
   assert.deepEqual(validateSubmission('contact', input, ['sheoraphuli'], options).errors, {});
   assert.equal(validateSubmission('contact', input, ['sheoraphuli']).errors.topic, 'Please choose an option.');
   assert.ok(fieldOptions(formDefinitions.contact.fields.find(f => f.name === 'topic'), {}).includes('Group visit'));
+});
+test('the old hero gives way to the anniversary lines, but the cinema’s own words stay', () => {
+  const old = {...defaultContent.home, heroEyebrow: 'স্বাগতম', heroHeading: 'Some stories\ndeserve a\n*bigger screen.*', heroText: 'Find your nearest Udayan, pick a show,\r\nand choose your seats on District.'};
+  assert.equal(currentHero(old).heroHeading, defaultContent.home.heroHeading);
+  assert.equal(currentHero(old).heroEyebrow, defaultContent.home.heroEyebrow);
+  const own = {...old, heroHeading: 'Our own words'};
+  assert.equal(currentHero(own), own);
 });

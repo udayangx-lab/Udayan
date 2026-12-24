@@ -167,14 +167,15 @@ em{font-style:normal;color:var(--red)}
 @keyframes orb-float{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-40px,30px,0) scale(1.08)}}
 .hero-booking{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:56px;align-items:center}
 .hero-copy{display:flex;flex-direction:column;align-items:flex-start}
-.hero-accent{display:flex;align-items:center;gap:16px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:18px}
-.hero-accent.bengali{font:700 46px/1.1 var(--bengali);letter-spacing:0;text-transform:none;background:var(--sun-text);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-accent>span{display:block;width:72px;height:3px;border-radius:3px;background:var(--sun-line);animation:accent-grow 1.2s var(--ease) both .3s;transform-origin:left}
+.hero-accent{display:flex;align-self:stretch;align-items:center;gap:16px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:18px}
+.hero-accent.bengali{font:700 clamp(27px,2.6vw,38px)/1.2 var(--bengali);padding:.04em 0 .04em .06em;margin-left:-.06em;letter-spacing:0;text-transform:none;background:var(--sun-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-accent>span{display:block;flex:1 1 20px;max-width:72px;height:3px;border-radius:3px;background:var(--sun-line);animation:accent-grow 1.2s var(--ease) both .3s;transform-origin:left}
 @keyframes accent-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.hero h1{font-size:clamp(46px,5.4vw,76px);line-height:1.02;letter-spacing:-.04em}
+.hero h1{font-size:clamp(42px,4vw,58px);line-height:1.08;letter-spacing:-.038em}
 .hero h1 em{background:var(--sun-text);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sun-shift 6s ease-in-out infinite alternate}
 @keyframes sun-shift{from{background-position:0 0}to{background-position:100% 0}}
 .hero-lede{font-size:18px;line-height:1.6;color:var(--muted);margin-top:22px;max-width:520px}
+.hero-lede.bengali{font-family:var(--bengali);font-size:clamp(20px,1.6vw,23px);font-weight:500;line-height:1.5;color:#4B4A55;text-wrap:balance}
 .hero-steps{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;margin:30px 0 0;padding:0}
 .hero-steps li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--muted)}
 .hero-steps li>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:14px;font-weight:800;border:1.5px solid var(--line-strong);background:#fff;color:var(--muted);transition:background-color .3s,color .3s,box-shadow .3s}
@@ -982,9 +983,10 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
  .cinema-picker-trigger{font-size:13px;min-height:44px}
  .cinema-picker-panel{right:0}
  .hero{padding:16px 0 10px}
- .hero-accent.bengali{font-size:36px;margin-bottom:12px}
- .hero h1{font-size:clamp(38px,11vw,52px)}
+ .hero-accent.bengali{font-size:clamp(23px,7.7vw,36px);gap:12px;margin-bottom:10px}
+ .hero h1{font-size:clamp(29px,9.4vw,50px)}
  .hero-lede{font-size:16px;margin-top:14px}
+ .hero-lede.bengali{font-size:clamp(14.5px,4.7vw,21px)}
  .hero-steps{gap:8px 14px;margin-top:22px}
  .hero-steps li{font-size:13px;gap:7px}
  .hero-steps li>span{width:28px;height:28px;font-size:12px}

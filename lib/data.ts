@@ -67,6 +67,8 @@ const pageImages = (count: number, src: (index: number) => string, alt: (index: 
 
 const page = (title: string, eyebrow: string, heading: string, description: string): PageCopy => ({title, eyebrow, heading, description, seoDescription: ''});
 
+// The hero's words before the 80th anniversary.
+const retiredHero = {heroEyebrow: 'স্বাগতম', heroHeading: 'Some stories\ndeserve a\n*bigger screen.*', heroText: 'Find your nearest Udayan, pick a show,\nand choose your seats on District.'};
 export const defaultContent: SiteContent = {
   announcement: 'ENTERTAINING GENERATIONS. SINCE 1946.',
   contactEmail: 'contact@udayancinema.com',
@@ -75,8 +77,8 @@ export const defaultContent: SiteContent = {
   home: {
     seoTitle: 'Udayan Cinema | A little closer to the movies',
     seoDescription: 'Experience cinema at Udayan, entertaining since 1946. Explore movies, Dolby 7.1 sound, luxury seating and DPD Café in Sheoraphuli and Tarakeswar.',
-    heroEyebrow: 'স্বাগতম', heroHeading: 'Some stories\ndeserve a\n*bigger screen.*',
-    heroText: 'Find your nearest Udayan, pick a show,\nand choose your seats on District.',
+    heroEyebrow: 'আপনার সিনেমার ঠিকানা', heroHeading: 'A legacy of 80 years.\nA whole new\n*world of cinema.*',
+    heroText: '৮০ বছরের ঐতিহ্য, আধুনিক সিনেমার অভিজ্ঞতা',
     statValue: '7.1', statLabel: 'Dolby surround',
     strip: withIds('strip', [{icon: 'projector', text: '2K laser projection'}, {icon: 'sound', text: 'Dolby 7.1 surround'}, {icon: 'seat', text: 'Sit back in luxury'}, {icon: 'coffee', text: 'Good food. Great films.'}]),
     moviesEyebrow: 'LIGHTS DOWN. EXCITEMENT UP.', moviesHeading: 'Your next big-screen escape.',
@@ -225,3 +227,10 @@ export const defaultContent: SiteContent = {
 export const nav = [{href:'/movies',label:'Movies'},{href:'/experience',label:'The experience'},{href:'/dpd-cafe',label:'DPD Café'},{href:'/about',label:'Our story'},{href:'/contact',label:'Visit us'}];
 
 export const moreNav = [{href:'/blog',label:'Blog'},{href:'/hooghly-river',label:'Hooghly River'},{href:'/advertisement',label:'Advertise with us'},{href:'/career',label:'Careers'},{href:'/gallery',label:'Gallery'},{href:'/patron-feedback',label:'Patron feedback'}];
+
+/** Where the hero's old words are still saved unchanged, today's take their place; anything the cinema has written itself stays. */
+export function currentHero(home: HomeContent): HomeContent {
+  const plain = (value: string) => value.replace(/\s+/g, ' ').trim(), {heroEyebrow, heroHeading, heroText} = defaultContent.home;
+  const unchanged = (Object.keys(retiredHero) as (keyof typeof retiredHero)[]).every(key => plain(home[key]) === plain(retiredHero[key]));
+  return unchanged ? {...home, heroEyebrow, heroHeading, heroText} : home;
+}
