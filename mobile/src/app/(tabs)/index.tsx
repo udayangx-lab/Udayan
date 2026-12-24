@@ -3,8 +3,8 @@ import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
 import {ChevronDown, Megaphone, MessageCircleMore, Play, Star, Ticket, WifiOff} from 'lucide-react-native';
 import {useIsFocused} from 'expo-router/react-navigation';
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {RefreshControl, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance} from 'react-native';
+import {useCallback, useEffect, useMemo, useState} from 'react';
+import {RefreshControl, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import Animated, {Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Valance} from '@/art/curtains';
@@ -20,7 +20,7 @@ import {Usp} from '@/components/usp';
 import {Button, Empty, Photo, Press, SectionHead, Skeleton, SunText, T} from '@/components/ui';
 import {api, asset, type Film, type PostCard} from '@/lib/api';
 import {filmsAt, soonFilms, useApp} from '@/lib/app-state';
-import {useBack} from '@/lib/back';
+import {useBack, useFromTop} from '@/lib/back';
 import {dayName, greeting, runtime} from '@/lib/dates';
 import {follow} from '@/lib/links';
 import {load, save} from '@/lib/storage';
@@ -43,7 +43,7 @@ const Tool = ({label, onPress, children, badge}: {label: string; onPress: () => 
 let greeted = false;
 export default function Home() {
   const app = useApp(), {start, listings, cinema, offline, user, chooseCinema, opened} = app, {width} = useWindowDimensions(), {top} = useSafeAreaInsets(), book = useBooking(), focused = useIsFocused();
-  const [posts, setPosts] = useState<PostCard[]>([]), [pulling, setPulling] = useState(false), [page, setPage] = useState(0), [stage, setStage] = useState(0), [popup, setPopup] = useState(false), [exit, setExit] = useState(false), page_ = useRef<ScrollViewInstance>(null), x = useSharedValue(0), y = useSharedValue(0);
+  const [posts, setPosts] = useState<PostCard[]>([]), [pulling, setPulling] = useState(false), [page, setPage] = useState(0), [stage, setStage] = useState(0), [popup, setPopup] = useState(false), [exit, setExit] = useState(false), page_ = useFromTop(), x = useSharedValue(0), y = useSharedValue(0);
   const films = useMemo(() => filmsAt(listings, cinema?.id), [cinema?.id, listings]), soon = useMemo(() => soonFilms(listings), [listings]);
   const getPosts = useCallback(async () => {try {const result = await api<{posts: PostCard[]}>('/posts'); setPosts(result.posts); void save('posts', result.posts);} catch {const kept = await load<PostCard[]>('posts'); if (kept) setPosts(kept);}}, []);
   useEffect(() => {void getPosts();}, [getPosts]);
@@ -52,7 +52,7 @@ export default function Home() {
   const step = Math.min(width * .525, 236), poster = step * .92, film = films[Math.min(page, films.length - 1)], bar = top + 66;
   const scroll = useAnimatedScrollHandler(event => {y.value = event.contentOffset.y;});
   // The header stays at the top; its curtain lifts a little as the page moves, and stretches when it is pulled.
-  const drape = useAnimatedStyle(() => ({transform: [{translateY: interpolate(y.value, [0, 260], [0, -14], Extrapolation.CLAMP)}, {scaleY: interpolate(y.value, [-140, 0], [1.3, 1], Extrapolation.CLAMP)}]}));
+  const drape = useAnimatedStyle(() => ({transform: [{translateY: interpolate(y.value, [0, 260], [0, -5], Extrapolation.CLAMP)}, {scaleY: interpolate(y.value, [-140, 0], [1.3, 1], Extrapolation.CLAMP)}]}));
   // Back on this screen: to the top first, then a question before leaving. Every other tab comes back here by itself.
   useBack(() => {if (popup) {setPopup(false); return true;} if (exit) {setExit(false); return true;} if (y.value > 60) page_.current?.scrollTo({y: 0, animated: true}); else setExit(true); return true;});
   // The films now showing, once each time the app is opened.

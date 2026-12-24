@@ -35,7 +35,12 @@ export default function RichContent({doc, nofollowAll = false}: {doc: DocNode; n
   function render(node: DocNode, key: string): ReactNode {
     switch (node.type) {
       case 'text': return marks(node, key);
-      case 'paragraph': return node.content?.length ? <p key={key} style={style(node)}>{children(node, key)}</p> : null;
+      case 'paragraph': {
+        // A line of its own that is nothing but a link is meant to be pressed, so it is drawn as a button.
+        const parts = (node.content || []).filter(part => part.type !== 'text' || part.text?.trim()), link = parts.length === 1 ? parts[0].marks?.find(mark => mark.type === 'link') : undefined;
+        if (link && /^d\.\d+$/.test(key)) return render({type: 'cta', attrs: {href: link.attrs?.href, label: parts[0].text?.trim()}}, key);
+        return node.content?.length ? <p key={key} style={style(node)}>{children(node, key)}</p> : null;
+      }
       case 'heading': {
         const level = Math.min(4, Math.max(2, Number(node.attrs?.level) || 2));
         const hasText = (node.content || []).some(child => child.text?.trim());

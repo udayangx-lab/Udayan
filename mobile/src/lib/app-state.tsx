@@ -2,12 +2,14 @@ import {createContext, use, useCallback, useEffect, useMemo, useRef, useState, t
 import {AppState as Phone, Platform} from 'react-native';
 import {api, ApiError, setToken, version, type Cinema, type Film, type Listings, type SavedFilm, type Show, type SoonFilm, type Start, type User} from './api';
 import {load, loadToken, save, saveToken} from './storage';
-import {askNotifications, cancel, notificationsAllowed, pushAddress, schedule} from './notify';
+import {askNotifications, cancel, exactAllowed, notificationsAllowed, pushAddress, schedule, scheduledIds} from './notify';
 import {morningOf, today} from './dates';
 
-export type Reminder = {key: string; notification: string; title: string; text: string; at: string; film: string; poster: string};
-type Prefs = {introSeen: boolean; welcomed: boolean; cinema: string; news: boolean};
-const firstPrefs: Prefs = {introSeen: false, welcomed: false, cinema: '', news: false};
+export type Reminder = {key: string; notification: string; title: string; text: string; at: string; film: string; poster: string; /** What the notification says and when it comes, kept so it can be set again if the phone drops it. */ alert?: {title: string; body: string; when: string}};
+/** Minutes before a show its reminder comes: an hour, or a quarter of an hour once the show is nearer than that. Nothing if it is about to start. */
+export function reminderLead(at: string, now = Date.now()) {const minutes = (Date.parse(at) - now) / 6e4; return minutes > 61 ? 60 : minutes > 16 ? 15 : 0;}
+type Prefs = {introSeen: boolean; /** The permission screen has been shown. */ asked: boolean; welcomed: boolean; cinema: string; news: boolean};
+const firstPrefs: Prefs = {introSeen: false, asked: false, welcomed: false, cinema: '', news: false};
 type Value = {
   ready: boolean; /** The opening animation has finished. */ opened: boolean; setOpened: (opened: boolean) => void; start: Start | null; listings: Listings | null; offline: boolean; refresh: () => Promise<void>;
   prefs: Prefs; setPrefs: (changes: Partial<Prefs>) => void; cinema: Cinema | null; chooseCinema: (id: string) => void;
@@ -90,14 +92,35 @@ export function AppProvider({children}: {children: ReactNode}) {
   const remindShow = useCallback<Value['remindShow']>(async (film, show, cinema) => {
     const key = `show:${show.id}`;
     if (reminders.some(item => item.key === key)) {await dropReminder(key); return 'removed';}
-    const when = new Date(Date.parse(show.at) - 60 * 6e4);
-    if (when.getTime() < Date.now() + 6e4) return 'late';
+    const lead = reminderLead(show.at), when = new Date(Date.parse(show.at) - lead * 6e4);
+    if (!lead) return 'late';
     if (!await askNotifications()) return 'blocked';
-    const notification = await schedule(`${film.title} starts in an hour`, `${show.time} at Udayan ${cinema.name}, ${show.screen.toLowerCase().replace(/^./, letter => letter.toUpperCase())}. Enjoy the film!`, when, `/film/${film.id}`);
+    // The show's own time, not "in an hour", so the words stay true even if the phone delivers it late.
+    const alert = {title: `${film.title} starts at ${show.time}`, body: `Udayan ${cinema.name}, ${show.screen.toLowerCase().replace(/^./, letter => letter.toUpperCase())}. See you at the cinema!`, when: when.toISOString()};
+    const notification = await schedule(alert.title, alert.body, when, `/film/${film.id}`);
     if (!notification) return 'blocked';
-    putReminders(list => [...list, {key, notification, title: film.title, text: `${show.time} · Udayan ${cinema.name}`, at: show.at, film: film.id, poster: film.poster}]);
+    putReminders(list => [...list, {key, notification, title: film.title, text: `${show.time} · Udayan ${cinema.name}`, at: show.at, film: film.id, poster: film.poster, alert}]);
     track('remind', film.title); return 'set';
   }, [dropReminder, putReminders, reminders, track]);
+
+  // Sets again whatever the phone has dropped, and everything once exact alarms are allowed, so a reminder in the list is always one that will come.
+  const held = useRef<boolean | null>(null), list = useRef(reminders);
+  useEffect(() => {list.current = reminders;}, [reminders]);
+  const checkReminders = useCallback(async () => {
+    const exact = await exactAllowed(), all = exact && held.current === false;
+    held.current = exact;
+    if (!await notificationsAllowed()) return;
+    const ids = await scheduledIds();
+    for (const {alert, notification, film} of list.current)
+      if (alert && Date.parse(alert.when) > Date.now() && (all || !ids.includes(notification))) await schedule(alert.title, alert.body, new Date(alert.when), `/film/${film}`, notification);
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    const check = () => void checkReminders().catch(() => {});
+    check();
+    const listener = Phone.addEventListener('change', state => {if (state === 'active') check();});
+    return () => listener.remove();
+  }, [ready, checkReminders]);
 
   /** Saves or removes a film. A saved film that isn't out yet also gets a reminder on its release morning, if allowed. */
   const toggleSaved = useCallback(async (film: SavedFilm) => {
@@ -107,8 +130,8 @@ export function AppProvider({children}: {children: ReactNode}) {
     if (!adding) {await dropReminder(key); return false;}
     track('save', film.title);
     if (film.releaseDate && film.releaseDate > today() && await askNotifications()) {
-      const when = morningOf(film.releaseDate), notification = await schedule(`${film.title} is out today`, 'See today’s shows at your Udayan.', when, `/film/${film.id}`);
-      if (notification) putReminders(list => [...list, {key, notification, title: film.title, text: 'Release day', at: when.toISOString(), film: film.id, poster: film.poster}]);
+      const when = morningOf(film.releaseDate), alert = {title: `${film.title} is out today`, body: 'See today’s shows at your Udayan.', when: when.toISOString()}, notification = await schedule(alert.title, alert.body, when, `/film/${film.id}`);
+      if (notification) putReminders(list => [...list, {key, notification, title: film.title, text: 'Release day', at: when.toISOString(), film: film.id, poster: film.poster, alert}]);
     }
     return true;
   }, [dropReminder, putReminders, saved, track, user]);

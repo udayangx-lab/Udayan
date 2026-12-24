@@ -49,7 +49,7 @@ export default function FilmScreen() {
         <View style={{position: 'absolute', left: 0, right: 0, bottom: 0}}><StageEdge/></View></View>
       <View onLayout={event => setTitleEnd(event.nativeEvent.layout.y + event.nativeEvent.layout.height)} style={{flexDirection: 'row', gap: 18, paddingHorizontal: gutter, marginTop: -58}}>
         <View style={[{borderRadius: 18, backgroundColor: '#fff', padding: 5, alignSelf: 'flex-start'}, lift(1.5)]}><Photo src={info.poster} alt={`${info.title} poster`} style={{width: posterWidth, height: posterWidth * 1.46, borderRadius: 14}}/></View>
-        <View style={{flex: 1, paddingTop: 74, gap: 6}}><T as="h1" style={{fontSize: 27, lineHeight: 31}}>{info.title}</T>{spoken ? <T as="label" color={c.muted}>{spoken}</T> : null}
+        <View style={{flex: 1, paddingTop: 74, gap: 6}}><T as="h1" style={{fontSize: 27, lineHeight: 34}}>{info.title}</T>{spoken ? <T as="label" color={c.muted}>{spoken}</T> : null}
           {best ? <View accessible accessibilityLabel={`${best.score} out of ${best.of}, ${best.by}`} style={{flexDirection: 'row', alignItems: 'center', gap: 6}}><Star size={17} color={c.amber} fill={c.amber}/><T as="label">{best.score}<T as="small" color={c.muted}> / {best.of} from critics</T></T></View> : null}</View></View>
       <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: gutter, marginTop: 20}}>{facts.map(fact => <Chip key={fact} label={fact}/>)}</View>
       <View style={{gap: 38, paddingTop: 30}}>

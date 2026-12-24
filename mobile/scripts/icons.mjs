@@ -29,8 +29,11 @@ const centred = async (width, name, back) => {const mark = await sharp(logo).ext
 await centred(820, 'icon.png', sunrise(1024)); await sharp(sunrise(1024)).png().toFile(file('../assets/android-background.png')); await centred(560, 'android-foreground.png');
 await sharp(await sharp(file('../assets/icon.png')).flatten({background: '#FFC81E'}).png().toBuffer()).toFile(file('../assets/icon.png')); // Apple refuses icons with transparency
 await sharp(file('../assets/icon.png')).resize(96).toFile(file('../assets/favicon.png'));
-await out(`<g transform="translate(248 296) scale(1.62)">${projector('#000', '#fff', '#fff').replaceAll('fill="#000"', 'fill="none"')}</g>`, 'android-monochrome.png');
-await out(`<g transform="translate(-24 60) scale(3.1)">${projector('none', '#fff', '#fff')}</g>`, 'notification.png', 96);
+// Android paints these two in one flat colour, so the projector is redrawn simply, with real holes, to stay readable at 24 px.
+const wheel = (x, y, r) => `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z M${x - r * .42} ${y} a${r * .42} ${r * .42} 0 1 0 ${r * .84} 0 a${r * .42} ${r * .42} 0 1 0 ${-r * .84} 0 Z`;
+const glyph = `<g fill="#fff"><path fill-rule="evenodd" d="${wheel(410, 270, 190)}"/><path fill-rule="evenodd" d="${wheel(770, 310, 150)}"/><rect x="330" y="510" width="590" height="330" rx="64"/><path d="M270 580 V770 L110 850 Q70 868 70 826 V524 Q70 482 110 500 Z"/><rect x="250" y="890" width="750" height="74" rx="37"/></g>`;
+await out(`<g transform="translate(266 254) scale(.48)">${glyph}</g>`, 'android-monochrome.png');
+await out(`<g transform="translate(-10 -10)">${glyph}</g>`, 'notification.png', 96);
 // The splash is only the arch window, in white on red. src/components/opening.tsx carries on from exactly this shape.
 const rise = 148 * .11 + 10;
 const arch = `M0 ${rise + 6} Q0 ${rise - 4} 10 ${rise - 9} Q74 ${-rise * .72} 138 ${rise - 9} Q148 ${rise - 4} 148 ${rise + 6} V106 Q148 128 126 128 H22 Q0 128 0 106 Z`;

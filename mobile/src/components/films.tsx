@@ -46,7 +46,7 @@ export function DayStrip({dates, value, onChange, dark}: {dates: string[]; value
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: gutter, gap: 9}}>{dates.map(date => {
     const on = date === value, away = daysUntil(date), color = on || dark ? '#fff' : c.ink;
     return <Press key={date} onPress={() => onChange(date)} accessibilityLabel={dayName(date)} accessibilityState={{selected: on}} scale={.93} style={[s.day, {backgroundColor: on ? c.red : dark ? 'rgba(255,255,255,.1)' : c.soft, borderColor: on ? c.red : dark ? c.onDarkLine : c.edge}]}>
-      <T as="small" color={color} style={{opacity: on ? 1 : .75, fontSize: 12.5}}>{away === 0 ? 'Today' : away === 1 ? 'Tmrw' : weekday(date)}</T><T color={color} style={{fontFamily: font.heavy, fontSize: 22, lineHeight: 27, letterSpacing: -.6}}>{dayNumber(date)}</T><T as="small" color={color} style={{opacity: on ? 1 : .75, fontSize: 12.5}}>{month(date)}</T></Press>;
+      <T as="small" color={color} style={{opacity: on ? 1 : .75, fontSize: 12.5}}>{away === 0 ? 'Today' : away === 1 ? 'Tmrw' : weekday(date)}</T><T color={color} style={{fontFamily: font.heavy, fontSize: 22, lineHeight: 28, letterSpacing: -.6}}>{dayNumber(date)}</T><T as="small" color={color} style={{opacity: on ? 1 : .75, fontSize: 12.5}}>{month(date)}</T></Press>;
   })}</ScrollView>;
 }
 
@@ -80,7 +80,7 @@ export function NextUp({films, cinema}: {films: Film[]; cinema: Cinema}) {
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: gutter, gap: 14, paddingBottom: 22, paddingTop: 2}}>{next.map(({film, show}) => {const soon = daysUntil(show.date) === 0 ? startsIn(show.at) : '', more = film.shows.filter(item => item.date === show.date).length - 1;
     return <Press key={film.id} onPress={() => book({film, show, cinema})} accessibilityLabel={`${film.title}, ${show.time}, ${dayName(show.date)}`} style={[lift(1.2), {borderRadius: 22}]}><View style={s.next}><Photo src={film.poster} style={{width: 92, height: 134}} tint="#3A2126"/>
       <View style={{flex: 1, justifyContent: 'center', gap: 3, paddingLeft: 16, paddingRight: 16}}><View style={{alignSelf: 'flex-start', paddingHorizontal: 9, height: 24, borderRadius: 12, justifyContent: 'center', backgroundColor: soon ? c.red : c.soft}}><T as="small" color={soon ? '#fff' : c.text} style={{fontSize: 12}}>{soon ? soon.replace(/^./, letter => letter.toUpperCase()) : dayName(show.date)}</T></View>
-        <T style={{fontFamily: font.heavy, fontSize: 25, lineHeight: 31, letterSpacing: -.8}}>{show.time}</T><T as="label" numberOfLines={1}>{film.title}</T><T as="small" color={c.muted} numberOfLines={1}>{show.language}{more > 0 ? ` · ${more} more ${more === 1 ? 'show' : 'shows'}` : ''}</T></View></View></Press>;})}</ScrollView>;
+        <T style={{fontFamily: font.heavy, fontSize: 25, lineHeight: 32, letterSpacing: -.8}}>{show.time}</T><T as="label" numberOfLines={1}>{film.title}</T><T as="small" color={c.muted} numberOfLines={1}>{show.language}{more > 0 ? ` · ${more} more ${more === 1 ? 'show' : 'shows'}` : ''}</T></View></View></Press>;})}</ScrollView>;
 }
 const s = StyleSheet.create({
   day: {width: 66, paddingVertical: 11, borderRadius: radius.md, borderWidth: 1, alignItems: 'center'}, bell: {position: 'absolute', right: 10, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center'}, next: {width: 288, height: 134, borderRadius: 22, flexDirection: 'row', overflow: 'hidden', backgroundColor: '#fff'},

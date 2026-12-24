@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import {Platform} from 'react-native';
 
 const web = Platform.OS === 'web';
-if (!web) Notifications.setNotificationHandler({handleNotification: async () => ({shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false})});
+if (!web) Notifications.setNotificationHandler({handleNotification: async () => ({shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false})});
 
 export async function prepareChannels() {
   if (Platform.OS !== 'android') return;
@@ -17,11 +17,18 @@ export async function askNotifications() {
   const now = await Notifications.getPermissionsAsync();
   return now.granted || (now.canAskAgain && (await Notifications.requestPermissionsAsync()).granted);
 }
-/** Reminders live on the phone itself, so they work offline and need no server. Returns null if they can't be set. */
-export async function schedule(title: string, body: string, when: Date, link: string) {
-  if (web || when.getTime() < Date.now() + 5000) return null;
+/** Android 14 and newer hold alarms back to save battery unless the person allows exact ones for this app. */
+export async function exactAllowed() {return Platform.OS !== 'android' || (await Notifications.getExactAlarmPermissionsAsync().catch(() => null))?.granted !== false;}
+/** Opens the phone's "Alarms & reminders" page for Udayan and waits for the person to come back. */
+export async function askExact() {return Platform.OS !== 'android' || (await Notifications.requestExactAlarmPermissionsAsync().catch(() => null))?.granted === true;}
+/** The reminders the phone itself is holding, which can differ from the app's list after a restart, an update or a battery saver. */
+export async function scheduledIds() {return web ? [] : (await Notifications.getAllScheduledNotificationsAsync()).map(item => item.identifier);}
+/** Reminders live on the phone itself, so they work offline and need no server. Returns null if they can't be set. Setting one again under the same `id` replaces it. */
+export async function schedule(title: string, body: string, when: Date, link: string, id?: string) {
+  if (web || when.getTime() < Date.now() + 3000) return null;
   try {
-    return await Notifications.scheduleNotificationAsync({content: {title, body, sound: 'default', data: {link}},
+    await prepareChannels();
+    return await Notifications.scheduleNotificationAsync({identifier: id, content: {title, body, sound: 'default', priority: Notifications.AndroidNotificationPriority.HIGH, color: '#E3122D', data: {link}},
       trigger: {type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: 'reminders'}});
   } catch {return null;}
 }

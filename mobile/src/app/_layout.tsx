@@ -44,7 +44,7 @@ function Shell() {
       : status?.maintenance ? <Stop title="Back in a moment" text={status.message} action="Check again" icon={RefreshCw} onPress={() => void retry()} busy={busy}/>
       : old ? <Stop title="Time for an update" text="This version of the app is no longer supported. Update to keep booking." action={store ? 'Update the app' : undefined} icon={Download} onPress={() => {if (store) void Linking.openURL(store);}}/>
       : <Stack screenOptions={{headerShown: false, contentStyle: {backgroundColor: '#fff'}, animation: 'slide_from_right'}}>
-          <Stack.Screen name="(tabs)" options={{animation: 'fade'}}/><Stack.Screen name="intro" options={{animation: 'fade', gestureEnabled: false}}/><Stack.Screen name="welcome" options={{animation: 'fade'}}/><Stack.Screen name="pick-cinema" options={{animation: 'fade'}}/>
+          <Stack.Screen name="(tabs)" options={{animation: 'fade'}}/><Stack.Screen name="intro" options={{animation: 'fade', gestureEnabled: false}}/><Stack.Screen name="permissions" options={{animation: 'fade', gestureEnabled: false}}/><Stack.Screen name="welcome" options={{animation: 'fade'}}/><Stack.Screen name="pick-cinema" options={{animation: 'fade'}}/>
           <Stack.Screen name="film/[id]" options={{animation: 'slide_from_bottom', contentStyle: {backgroundColor: c.night}}}/><Stack.Screen name="chat" options={{animation: 'slide_from_bottom'}}/></Stack>)}
     <TrailerPlayer/>{!opened && <Opening ready={ready} onDone={done}/>}
   </View>;

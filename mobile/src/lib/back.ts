@@ -1,7 +1,14 @@
+import {useFocusEffect} from 'expo-router';
 import {useIsFocused} from 'expo-router/react-navigation';
-import {useEffect, useRef} from 'react';
-import {BackHandler, Platform} from 'react-native';
+import {useCallback, useEffect, useRef} from 'react';
+import {BackHandler, Platform, type ScrollViewInstance} from 'react-native';
 
+/** For a tab's main scroll view: the tab starts from the top each time someone comes to it from another screen. */
+export function useFromTop() {
+  const view = useRef<ScrollViewInstance>(null);
+  useFocusEffect(useCallback(() => {view.current?.scrollTo({y: 0, animated: false});}, []));
+  return view;
+}
 /** Android's back button or gesture, while this screen is the one in front. In the browser preview, Escape does the same. */
 export function useBack(handler: () => boolean) {
   const focused = useIsFocused(), latest = useRef(handler);

@@ -5,9 +5,11 @@ import {DayStrip, FilmRow, SoonCard} from '@/components/films';
 import {TabTop} from '@/components/stage';
 import {Chip, Empty, Press, Skeleton, T} from '@/components/ui';
 import {filmsAt, soonFilms, useApp} from '@/lib/app-state';
+import {useFromTop} from '@/lib/back';
 import {c, gutter, radius, tabBarSpace} from '@/lib/theme';
 
 export default function Movies() {
+  const view = useFromTop();
   const {tab} = useLocalSearchParams<{tab?: string}>(), {listings, cinema, start, chooseCinema, refresh, offline} = useApp(), {width} = useWindowDimensions(), [picked, setPicked] = useState(''), [language, setLanguage] = useState(''), [pulling, setPulling] = useState(false);
   const soonOpen = tab === 'soon', films = useMemo(() => filmsAt(listings, cinema?.id), [cinema?.id, listings]), soon = useMemo(() => soonFilms(listings), [listings]);
   const dates = useMemo(() => [...new Set(films.flatMap(film => film.shows.map(show => show.date)))].sort(), [films]), date = dates.includes(picked) ? picked : dates[0] || '';
@@ -17,7 +19,7 @@ export default function Movies() {
   if (!cinema || !start) return null;
   const pull = async () => {setPulling(true); await refresh(); setPulling(false);}, half = (width - gutter * 2 - 16) / 2;
   return <View style={{flex: 1}}>
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: tabBarSpace}} refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} tintColor={c.red} colors={[c.red]}/>}>
+    <ScrollView ref={view} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: tabBarSpace}} refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} tintColor={c.red} colors={[c.red]}/>}>
       <TabTop title={soonOpen ? 'Coming soon' : 'Movies'} text={soonOpen ? 'Save a film and we’ll remind you on release day.' : `Now showing at Udayan ${cinema.name}`}><View style={{flexDirection: 'row', backgroundColor: 'rgba(43,3,9,.42)', borderRadius: radius.full, padding: 4}} accessibilityRole="tablist">{([['Now showing', false], ['Coming soon', true]] as const).map(([label, soon]) => <Press key={label} accessibilityRole="tab" accessibilityState={{selected: soonOpen === soon}} onPress={() => router.setParams({tab: soon ? 'soon' : ''})} style={{flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: soonOpen === soon ? c.sun : 'transparent'}}><T as="label" color={soonOpen === soon ? c.ink : '#fff'}>{label}</T></Press>)}</View></TabTop>
       {soonOpen ? <View style={{paddingHorizontal: gutter, paddingTop: 14, flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 26}}>{(soon).map(film => <SoonCard key={film.id} film={film} width={half}/>)}{listings && !soon.length && <View style={{width: '100%'}}><Empty title="Nothing announced yet" text="New releases appear here as soon as they’re dated."/></View>}</View>
         : <View style={{gap: 18, paddingTop: 10}}>

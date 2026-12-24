@@ -1238,6 +1238,9 @@ fieldset.form-field[aria-invalid=true] span{border-color:#E2A9A5}
 .post-share a{padding:8px 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);transition:border-color .2s,color .2s}
 .post-share a:hover{border-color:var(--red);color:var(--red)}
 .post-cta{margin-top:40px}
+.post-cta-actions{display:flex;flex-wrap:wrap;gap:12px;flex-shrink:0}
+@media(min-width:761px){.post-cta-actions{flex-direction:column}}
+@media(max-width:760px){.post-cta-actions{width:100%}}
 .post-related{padding:10px 0 90px}
 
 .blog-categories{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:34px}

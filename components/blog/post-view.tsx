@@ -79,7 +79,7 @@ export default async function PostView({post, preview = false}: {post: Post; pre
           <a href={`https://x.com/intent/post?url=${share}&text=${shareText}`} target="_blank" rel="noopener nofollow">X</a>
         </div>}
         <div className="inline-cta post-cta"><div><h2>Watch it on the big screen.</h2><p>See today’s shows in Sheoraphuli and Tarakeswar and pick your seats on District.</p></div>
-          <BookingLink/></div>
+          <div className="post-cta-actions"><BookingLink><Ticket size={17}/>Book a ticket</BookingLink><Link className="button outline-light" href="/movies"><CalendarDays size={17}/>See showtimes</Link></div></div>
       </article>
       {isPost && <aside className="post-aside">
         {toc}

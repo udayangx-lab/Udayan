@@ -25,7 +25,7 @@ const Touch = Animated.createAnimatedComponent(Pressable);
 /** Anything that can be pressed: it gives a little under the finger. */
 export function Press({children, style, scale = .97, onPress, quiet, ...rest}: Omit<PressableProps, 'style' | 'children'> & {children: ReactNode; style?: StyleProp<ViewStyle>; scale?: number; quiet?: boolean}) {
   const down = useSharedValue(1), animated = useAnimatedStyle(() => ({transform: [{scale: down.value}]}));
-  return <Touch accessibilityRole="button" {...rest} onPressIn={() => {down.value = withTiming(scale, {duration: 90});}} onPressOut={() => {down.value = withSpring(1, {damping: 14, stiffness: 260});}}
+  return <Touch accessibilityRole="button" {...rest} onPressIn={() => {down.value = withTiming(scale, {duration: 90});}} onPressOut={() => {down.value = withSpring(1, {mass: 1, damping: 14, stiffness: 260});}}
     onPress={event => {if (!quiet) tap(); onPress?.(event);}} style={[style, animated]}>{children}</Touch>;
 }
 
@@ -63,7 +63,7 @@ export const SunLine = ({width = 44}: {width?: number}) => <LinearGradient color
 
 /** A quiet square behind an icon, for rows. */
 export const Tile = ({children, size = 44}: {children: ReactNode; size?: number}) => <View style={{width: size, height: size, borderRadius: size * .32, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDF1F2'}}>{children}</View>;
-export const Heading = ({title, dark}: {title: string; dark?: boolean}) => <T as="h2" color={dark ? '#fff' : c.ink} style={{fontSize: 25, lineHeight: 31, letterSpacing: -.8, flexShrink: 1}}>{title}</T>;
+export const Heading = ({title, dark}: {title: string; dark?: boolean}) => <T as="h2" color={dark ? '#fff' : c.ink} style={{fontSize: 25, lineHeight: 32, letterSpacing: -.8, flexShrink: 1}}>{title}</T>;
 export function SectionHead({title, action, onPress, dark}: {title: string; action?: string; onPress?: () => void; dark?: boolean}) {
   return <View style={s.head}><View style={{flex: 1}}><Heading title={title} dark={dark}/></View>{action && onPress && <Press onPress={onPress} hitSlop={14} accessibilityLabel={`${action}: ${title}`} style={{flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 32}}><T as="label" color={dark ? c.sun : c.red}>{action}</T><ArrowRight size={16} color={dark ? c.sun : c.red} strokeWidth={2.4}/></Press>}</View>;
 }

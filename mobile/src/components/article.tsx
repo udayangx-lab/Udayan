@@ -19,11 +19,16 @@ function inline(nodes: DocNode[] = []): ReactNode[] {
 }
 const plain = (node: DocNode): string => node.text || (node.content || []).map(plain).join(node.type === 'tableCell' ? ' ' : '');
 
+function linkLine(node: DocNode) {
+  const parts = node.type === 'paragraph' ? (node.content || []).filter(part => part.type !== 'text' || part.text?.trim()) : [], href = parts.length === 1 && parts[0].marks?.find(mark => mark.type === 'link')?.attrs?.href;
+  return href ? {label: parts[0].text!.trim(), href: String(href)} : null;
+}
 /** Blog posts drawn with the app's own type and spacing, from the same content the website uses. */
 export function Article({node}: {node: DocNode}): ReactNode {
   const kids = () => (node.content || []).map((child, i) => <Article key={i} node={child}/>);
   switch (node.type) {
-    case 'doc': return <View style={{gap: 18}}>{kids()}</View>;
+    // A line that is nothing but a link is meant to be pressed, so it is drawn as a button.
+    case 'doc': return <View style={{gap: 18}}>{(node.content || []).map((child, i) => {const only = linkLine(child); return only ? <Button key={i} label={only.label} onPress={() => follow(only.href)}/> : <Article key={i} node={child}/>;})}</View>;
     case 'paragraph': return node.content?.length ? <T color={c.text} style={{fontSize: 16.5, lineHeight: 27}}>{inline(node.content)}</T> : null;
     case 'heading': return <T as={Number(node.attrs?.level) <= 2 ? 'h2' : 'h3'} style={{marginTop: 10}}>{plain(node)}</T>;
     case 'bulletList': case 'orderedList': return <View style={{gap: 10}}>{(node.content || []).map((item, i) => <View key={i} style={{flexDirection: 'row', gap: 12}}>{node.type === 'orderedList' ? <T as="label" color={c.red} style={{minWidth: 20, lineHeight: 27}}>{Number(node.attrs?.start || 1) + i}</T> : <View style={{width: 7, height: 7, borderRadius: 2, marginTop: 10, backgroundColor: c.amber}}/>}<View style={{flex: 1, gap: 8}}>{(item.content || []).map((child, k) => <Article key={k} node={child}/>)}</View></View>)}</View>;

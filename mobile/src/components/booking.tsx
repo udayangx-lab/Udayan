@@ -1,11 +1,12 @@
-import {createContext, use, useCallback, useMemo, useRef, useState, type ReactNode} from 'react';
+import {createContext, use, useCallback, useRef, useState, type ReactNode} from 'react';
 import {BellOff, BellRing, ExternalLink, X} from 'lucide-react-native';
-import {Linking, Modal, Pressable, StyleSheet, View} from 'react-native';
-import Animated, {FadeIn, FadeOut, SlideInDown, SlideOutDown} from 'react-native-reanimated';
+import {Linking, Modal, Platform, Pressable, StyleSheet, View} from 'react-native';
+import Animated, {Easing, FadeIn, FadeOut, SlideInDown, SlideOutDown} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import type {Cinema, Film, Show} from '@/lib/api';
-import {useApp} from '@/lib/app-state';
+import {reminderLead, useApp} from '@/lib/app-state';
 import {dayName, runtime} from '@/lib/dates';
+import {askExact, exactAllowed} from '@/lib/notify';
 import {c, font, gutter, lift, radius} from '@/lib/theme';
 import {Banner, Button, cheer, Photo, Press, RoundButton, T, thud} from './ui';
 
@@ -30,19 +31,24 @@ const Label = ({name, value, wide}: {name: string; value: string; wide?: boolean
 function Ticket({film, show, cinema, onClose}: Picked & {onClose: () => void}) {
   const {bottom} = useSafeAreaInsets(), {remindShow, reminders, track} = useApp();
   const [note, setNote] = useState<{text: string; tone: 'good' | 'bad' | 'plain'} | null>(null), [busy, setBusy] = useState(false), closing = useRef(false), [shown, setShown] = useState(true);
-  const set = reminders.some(item => item.key === `show:${show.id}`);
-  const canRemind = useMemo(() => Date.parse(show.at) - Date.now() > 61 * 6e4, [show.at]);
+  const mine = reminders.find(item => item.key === `show:${show.id}`), set = !!mine, sent = !!mine?.alert && Date.parse(mine.alert.when) <= Date.now(); // sent: it has already gone off
+  const [lead, setLead] = useState(() => reminderLead(show.at)), words = (minutes: number) => minutes === 60 ? 'an hour' : '15 minutes', [fix, setFix] = useState<{label: string; go: () => void} | null>(null);
   const close = () => {if (closing.current) return; closing.current = true; setShown(false); setTimeout(onClose, 220);};
   const book = async () => {setBusy(true); track('book', film.title); try {await openShow(show);} catch {setNote({text: 'District could not be opened. Please try again.', tone: 'bad'});} setBusy(false);};
   const remind = async () => {
+    // The ticket may have been open for a while, so the time left is measured again.
+    const left = reminderLead(show.at), before = words(left); setLead(left);
     const result = await remindShow(film, show, cinema);
     if (result === 'set') cheer();
-    setNote({set: {text: 'Done. We’ll remind you an hour before the show.', tone: 'good' as const}, removed: {text: 'Reminder removed.', tone: 'plain' as const}, late: {text: 'This show starts in less than an hour.', tone: 'plain' as const},
-      blocked: {text: 'Notifications are off for Udayan. Switch them on in your phone’s settings to get reminders.', tone: 'bad' as const}}[result]);
+    const exact = result !== 'set' || await exactAllowed();
+    setFix(result === 'blocked' && Platform.OS !== 'web' ? {label: 'Open phone settings', go: () => void Linking.openSettings()} : exact ? null : {label: 'Allow on-time reminders', go: () => void askExact().then(ok => {if (!ok) return; setFix(null); setNote({text: `All set. Your reminder will come on time, ${before} before the show.`, tone: 'good'});})});
+    setNote({set: {text: exact ? `Done. We’ll remind you ${before} before the show.` : 'Reminder set, but your phone may deliver it late to save battery. Allow “Alarms & reminders” for Udayan so it comes on time.', tone: 'good' as const}, removed: {text: 'Reminder removed.', tone: 'plain' as const}, late: {text: 'This show is about to start.', tone: 'plain' as const},
+      blocked: {text: Platform.OS === 'web' ? 'Reminders work in the installed app.' : 'Notifications are off for Udayan. Switch them on in your phone’s settings to get reminders.', tone: 'bad' as const}}[result]);
   };
   return <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={close}>
     {shown && <><Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(180)} style={[StyleSheet.absoluteFill, {backgroundColor: 'rgba(18,4,7,.66)'}]}><Pressable style={{flex: 1}} onPress={close} accessibilityLabel="Close" accessibilityRole="button"/></Animated.View>
-    <Animated.View entering={SlideInDown.springify().damping(19).stiffness(190)} exiting={SlideOutDown.duration(200)} style={{position: 'absolute', left: 12, right: 12, bottom: bottom + 12}} accessibilityViewIsModal>
+    {/* It glides and stops, with no bounce: the buttons must never move under a finger. */}
+    <Animated.View entering={SlideInDown.duration(300).easing(Easing.out(Easing.cubic))} exiting={SlideOutDown.duration(200)} style={{position: 'absolute', left: 12, right: 12, bottom: bottom + 12}} accessibilityViewIsModal>
       <View style={[s.top, lift(2)]}>
         <View style={{flexDirection: 'row', gap: 14, alignItems: 'center'}}><Photo src={film.poster} style={{width: 62, height: 88, borderRadius: 12}}/>
           <View style={{flex: 1, gap: 3}}><T as="h2" numberOfLines={2}>{film.title}</T><T as="small" color={c.muted} numberOfLines={1}>{[show.language, show.format, film.censor, runtime(film.duration)].filter(Boolean).join(' · ')}</T></View>
@@ -52,9 +58,9 @@ function Ticket({film, show, cinema, onClose}: Picked & {onClose: () => void}) {
       {/* The tear line: two punched holes and a row of dots, like the stub of a printed ticket. */}
       <View style={s.tear}><View style={[s.hole, {left: -11}]}/><View style={s.dots}>{Array.from({length: 24}, (_, i) => <View key={i} style={s.dot}/>)}</View><View style={[s.hole, {right: -11}]}/></View>
       <View style={s.stub}>
-        {note && <Banner {...note}/>}
+        {note && <Banner {...note}/>}{fix && <Button label={fix.label} kind="ghost" icon={BellRing} onPress={fix.go}/>}
         <Button label="Choose seats on District" icon={ExternalLink} busy={busy} onPress={() => void book()}/>
-        {(canRemind || set) && <Press onPress={() => void remind()} style={s.remind}>{set ? <BellOff size={18} color={c.ink}/> : <BellRing size={18} color={c.ink}/>}<T as="label">{set ? 'Remove reminder' : 'Remind me an hour before'}</T></Press>}
+        {sent ? <View style={s.remind}><BellRing size={18} color={c.muted}/><T as="label" color={c.muted}>Reminder sent. See you soon!</T></View> : (lead > 0 || set) && <Press onPress={() => void remind()} style={s.remind}>{set ? <BellOff size={18} color={c.ink}/> : <BellRing size={18} color={c.ink}/>}<T as="label">{set ? 'Remove reminder' : `Remind me ${words(lead)} before`}</T></Press>}
         <T as="small" color={c.muted} center>Live prices, seats and payment are on District.</T>
       </View>
     </Animated.View></>}
@@ -62,7 +68,7 @@ function Ticket({film, show, cinema, onClose}: Picked & {onClose: () => void}) {
 }
 const s = StyleSheet.create({
   top: {backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: gutter, paddingBottom: 16},
-  tear: {height: 22, backgroundColor: '#fff', justifyContent: 'center', overflow: 'hidden'}, hole: {position: 'absolute', width: 22, height: 22, borderRadius: 11, backgroundColor: '#50343A'},
+  tear: {height: 23, marginTop: -1, backgroundColor: '#fff', justifyContent: 'center', overflow: 'hidden'}, hole: {position: 'absolute', width: 22, height: 22, borderRadius: 11, backgroundColor: '#50343A'},
   dots: {flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: 24}, dot: {width: 5, height: 5, borderRadius: 3, backgroundColor: '#DAD5DA'},
-  stub: {backgroundColor: '#fff', borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, padding: gutter, paddingTop: 10, gap: 12}, remind: {minHeight: 48, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center'},
+  stub: {marginTop: -1, backgroundColor: '#fff', borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, padding: gutter, paddingTop: 10, gap: 12}, remind: {minHeight: 48, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center'},
 });

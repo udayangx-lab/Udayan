@@ -51,7 +51,7 @@ export function People({details}: {details: FilmDetails}) {
 }
 
 export function Critics({ratings}: {ratings: NonNullable<Film['ratings']>}) {
-  return <Section title="What critics say"><View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 12}}>{ratings.map(item => <View key={item.by} accessible accessibilityLabel={`${item.by}: ${item.score} out of ${item.of}`} style={[s.box, {flexGrow: 1, flexBasis: '46%', gap: 6}]}><View style={{flexDirection: 'row', alignItems: 'baseline'}}><T style={{fontFamily: font.heavy, fontSize: 31, lineHeight: 37, letterSpacing: -1}}>{item.score}</T><T as="label" color={c.muted}> / {item.of}</T></View>
+  return <Section title="What critics say"><View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 12}}>{ratings.map(item => <View key={item.by} accessible accessibilityLabel={`${item.by}: ${item.score} out of ${item.of}`} style={[s.box, {flexGrow: 1, flexBasis: '46%', gap: 6}]}><View style={{flexDirection: 'row', alignItems: 'baseline'}}><T style={{fontFamily: font.heavy, fontSize: 31, lineHeight: 39, letterSpacing: -1}}>{item.score}</T><T as="label" color={c.muted}> / {item.of}</T></View>
     <View style={{flexDirection: 'row', gap: 3}}>{Array.from({length: 5}, (_, i) => {const at = item.score / item.of * 5 - i; return <View key={i}><Star size={16} color={c.amber} fill={at >= .75 ? c.amber : 'none'} strokeWidth={2}/>{at >= .25 && at < .75 ? <View style={{position: 'absolute'}}><StarHalf size={16} color={c.amber} fill={c.amber} strokeWidth={2}/></View> : null}</View>;})}</View><T as="small" color={c.text}>{item.by}</T></View>)}</View></Section>;
 }
 

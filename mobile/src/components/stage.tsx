@@ -33,7 +33,7 @@ const scenes: Record<'in' | 'up', Placed[]> = {
 function Flyer({item: [name, x, y, size, turn], index, width, height}: {item: Placed; index: number; width: number; height: number}) {
   const out = useSharedValue(0), float = useSharedValue(0), calm = useReducedMotion();
   useEffect(() => {
-    out.value = calm ? 1 : withDelay(420 + index * 90, withSpring(1, {damping: 11, stiffness: 90}));
+    out.value = calm ? 1 : withDelay(420 + index * 90, withSpring(1, {mass: 1, damping: 11, stiffness: 90}));
     if (!calm) float.value = withDelay(1300 + index * 240, withRepeat(withTiming(1, {duration: 2300 + index * 260, easing: Easing.inOut(Easing.sin)}), -1, true));
     return () => {cancelAnimation(out); cancelAnimation(float);};
   }, [calm, float, index, out]);
@@ -48,7 +48,7 @@ export function Stage({children, foot, scene = 'in'}: {children: ReactNode; foot
       <Animated.View entering={FadeIn.delay(260).duration(700)} style={StyleSheet.absoluteFill}><Rays width={width} height={tall} x={width / 2} y={top + (small ? 58 : 80) + logo * .42} count={18} color="#FFC233" strength={.34}/></Animated.View>
       {scenes[scene].map((item, index) => <Flyer key={item[0]} item={item} index={index} width={width} height={tall}/>)}
       <Animated.View entering={SlideInUp.duration(720).easing(Easing.out(Easing.back(1.1)))} style={{position: 'absolute', top: 0, left: 0}}><Valance solid={top + (small ? 14 : 30)}/></Animated.View>
-      <Animated.View entering={ZoomIn.delay(260).springify().damping(12).stiffness(120)} style={{alignItems: 'center', paddingTop: top + (small ? 58 : 80)}}><Image source={require('../../assets/logo.png')} style={{width: logo, height: logo * .834}} contentFit="contain" accessibilityLabel="Udayan Cinema"/></Animated.View>
+      <Animated.View entering={ZoomIn.delay(260).springify().mass(1).damping(12).stiffness(120)} style={{alignItems: 'center', paddingTop: top + (small ? 58 : 80)}}><Image source={require('../../assets/logo.png')} style={{width: logo, height: logo * .834}} contentFit="contain" accessibilityLabel="Udayan Cinema"/></Animated.View>
       <View style={{position: 'absolute', left: 0, right: 0, bottom: -1}}><StageEdge/></View></LinearGradient>
     <View style={{paddingHorizontal: gutter + 4, paddingTop: 6, marginTop: -1, backgroundColor: '#fff', flex: 1, gap: 18}}>{Children.toArray(children).map((child, index) => <Animated.View key={isValidElement(child) ? child.key : index} entering={FadeInDown.delay(360 + index * 80).duration(420).easing(Easing.out(Easing.cubic))}>{child}</Animated.View>)}</View>{foot && <Animated.View entering={FadeIn.delay(900).duration(400)} style={{paddingHorizontal: gutter + 4, paddingTop: 22}}>{foot}</Animated.View>}
   </ScrollView></KeyboardAvoidingView>;

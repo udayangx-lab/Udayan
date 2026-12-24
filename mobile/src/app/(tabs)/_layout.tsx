@@ -16,7 +16,7 @@ const tabs = {index: {label: 'Home', icon: House}, movies: {label: 'Movies', ico
 /** The bar is a little stage: a spotlight slides across and lights the tab you're on. */
 function StageBar({state, emitter, navigateToTab}: BottomTabBarProps) {
   const {bottom} = useSafeAreaInsets(), [width, setWidth] = useState(0), slot = width / state.routes.length, x = useSharedValue(0);
-  useEffect(() => {x.value = withSpring(state.index * slot, {damping: 18, stiffness: 180});}, [slot, state.index, x]);
+  useEffect(() => {x.value = withSpring(state.index * slot, {mass: 1, damping: 18, stiffness: 180});}, [slot, state.index, x]);
   const spot = useAnimatedStyle(() => ({transform: [{translateX: x.value}]}));
   return <View style={[s.bar, lift(1.6), {bottom: Math.max(bottom, 12)}]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
     <Fill colors={rubyGrad} start={{x: 0, y: 0}} end={{x: .9, y: 1}} style={StyleSheet.absoluteFill}/>
@@ -28,10 +28,9 @@ function StageBar({state, emitter, navigateToTab}: BottomTabBarProps) {
 }
 export default function TabsLayout() {
   const {start, prefs, user} = useApp(), {intro, accounts} = start!.settings;
-  if (!user) {
-    if (!prefs.introSeen && intro.enabled) return <Redirect href="/intro"/>;
-    if (!prefs.welcomed || !accounts.guests) return <Redirect href="/welcome"/>;
-  }
+  if (!user && !prefs.introSeen && intro.enabled) return <Redirect href="/intro"/>;
+  if (!prefs.asked) return <Redirect href="/permissions"/>;
+  if (!user && (!prefs.welcomed || !accounts.guests)) return <Redirect href="/welcome"/>;
   if (!prefs.cinema) return <Redirect href="/pick-cinema"/>;
   return <Tabs backBehavior="initialRoute" screenOptions={{headerShown: false, sceneStyle: {backgroundColor: '#fff'}}} tabBar={props => <StageBar {...props}/>}><Tabs.Screen name="index"/><Tabs.Screen name="movies"/><Tabs.Screen name="cinemas"/><Tabs.Screen name="you"/></Tabs>;
 }

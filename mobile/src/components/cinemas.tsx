@@ -12,11 +12,17 @@ export function kilometres(from: {latitude: number; longitude: number}, to: {lat
   return 12742 * Math.asin(Math.sqrt(a));
 }
 /** Where the phone is, or null if the person says no. The position is used on the phone and not sent anywhere. */
-export async function whereAmI() {
+/** Whether the person has already let the app use their location, without asking. */
+export const placeAllowed = async () => (await Location.getForegroundPermissionsAsync().catch(() => null))?.granted === true;
+/** Where the phone is, or nothing if it can't say within a few seconds. `quiet` never puts a question on the screen. */
+export async function whereAmI(quiet = false) {
   try {
-    if (!(await Location.requestForegroundPermissionsAsync()).granted) return null;
-    const known = await Location.getLastKnownPositionAsync({maxAge: 10 * 6e4});
-    return (known || await Location.getCurrentPositionAsync({accuracy: Location.Accuracy.Low})).coords;
+    if (!(quiet ? await placeAllowed() : (await Location.requestForegroundPermissionsAsync()).granted)) return null;
+    const known = await Location.getLastKnownPositionAsync({maxAge: 30 * 6e4});
+    if (known) return known.coords;
+    // Some phones never answer, for example indoors with Wi-Fi positioning off.
+    const now = await Promise.race([Location.getCurrentPositionAsync({accuracy: Location.Accuracy.Balanced, mayShowUserSettingsDialog: !quiet}).catch(() => null), new Promise<null>(done => setTimeout(() => done(null), 9000))]);
+    return (now || await Location.getLastKnownPositionAsync())?.coords || null;
   } catch {return null;}
 }
 export const distanceText = (km: number) => km < 1 ? 'Under 1 km away' : km < 100 ? `${Math.round(km)} km away` : '';

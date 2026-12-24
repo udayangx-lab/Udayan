@@ -21,14 +21,14 @@ export const radius = {sm: 12, md: 18, lg: 26, full: 999};
 
 /** Text sizes. Everything in the app uses one of these. */
 export const type = {
-  hero: {fontFamily: font.heavy, fontSize: 36, lineHeight: 40, letterSpacing: -1.3},
-  h1: {fontFamily: font.heavy, fontSize: 30, lineHeight: 35, letterSpacing: -1},
-  h2: {fontFamily: font.heavy, fontSize: 23, lineHeight: 28, letterSpacing: -.6},
+  hero: {fontFamily: font.heavy, fontSize: 36, lineHeight: 45, letterSpacing: -1.3},
+  h1: {fontFamily: font.heavy, fontSize: 30, lineHeight: 38, letterSpacing: -1},
+  h2: {fontFamily: font.heavy, fontSize: 23, lineHeight: 30, letterSpacing: -.6},
   h3: {fontFamily: font.bold, fontSize: 17, lineHeight: 22, letterSpacing: -.25},
   body: {fontFamily: font.body, fontSize: 15.5, lineHeight: 24},
   label: {fontFamily: font.bold, fontSize: 14.5, lineHeight: 20, letterSpacing: -.1},
   small: {fontFamily: font.semi, fontSize: 13, lineHeight: 18},
-  time: {fontFamily: font.heavy, fontSize: 17, lineHeight: 21, letterSpacing: -.4, fontVariant: ['tabular-nums']},
+  time: {fontFamily: font.heavy, fontSize: 17, lineHeight: 22, letterSpacing: -.4, fontVariant: ['tabular-nums']},
 } satisfies Record<string, TextStyle>;
 export type TypeName = keyof typeof type;
 

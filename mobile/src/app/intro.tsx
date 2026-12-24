@@ -42,7 +42,7 @@ export default function Intro() {
   const onScroll = useAnimatedScrollHandler(event => {x.value = event.contentOffset.x;});
   // The button and status bar change colour half way through a swipe, together with the background.
   useAnimatedReaction(() => Math.round(x.value / width), (next, before) => {if (before !== null && next !== before) runOnJS(setPage)(next);}, [width]);
-  const finish = () => {setPrefs({introSeen: true}); router.replace('/welcome');};
+  const finish = () => {setPrefs({introSeen: true}); router.replace('/permissions');};
   const artWidth = Math.min(width * .7, 310), artHeight = Math.min(artWidth * 1.02, height * (short ? .34 : .37)), gap = short ? 22 : 46, focus = height * (short ? .3 : .34);
   return <View style={{flex: 1, backgroundColor: look(0).glow[1], paddingTop: top + 10, paddingBottom: bottom + 18}}><StatusBar style={now.bar}/>
     {slides.map((_, i) => <Backdrop key={i} index={i} x={x} width={width} height={height} focus={focus}/>)}

@@ -18,7 +18,7 @@ function useSway(active: boolean, ms: number, delay = 0): SharedValue<number> {
 }
 function useArrive(active: boolean, delay = 0): SharedValue<number> {
   const value = useSharedValue(active ? 0 : 0), calm = useReducedMotion();
-  useEffect(() => {value.value = active ? (calm ? 1 : withDelay(delay, withSpring(1, {damping: 13, stiffness: 120}))) : 0;}, [active, calm, delay, value]);
+  useEffect(() => {value.value = active ? (calm ? 1 : withDelay(delay, withSpring(1, {mass: 1, damping: 13, stiffness: 120}))) : 0;}, [active, calm, delay, value]);
   return value;
 }
 
