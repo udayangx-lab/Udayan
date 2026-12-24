@@ -49,9 +49,9 @@ export function Opening({ready, onDone}: {ready: boolean; onDone: () => void}) {
   const screen = useAnimatedStyle(() => ({opacity: leave.value})), name = useAnimatedStyle(() => ({opacity: word.value, transform: [{translateY: 10 * (1 - word.value)}]}));
   // Drawn large and shown small, so its edge stays sharp when it fills the screen.
   const gold = useAnimatedStyle(() => ({opacity: grow.value > 0 ? 1 : 0, transform: [{scale: Math.max(.0001, grow.value)}]}));
-  return <Animated.View accessible accessibilityLabel="Udayan Cinemas is opening" style={[StyleSheet.absoluteFill, {zIndex: 50, backgroundColor: c.red, alignItems: 'center', justifyContent: 'center', overflow: 'hidden'}, screen]}>
+  return <Animated.View accessible accessibilityLabel="Udayan Cinema is opening" style={[StyleSheet.absoluteFill, {zIndex: 50, backgroundColor: c.red, alignItems: 'center', justifyContent: 'center', overflow: 'hidden'}, screen]}>
     <View style={{width: mark.width, height: mark.height}}><Window width={mark.width} fill="#fff" onRound={round}/>
-      <Animated.Text maxFontSizeMultiplier={1} style={[{position: 'absolute', top: mark.height + 24, left: -90, right: -90, textAlign: 'center', fontFamily: font.heavy, fontSize: 28, lineHeight: 36, letterSpacing: -.9, color: '#fff'}, name]}>Udayan Cinemas</Animated.Text>
+      <Animated.Text maxFontSizeMultiplier={1} style={[{position: 'absolute', top: mark.height + 24, left: -90, right: -90, textAlign: 'center', fontFamily: font.heavy, fontSize: 28, lineHeight: 36, letterSpacing: -.9, color: '#fff'}, name]}>Udayan Cinema</Animated.Text>
       <Animated.View style={[{position: 'absolute', left: mark.width / 2 - full / 2, top: mark.centre - full / 2, width: full, height: full, borderRadius: full / 2, backgroundColor: c.sun}, gold]}/></View>
   </Animated.View>;
 }
