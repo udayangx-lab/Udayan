@@ -4,9 +4,8 @@ import {router} from 'expo-router';
 import {ChevronDown, Megaphone, MessageCircleMore, Play, Star, Ticket, WifiOff} from 'lucide-react-native';
 import {useIsFocused} from 'expo-router/react-navigation';
 import {useCallback, useEffect, useMemo, useState} from 'react';
-import {RefreshControl, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
+import {RefreshControl, StyleSheet, Text, View} from 'react-native';
 import Animated, {Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue} from 'react-native-reanimated';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Valance} from '@/art/curtains';
 import {StageBackdrop} from '@/art/stage-light';
 import {NextUp, openFilm, SoonCard, TimeTicket} from '@/components/films';
@@ -24,6 +23,8 @@ import {useBack, useFromTop} from '@/lib/back';
 import {dayName, greeting, runtime} from '@/lib/dates';
 import {follow} from '@/lib/links';
 import {load, save} from '@/lib/storage';
+import {useGlide} from '@/lib/motion';
+import {useInsets, useScreen} from '@/lib/screen';
 import {c, font, goldGrad, gutter, radius, tabBarSpace} from '@/lib/theme';
 
 /** One poster on the stage, in a thin gold frame. The middle one stands forward; its neighbours lean back. */
@@ -42,8 +43,8 @@ const Tool = ({label, onPress, children, badge}: {label: string; onPress: () => 
 /** The popup belongs to opening the app, not to coming back to this tab. */
 let greeted = false;
 export default function Home() {
-  const app = useApp(), {start, listings, cinema, offline, user, chooseCinema, opened} = app, {width} = useWindowDimensions(), {top} = useSafeAreaInsets(), book = useBooking(), focused = useIsFocused();
-  const [posts, setPosts] = useState<PostCard[]>([]), [pulling, setPulling] = useState(false), [page, setPage] = useState(0), [stage, setStage] = useState(0), [popup, setPopup] = useState(false), [exit, setExit] = useState(false), page_ = useFromTop(), x = useSharedValue(0), y = useSharedValue(0);
+  const app = useApp(), {start, listings, cinema, offline, user, chooseCinema, opened} = app, {width} = useScreen(), {top} = useInsets(), book = useBooking(), focused = useIsFocused();
+  const [posts, setPosts] = useState<PostCard[]>([]), [pulling, setPulling] = useState(false), [page, setPage] = useState(0), [stage, setStage] = useState(0), [popup, setPopup] = useState(false), [exit, setExit] = useState(false), page_ = useFromTop(), top_ = useGlide(page_), x = useSharedValue(0), y = useSharedValue(0);
   const films = useMemo(() => filmsAt(listings, cinema?.id), [cinema?.id, listings]), soon = useMemo(() => soonFilms(listings), [listings]);
   const getPosts = useCallback(async () => {try {const result = await api<{posts: PostCard[]}>('/posts'); setPosts(result.posts); void save('posts', result.posts);} catch {const kept = await load<PostCard[]>('posts'); if (kept) setPosts(kept);}}, []);
   useEffect(() => {void getPosts();}, [getPosts]);
@@ -54,14 +55,14 @@ export default function Home() {
   // The header stays at the top; its curtain lifts a little as the page moves, and stretches when it is pulled.
   const drape = useAnimatedStyle(() => ({transform: [{translateY: interpolate(y.value, [0, 260], [0, -5], Extrapolation.CLAMP)}, {scaleY: interpolate(y.value, [-140, 0], [1.3, 1], Extrapolation.CLAMP)}]}));
   // Back on this screen: to the top first, then a question before leaving. Every other tab comes back here by itself.
-  useBack(() => {if (popup) {setPopup(false); return true;} if (exit) {setExit(false); return true;} if (y.value > 60) page_.current?.scrollTo({y: 0, animated: true}); else setExit(true); return true;});
+  useBack(() => {if (popup) {setPopup(false); return true;} if (exit) {setExit(false); return true;} if (y.value > 60) top_.go(y.value, 0); else setExit(true); return true;});
   // The films now showing, once each time the app is opened.
   useEffect(() => {if (!greeted && opened && focused && films.length && start?.settings.home.popup !== false) {const wait = setTimeout(() => {greeted = true; setPopup(true);}, 500); return () => clearTimeout(wait);}}, [films.length, focused, opened, start]);
   if (!start || !cinema) return null;
   const {home} = start.settings, legacy = home.legacy || legacyText, day = film?.shows[0]?.date, shows = film?.shows.filter(show => show.date === day).slice(0, 3) || [], other = start.cinemas.find(item => item.id !== cinema.id), rating = film?.ratings?.[0];
   return <View style={{flex: 1, backgroundColor: '#fff'}}><View style={{position: 'absolute', top: 0, left: 0, right: 0, height: 420, backgroundColor: '#7D0A1B'}}/>
     {popup && films.length > 0 && <NowShowingPopup films={films} cinema={cinema} onClose={() => setPopup(false)}/>}{exit && <ExitDialog onStay={() => setExit(false)}/>}
-    <Animated.ScrollView ref={page_ as never} onScroll={scroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: tabBarSpace, backgroundColor: '#fff'}} refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} tintColor={c.sun} colors={[c.red]} progressViewOffset={bar + 40}/>}>
+    <Animated.ScrollView ref={page_ as never} onScroll={scroll} onScrollBeginDrag={top_.stop} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: tabBarSpace, backgroundColor: '#fff'}} refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} tintColor={c.sun} colors={[c.red]} progressViewOffset={bar + 40}/>}>
       <View onLayout={event => setStage(event.nativeEvent.layout.height)}>{stage > 0 && <StageBackdrop width={width} height={stage} focus={bar + 106 + poster * .73} mood={film?.cover || film?.poster}/>}
         <View style={{paddingTop: bar + 42, paddingHorizontal: gutter, alignItems: 'center'}}><Text maxFontSizeMultiplier={1.2} style={{fontFamily: font.bengali, fontSize: 25, lineHeight: 36, color: '#FFE08A'}}>{greeting()}{user ? `, ${user.name.split(' ')[0]}` : ''}</Text><T as="small" color="rgba(255,255,255,.88)">What are we watching?</T></View>
         <View style={{paddingTop: 12, minHeight: 200}}>

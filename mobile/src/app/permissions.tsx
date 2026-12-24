@@ -4,7 +4,7 @@ import {router} from 'expo-router';
 import {StatusBar} from 'expo-status-bar';
 import {ArrowRight, Check} from 'lucide-react-native';
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {Platform, ScrollView, StyleSheet, useWindowDimensions, View} from 'react-native';
+import {Platform, ScrollView, StyleSheet, View} from 'react-native';
 import Animated, {FadeInDown, ZoomIn} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Valance} from '@/art/curtains';
@@ -12,6 +12,7 @@ import {Doodle, DoodleField, type DoodleName} from '@/art/doodles';
 import {Button, cheer, Press, T} from '@/components/ui';
 import {useApp} from '@/lib/app-state';
 import {askExact, askNotifications, exactAllowed, notificationsAllowed} from '@/lib/notify';
+import {useScreen} from '@/lib/screen';
 import {c, gutter, radius} from '@/lib/theme';
 
 type Name = 'alerts' | 'place' | 'exact';
@@ -27,7 +28,7 @@ const safely = (check: () => Promise<boolean>) => check().catch(() => false);
 
 /** After the intro: everything the app would like to use, why, and one button that asks for it. Shown once, and never needed to go on. */
 export default function Permissions() {
-  const {user, prefs, setPrefs} = useApp(), {top, bottom} = useSafeAreaInsets(), {height} = useWindowDimensions(), short = height < 720;
+  const {user, prefs, setPrefs} = useApp(), {top, bottom} = useSafeAreaInsets(), {height} = useScreen(), short = height < 720;
   const [names, setNames] = useState<Name[] | null>(null), [state, setState] = useState<Record<Name, State>>({alerts: 'ask', place: 'ask', exact: 'ask'}), [busy, setBusy] = useState(false), left = useRef(false);
   const finish = useCallback(() => {if (left.current) return; left.current = true; setPrefs({asked: true}); router.replace(user || prefs.welcomed ? '/' : '/welcome');}, [prefs.welcomed, setPrefs, user]);
   const put = (name: Name, ok: boolean) => setState(current => ({...current, [name]: ok ? 'yes' : 'no'}));

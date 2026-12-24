@@ -17,6 +17,7 @@ import {Button, T} from '@/components/ui';
 import {AppProvider, outdated, useApp} from '@/lib/app-state';
 import {follow} from '@/lib/links';
 import {onNotificationTap, prepareChannels} from '@/lib/notify';
+import {MotionRule, PageIn} from '@/lib/motion';
 import {c} from '@/lib/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -27,8 +28,8 @@ export default function Layout() {
   const [fonts, fontError] = useFonts({PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold, AnekBangla_500Medium, AnekBangla_700Bold});
   useEffect(() => {if (fonts || fontError) void SplashScreen.hideAsync();}, [fonts, fontError]);
   useEffect(() => {void prepareChannels();}, []);
-  if (!fonts && !fontError) return null;
-  return <GestureHandlerRootView style={{flex: 1, backgroundColor: c.red}}><SafeAreaProvider><AppProvider><BookingProvider><Shell/></BookingProvider></AppProvider></SafeAreaProvider></GestureHandlerRootView>;
+  // The motion rule comes first and stays, so nothing on the first screen starts before it.
+  return <><MotionRule/>{(fonts || fontError) && <GestureHandlerRootView style={{flex: 1, backgroundColor: c.red}}><SafeAreaProvider><AppProvider><BookingProvider><Shell/></BookingProvider></AppProvider></SafeAreaProvider></GestureHandlerRootView>}</>;
 }
 
 function Shell() {
@@ -43,7 +44,7 @@ function Shell() {
     {ready && (!start ? <Stop title="No connection" text="We couldn’t reach Udayan. Check your internet and try again." action="Try again" icon={RefreshCw} onPress={() => void retry()} busy={busy}/>
       : status?.maintenance ? <Stop title="Back in a moment" text={status.message} action="Check again" icon={RefreshCw} onPress={() => void retry()} busy={busy}/>
       : old ? <Stop title="Time for an update" text="This version of the app is no longer supported. Update to keep booking." action={store ? 'Update the app' : undefined} icon={Download} onPress={() => {if (store) void Linking.openURL(store);}}/>
-      : <Stack screenOptions={{headerShown: false, contentStyle: {backgroundColor: '#fff'}, animation: 'slide_from_right'}}>
+      : <Stack screenOptions={{headerShown: false, contentStyle: {backgroundColor: '#fff'}, animation: 'slide_from_right'}} screenLayout={({children, route}) => <PageIn up={route.name === 'film/[id]' || route.name === 'chat'}>{children}</PageIn>}>
           <Stack.Screen name="(tabs)" options={{animation: 'fade'}}/><Stack.Screen name="intro" options={{animation: 'fade', gestureEnabled: false}}/><Stack.Screen name="permissions" options={{animation: 'fade', gestureEnabled: false}}/><Stack.Screen name="welcome" options={{animation: 'fade'}}/><Stack.Screen name="pick-cinema" options={{animation: 'fade'}}/>
           <Stack.Screen name="film/[id]" options={{animation: 'slide_from_bottom', contentStyle: {backgroundColor: c.night}}}/><Stack.Screen name="chat" options={{animation: 'slide_from_bottom'}}/></Stack>)}
     <TrailerPlayer/>{!opened && <Opening ready={ready} onDone={done}/>}

@@ -1,7 +1,7 @@
 // One definition per form drives the public form, server validation, emails, and the admin panel.
 // Keep this module free of runtime imports so Node's test runner can load it directly.
 export type FormType = 'contact' | 'advertising' | 'cafe' | 'career' | 'feedback';
-export type FieldType = 'text' | 'tel' | 'email' | 'textarea' | 'select' | 'cinema' | 'date' | 'number' | 'checkboxes' | 'rating' | 'file';
+export type FieldType = 'text' | 'tel' | 'email' | 'textarea' | 'select' | 'cinema' | 'date' | 'number' | 'checkboxes' | 'rating' | 'file' | 'film' | 'showtime';
 export type FormField = {
   name: string; label: string; type: FieldType; required?: boolean; placeholder?: string; hint?: string;
   options?: string[]; wide?: boolean; autoComplete?: string; allCinemas?: string; min?: number; max?: number;
@@ -87,6 +87,9 @@ export const formDefinitions: Record<FormType, FormDefinition> = {
       {name: 'cinema', label: 'Location', type: 'cinema', required: true},
       phone,
       {name: 'visitDate', label: 'Date of visit', type: 'date'},
+      // Chosen from the shows that really played there that day (lib/recent-shows.ts), and stored as plain words.
+      {name: 'movie', label: 'Film you watched', type: 'film', placeholder: 'Name of the film'},
+      {name: 'showTime', label: 'Show time', type: 'showtime', placeholder: 'e.g. 6:30 pm'},
       {name: 'cleanliness', label: 'Cleanliness', type: 'rating'},
       {name: 'picture', label: 'Picture quality', type: 'rating'},
       {name: 'sound', label: 'Sound quality', type: 'rating'},
@@ -179,7 +182,7 @@ export function submissionSummary(type: FormType, values: SubmissionValues) {
     case 'career': return [value('qualification'), value('role')].filter(Boolean).join(' · ');
     case 'feedback': {
       const ratings = formDefinitions.feedback.fields.filter(field => field.type === 'rating').map(field => Number(value(field.name))).filter(Boolean);
-      return ratings.length ? `Average ${(ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1)}/5` : 'Remarks only';
+      return [value('movie'), ratings.length ? `Average ${(ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1)}/5` : 'Remarks only'].filter(Boolean).join(' · ');
     }
   }
 }

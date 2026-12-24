@@ -10,13 +10,13 @@ import {useApp} from '@/lib/app-state';
 import {call, directions} from '@/lib/links';
 import {askExact, askNotifications, exactAllowed, notificationsAllowed, schedule} from '@/lib/notify';
 import {c, font, goldGrad, lift, radius} from '@/lib/theme';
-import {Button, Press, T, type Icon} from './ui';
+import {Button, Fade, Press, T, type Icon} from './ui';
 
 const round = radius.lg, gap = 12;
 /** A tappable card whose corners clip what is inside, while its shadow stays outside. */
 const Card = ({children, onPress, label, style}: {children: ReactNode; onPress: () => void; label: string; style?: StyleProp<ViewStyle>}) =>
   <View style={[{borderRadius: round, backgroundColor: '#fff'}, lift(.8), style]}><Press onPress={onPress} scale={.975} accessibilityLabel={label} style={{flex: 1, borderRadius: round, overflow: 'hidden'}}>{children}</Press></View>;
-const Cover = ({src, shade = ['rgba(26,5,8,.05)', 'rgba(26,5,8,.86)']}: {src: string; shade?: [string, string]}) => <><Image source={{uri: asset(src)}} style={StyleSheet.absoluteFill} contentFit="cover" transition={200}/><LinearGradient colors={shade} style={StyleSheet.absoluteFill}/></>;
+const Cover = ({src, shade = ['rgba(26,5,8,.05)', 'rgba(26,5,8,.86)']}: {src: string; shade?: [string, string]}) => <><Fade source={{uri: asset(src)}} style={StyleSheet.absoluteFill} contentFit="cover"/><LinearGradient colors={shade} style={StyleSheet.absoluteFill}/></>;
 const Corner = ({color = '#fff', back = 'rgba(255,255,255,.18)'}: {color?: string; back?: string}) => <View style={{position: 'absolute', top: 14, right: 14, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: back}}><ArrowUpRight size={18} color={color} strokeWidth={2.4}/></View>;
 
 /** Their cinema: the building itself, with the three things people come here to do. */
@@ -69,7 +69,7 @@ export const TouchTrio = () => <View style={{flexDirection: 'row', gap: 10}}><Sm
 export const StoryCard = ({about, year}: {about: Start['about']; year: string}) => <Card onPress={() => router.push('/story')} label="Our story" style={{height: 190}}><Cover src={about.image} shade={['rgba(92,7,20,.25)', 'rgba(43,3,9,.92)']}/><Corner/>
   <View style={[s.foot, {padding: 20}]}><T color={c.sun} maxFontSizeMultiplier={1.2} style={{fontSize: 50, lineHeight: 54, letterSpacing: -2.4, fontFamily: font.heavy}}>{year}</T><T as="h3" color="#fff">Where our story began</T></View></Card>;
 /** The gallery as a strip of its own pictures. */
-export const GalleryCard = ({photos}: {photos: Photo[]}) => <Card onPress={() => router.push('/gallery')} label={`Gallery, ${photos.length} photos`}><View style={{flexDirection: 'row', height: 118, gap: 3}}>{photos.slice(2, 5).map((photo, i) => <Image key={photo.id} source={{uri: asset(photo.src)}} style={{flex: i ? 1 : 1.5}} contentFit="cover" transition={200}/>)}</View>
+export const GalleryCard = ({photos}: {photos: Photo[]}) => <Card onPress={() => router.push('/gallery')} label={`Gallery, ${photos.length} photos`}><View style={{flexDirection: 'row', height: 118, gap: 3}}>{photos.slice(2, 5).map((photo, i) => <Fade key={photo.id} source={{uri: asset(photo.src)}} style={{flex: i ? 1 : 1.5}} contentFit="cover"/>)}</View>
   <View style={[s.line, {paddingHorizontal: 18, paddingVertical: 14}]}><T as="h3" style={{flex: 1}}>Gallery</T><T as="small" color={c.muted}>{`${photos.length} photos`}</T><ArrowUpRight size={18} color={c.red} strokeWidth={2.4}/></View></Card>;
 
 const s = StyleSheet.create({

@@ -4,11 +4,12 @@ import {api, ApiError, setToken, version, type Cinema, type Film, type Listings,
 import {load, loadToken, save, saveToken} from './storage';
 import {askNotifications, cancel, exactAllowed, notificationsAllowed, pushAddress, schedule, scheduledIds} from './notify';
 import {morningOf, today} from './dates';
+import {setMotion} from './motion';
 
 export type Reminder = {key: string; notification: string; title: string; text: string; at: string; film: string; poster: string; /** What the notification says and when it comes, kept so it can be set again if the phone drops it. */ alert?: {title: string; body: string; when: string}};
 /** Minutes before a show its reminder comes: an hour, or a quarter of an hour once the show is nearer than that. Nothing if it is about to start. */
 export function reminderLead(at: string, now = Date.now()) {const minutes = (Date.parse(at) - now) / 6e4; return minutes > 61 ? 60 : minutes > 16 ? 15 : 0;}
-type Prefs = {introSeen: boolean; /** The permission screen has been shown. */ asked: boolean; welcomed: boolean; cinema: string; news: boolean};
+type Prefs = {introSeen: boolean; /** The permission screen has been shown. */ asked: boolean; welcomed: boolean; cinema: string; news: boolean; /** Animations, once someone has chosen; until then the usual. */ motion?: boolean};
 const firstPrefs: Prefs = {introSeen: false, asked: false, welcomed: false, cinema: '', news: false};
 type Value = {
   ready: boolean; /** The opening animation has finished. */ opened: boolean; setOpened: (opened: boolean) => void; start: Start | null; listings: Listings | null; offline: boolean; refresh: () => Promise<void>;
@@ -28,6 +29,7 @@ export function AppProvider({children}: {children: ReactNode}) {
   const install = useRef(''), device = useRef(''), lastLoad = useRef(0);
 
   const setPrefs = useCallback((changes: Partial<Prefs>) => putPrefs(current => {const next = {...current, ...changes}; void save('prefs', next); return next;}), []);
+  useEffect(() => {if (prefs.motion !== undefined) setMotion(prefs.motion);}, [prefs.motion]);
   const setUser = useCallback((next: User) => {putUser(next); void save('user', next);}, []);
   const track = useCallback((name: string, label = '') => {if (install.current) void api('/event', {method: 'POST', body: {name, label, install: install.current}}).catch(() => {});}, []);
 
@@ -44,7 +46,7 @@ export function AppProvider({children}: {children: ReactNode}) {
   useEffect(() => {void (async () => {
     const [p, s, l, u, films, list, id, token] = await Promise.all([load<Prefs>('prefs'), load<Start>('start'), load<Listings>('listings'), load<User>('user'), load<SavedFilm[]>('saved'), load<Reminder[]>('reminders'), load<string>('install'), loadToken()]);
     install.current = id || randomId(); if (!id) void save('install', install.current);
-    if (p) putPrefs({...firstPrefs, ...p}); if (s) setStart(s); if (l) setListings(l); if (films) setSaved(films);
+    if (p) {putPrefs({...firstPrefs, ...p}); setMotion(p.motion ?? null);} if (s) setStart(s); if (l) setListings(l); if (films) setSaved(films);
     setReminders((list || []).filter(item => Date.parse(item.at) > Date.now()));
     if (token && u) {setToken(token); putUser(u); void api<{user: User}>('/me').then(result => {setUser(result.user); setSaved(result.user.saved);}).catch(error => {if (error instanceof ApiError && error.status === 401) endSession();});}
     track('open');
@@ -58,6 +60,13 @@ export function AppProvider({children}: {children: ReactNode}) {
     const listener = Phone.addEventListener('change', state => {if (state === 'active' && Date.now() - lastLoad.current > 5 * 6e4) void refresh();});
     return () => listener.remove();
   }, [refresh]);
+
+  // Opened a moment too early, or in a dead spot: it tries again by itself until the shows arrive.
+  useEffect(() => {
+    if (!offline) return;
+    const timer = setInterval(() => {if (Phone.currentState === 'active') void refresh();}, 12e3);
+    return () => clearInterval(timer);
+  }, [offline, refresh]);
 
   const register = useCallback(async (cinema: string) => {
     if (!await notificationsAllowed()) return;
@@ -129,8 +138,11 @@ export function AppProvider({children}: {children: ReactNode}) {
     if (user) void api('/me', {method: 'PATCH', body: {saved: next}}).catch(() => {});
     if (!adding) {await dropReminder(key); return false;}
     track('save', film.title);
-    if (film.releaseDate && film.releaseDate > today() && await askNotifications()) {
-      const when = morningOf(film.releaseDate), alert = {title: `${film.title} is out today`, body: 'See today’s shows at your Udayan.', when: when.toISOString()}, notification = await schedule(alert.title, alert.body, when, `/film/${film.id}`);
+    const day = film.releaseDate && film.releaseDate > today() ? film.releaseDate : '';
+    // The bell rings first; the phone's question, if there is one, comes once it has settled.
+    if (day && !await notificationsAllowed()) await new Promise(done => setTimeout(done, 1100));
+    if (day && await askNotifications()) {
+      const when = morningOf(day), alert = {title: `${film.title} is out today`, body: 'See today’s shows at your Udayan.', when: when.toISOString()}, notification = await schedule(alert.title, alert.body, when, `/film/${film.id}`);
       if (notification) putReminders(list => [...list, {key, notification, title: film.title, text: 'Release day', at: when.toISOString(), film: film.id, poster: film.poster, alert}]);
     }
     return true;

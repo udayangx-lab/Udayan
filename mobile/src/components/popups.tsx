@@ -2,13 +2,15 @@ import {Image} from 'expo-image';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Ticket, X} from 'lucide-react-native';
 import {useId, useState} from 'react';
-import {BackHandler, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
-import Animated, {Extrapolation, FadeIn, FadeInDown, FadeInUp, interpolate, useAnimatedStyle, useSharedValue, ZoomIn, type SharedValue} from 'react-native-reanimated';
+import {BackHandler, Modal, Platform, Pressable, StyleSheet, Text, View} from 'react-native';
+import Animated, {Extrapolation, FadeIn, FadeInDown, FadeInUp, FadeOut, interpolate, useAnimatedStyle, useSharedValue, ZoomIn, type SharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg, {ClipPath, Defs, G, Image as SvgImage, LinearGradient as Shade, Path, Rect, Stop} from 'react-native-svg';
 import {Doodle, DoodleField} from '@/art/doodles';
 import {asset, type Cinema, type Film} from '@/lib/api';
 import {dayName, runtime} from '@/lib/dates';
+import {useLeave} from '@/lib/motion';
+import {useScreen} from '@/lib/screen';
 import {c, font, lift, radius, rubyGrad} from '@/lib/theme';
 import {openFilm} from './films';
 import {SnapCarousel} from './snap-carousel';
@@ -46,20 +48,21 @@ function Mark({index, x, step}: {index: number; x: SharedValue<number>; step: nu
 }
 /** What is on, the moment the app opens: every film now showing, to swipe through and book. */
 export function NowShowingPopup({films, cinema, onClose}: {films: Film[]; cinema: Cinema; onClose: () => void}) {
-  const {width, height} = useWindowDimensions(), {top, bottom} = useSafeAreaInsets(), x = useSharedValue(0), [page, setPage] = useState(0), card = Math.min(width - 48, 400), tall = Math.min(card * 1.66, height - top - bottom - 178), step = card + 14;
-  const book = (id: string) => {onClose(); openFilm(id);};
-  return <Modal transparent visible statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={onClose}><Animated.View entering={FadeIn.duration(260)} style={{flex: 1, backgroundColor: 'rgba(26,5,10,.94)'}}>
-    {films.map((film, index) => Math.abs(index - page) < 2 ? <Glow key={film.id} film={film} index={index} x={x} step={step}/> : null)}<LinearGradient colors={['rgba(20,4,9,.62)', 'rgba(20,4,9,.34)', 'rgba(20,4,9,.66)']} style={StyleSheet.absoluteFill}/><Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityElementsHidden importantForAccessibility="no"/>
+  const {width, height} = useScreen(), {top, bottom} = useSafeAreaInsets(), x = useSharedValue(0), [page, setPage] = useState(0), card = Math.min(width - 48, 400), tall = Math.min(card * 1.66, height - top - bottom - 178), step = card + 14;
+  const {shown, leave} = useLeave(onClose), book = (id: string) => {leave(); openFilm(id);};
+  return <Modal transparent visible statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={leave}>{shown && <Animated.View entering={FadeIn.duration(260)} exiting={FadeOut.duration(200)} style={{flex: 1, backgroundColor: 'rgba(26,5,10,.94)'}}>
+    {films.map((film, index) => Math.abs(index - page) < 2 ? <Glow key={film.id} film={film} index={index} x={x} step={step}/> : null)}<LinearGradient colors={['rgba(20,4,9,.62)', 'rgba(20,4,9,.34)', 'rgba(20,4,9,.66)']} style={StyleSheet.absoluteFill}/><Pressable style={StyleSheet.absoluteFill} onPress={leave} accessibilityElementsHidden importantForAccessibility="no"/>
     <View style={{flex: 1, paddingTop: top + 12, paddingBottom: bottom + 12, justifyContent: 'center', gap: 18, pointerEvents: 'box-none'}}>
       <Animated.View entering={FadeInDown.delay(120).duration(420)} style={{alignItems: 'center', pointerEvents: 'none'}}><Text maxFontSizeMultiplier={1.15} style={{fontFamily: font.bengali, fontSize: 29, lineHeight: 42, color: '#fff'}}>এখন চলছে</Text><T as="label" color="rgba(255,255,255,.9)">Now showing at Udayan {cinema.name}</T></Animated.View>
-      <Animated.View entering={FadeInUp.delay(80).springify().mass(1).damping(17).stiffness(120)}><SnapCarousel items={films} step={step} width={width} x={x} onPage={setPage} keyOf={item => item.id} render={(item, index) => <Banner film={item} index={index} x={x} step={step} width={card} height={tall} onOpen={() => book(item.id)} onClose={onClose}/>}/></Animated.View>
-      {films.length > 1 && <View style={{flexDirection: 'row', gap: 6, justifyContent: 'center', height: 7}} accessible accessibilityLabel={`Film ${page + 1} of ${films.length}`}>{films.map((item, index) => <Mark key={item.id} index={index} x={x} step={step}/>)}</View>}</View></Animated.View></Modal>;
+      <Animated.View entering={FadeInUp.delay(80).springify().mass(1).damping(17).stiffness(120)}><SnapCarousel items={films} step={step} width={width} x={x} onPage={setPage} keyOf={item => item.id} render={(item, index) => <Banner film={item} index={index} x={x} step={step} width={card} height={tall} onOpen={() => book(item.id)} onClose={leave}/>}/></Animated.View>
+      {films.length > 1 && <View style={{flexDirection: 'row', gap: 6, justifyContent: 'center', height: 7}} accessible accessibilityLabel={`Film ${page + 1} of ${films.length}`}>{films.map((item, index) => <Mark key={item.id} index={index} x={x} step={step}/>)}</View>}</View></Animated.View>}</Modal>;
 }
 
 /** Asked before the app closes from the back button. */
 export function ExitDialog({onStay}: {onStay: () => void}) {
-  return <Modal transparent visible statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={onStay}><View style={{flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, backgroundColor: 'rgba(26,2,6,.72)'}}><Pressable style={StyleSheet.absoluteFill} onPress={onStay} accessibilityLabel="Stay in the app"/>
+  const {shown, leave} = useLeave(onStay, 160);
+  return <Modal transparent visible statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={leave}>{shown && <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(160)} style={{flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, backgroundColor: 'rgba(26,2,6,.72)'}}><Pressable style={StyleSheet.absoluteFill} onPress={leave} accessibilityLabel="Stay in the app"/>
     <Animated.View entering={ZoomIn.springify().mass(1).damping(17).stiffness(190)} accessibilityViewIsModal style={[{width: '100%', maxWidth: 360, borderRadius: radius.lg + 4, backgroundColor: '#fff', overflow: 'hidden'}, lift(2)]}><LinearGradient colors={rubyGrad} start={{x: 0, y: 0}} end={{x: 1, y: 1}} style={{height: 118, alignItems: 'center', justifyContent: 'center'}}><DoodleField items={[['spark', .16, .3, 22, 0], ['ticket', .14, .72, 44, -14], ['star', .84, .26, 24, 12], ['reel', .88, .74, 46, 10]]} color="#FFD34D" opacity={.5}/><Doodle name="popcorn" size={66} color="#fff" accent={c.sun} weight={2.3}/></LinearGradient>
-      <View style={{padding: 22, gap: 8}}><T as="h2" center>Leaving already?</T><T color={c.muted} center>The next show is only a tap away.</T><Button label="Stay" onPress={onStay} style={{marginTop: 10}}/><Button label="Exit app" kind="ghost" onPress={() => {onStay(); if (Platform.OS === 'android') BackHandler.exitApp();}}/></View></Animated.View></View></Modal>;
+      <View style={{padding: 22, gap: 8}}><T as="h2" center>Leaving already?</T><T color={c.muted} center>The next show is only a tap away.</T><Button label="Stay" onPress={leave} style={{marginTop: 10}}/><Button label="Exit app" kind="ghost" onPress={() => {onStay(); if (Platform.OS === 'android') BackHandler.exitApp();}}/></View></Animated.View></Animated.View>}</Modal>;
 }
 const s = StyleSheet.create({close: {position: 'absolute', top: 0, right: 0, width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff'}});

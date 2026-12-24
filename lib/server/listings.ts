@@ -1,6 +1,7 @@
 import {collectFilmDetails, collectListings, collectUpcoming} from '@/scripts/lib/listings.mjs';
 import {query} from './db';
 import {readContent, readSetting, writeSetting} from './content';
+import {rememberShows, watchable, type RecentShows} from '@/lib/recent-shows';
 import {buildComingSoon, defaultUpcomingSettings, type UpcomingSettings} from '@/lib/coming-soon';
 import {indiaDate, type DistrictUpcoming, type FilmDetails, type ListingsFeed, type LiveListings} from '@/lib/listings';
 
@@ -14,6 +15,12 @@ export async function readListings() {
   return feed?.version === 2 ? feed : null;
 }
 export async function readFilmDetails() {return await readSetting<Record<string, FilmDetails>>('film-details') || {};}
+/** Shows from the last two weeks, with the admin's corrections to titles and posters, for choosing the one being rated. */
+export async function readRecentShows(now = Date.now()) {
+  const [saved, feed, overrides] = await Promise.all([readSetting<RecentShows>('recent-shows'), readListings(), readOverrides()]), hidden = new Set(overrides.hidden);
+  return Object.fromEntries(Object.entries(watchable(rememberShows(saved || {}, feed || {venues: {}}, now), now)).map(([cinema, films]) => [cinema,
+    films.filter(film => !hidden.has(film.id)).map(({releaseDate: _released, ...film}) => ({...film, title: overrides.titles[film.id] || film.title, poster: overrides.posters[film.id] || film.poster}))]));
+}
 export async function readUpcoming() {return await readSetting<DistrictUpcoming>('upcoming-district');}
 
 export async function readOverrides(): Promise<ListingOverrides> {
@@ -83,6 +90,7 @@ export async function refreshListings() {
       collectUpcoming({previous: previousUpcoming}) as Promise<DistrictUpcoming>,
     ]);
     await Promise.all([writeSetting('live-listings', result), writeSetting('upcoming-district', upcoming)]);
+    await writeSetting('recent-shows', rememberShows(await readSetting<RecentShows>('recent-shows') || {}, result)).catch(error => console.error('[listings] recent shows:', error));
     // Extra reading for the app's film pages, films now showing first and then coming soon by date. It comes last and can only add: if it fails, the showtimes above are already safe.
     try {
       const soon = (await publicFeed(result)).upcoming || [];

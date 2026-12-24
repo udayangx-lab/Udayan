@@ -1,15 +1,16 @@
 import {useEffect} from 'react';
 import {StyleSheet, View} from 'react-native';
-import Animated, {cancelAnimation, Easing, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue} from 'react-native-reanimated';
+import Animated, {cancelAnimation, Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue} from 'react-native-reanimated';
 import Svg, {Circle, Ellipse, G, Path, Rect} from 'react-native-svg';
 import type {Scene} from '@/lib/api';
 import {Marquee} from './marquee';
 import {Projector} from './projector';
+import {useCalm} from '@/lib/motion';
 
 const Line = Animated.createAnimatedComponent(Path);
 /** 0 → 1 → 0, for ever. `active` starts it, so a scene moves only while it is on screen. */
 function useSway(active: boolean, ms: number, delay = 0): SharedValue<number> {
-  const value = useSharedValue(0), calm = useReducedMotion();
+  const value = useSharedValue(0), calm = useCalm();
   useEffect(() => {
     if (active && !calm) value.value = withDelay(delay, withRepeat(withTiming(1, {duration: ms, easing: Easing.inOut(Easing.sin)}), -1, true));
     return () => cancelAnimation(value);
@@ -17,7 +18,7 @@ function useSway(active: boolean, ms: number, delay = 0): SharedValue<number> {
   return value;
 }
 function useArrive(active: boolean, delay = 0): SharedValue<number> {
-  const value = useSharedValue(active ? 0 : 0), calm = useReducedMotion();
+  const value = useSharedValue(active ? 0 : 0), calm = useCalm();
   useEffect(() => {value.value = active ? (calm ? 1 : withDelay(delay, withSpring(1, {mass: 1, damping: 13, stiffness: 120}))) : 0;}, [active, calm, delay, value]);
   return value;
 }
@@ -51,7 +52,7 @@ function TicketScene({w, box, active}: {w: number; box: number; active: boolean}
 }
 
 function Kernel({x, delay, active, lift}: {x: number; delay: number; active: boolean; lift: number}) {
-  const t = useSharedValue(0), calm = useReducedMotion();
+  const t = useSharedValue(0), calm = useCalm();
   useEffect(() => {
     if (active && !calm) t.value = withDelay(delay, withRepeat(withSequence(withTiming(1, {duration: 620, easing: Easing.out(Easing.quad)}), withTiming(0, {duration: 560, easing: Easing.in(Easing.quad)}), withTiming(0, {duration: 500})), -1));
     return () => cancelAnimation(t);
@@ -60,7 +61,7 @@ function Kernel({x, delay, active, lift}: {x: number; delay: number; active: boo
   return <Animated.View style={[{position: 'absolute', left: x, top: 0}, style]}><Svg width={28} height={28} viewBox="0 0 28 28"><G fill="#FFF9E6" stroke="#F2C24B" strokeWidth={1}><Circle cx={9} cy={11} r={7}/><Circle cx={18} cy={9} r={7}/><Circle cx={14} cy={18} r={8}/></G><Circle cx={14} cy={13} r={2.6} fill="#F5A623"/></Svg></Animated.View>;
 }
 function ReminderScene({w, active}: {w: number; active: boolean}) {
-  const swing = useSharedValue(0), calm = useReducedMotion(), box = w * .4;
+  const swing = useSharedValue(0), calm = useCalm(), box = w * .4;
   useEffect(() => {
     if (active && !calm) swing.value = withRepeat(withSequence(...[14, -13, 10, -8, 5, 0].map(angle => withTiming(angle, {duration: 150})), withDelay(1300, withTiming(0, {duration: 10}))), -1);
     return () => cancelAnimation(swing);
@@ -83,7 +84,7 @@ function Pin({x, y, delay, active, color}: {x: number; y: number; delay: number;
   return <Animated.View style={[{position: 'absolute', left: x - 32, top: y - 82}, style]}><Svg width={64} height={86} viewBox="0 0 64 86"><Ellipse cx={32} cy={80} rx={13} ry={4.5} fill="#7A3B00" opacity={.35}/><Path d="M32 80 C22 60 4 50 4 30 A28 28 0 0 1 60 30 C60 50 42 60 32 80 Z" fill={color}/><Path d="M17 24 Q32 13 47 24 V42 H17 Z" fill="#fff"/><Path d="M27 28 L39 33 L27 38 Z" fill={color}/></Svg></Animated.View>;
 }
 function CinemasScene({w, h, active}: {w: number; h: number; active: boolean}) {
-  const draw = useSharedValue(0), calm = useReducedMotion();
+  const draw = useSharedValue(0), calm = useCalm();
   useEffect(() => {draw.value = active ? (calm ? 1 : withTiming(1, {duration: 1500, easing: Easing.inOut(Easing.cubic)})) : 0;}, [active, calm, draw]);
   const water = useAnimatedProps(() => ({strokeDashoffset: 460 * (1 - draw.value)}));
   return <View style={StyleSheet.absoluteFill}><Svg width="100%" height="100%" viewBox="0 0 320 340" preserveAspectRatio="xMidYMid slice">

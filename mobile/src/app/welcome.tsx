@@ -1,15 +1,16 @@
 import {router} from 'expo-router';
-import {StyleSheet, useWindowDimensions, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import Animated, {FadeInDown} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Text} from 'react-native';
 import {Photo, Button, Press, T} from '@/components/ui';
 import {useApp} from '@/lib/app-state';
+import {useScreen} from '@/lib/screen';
 import {c, font, gutter} from '@/lib/theme';
 
 export default function Welcome() {
-  const {start, setPrefs, listings} = useApp(), {bottom, top} = useSafeAreaInsets(), {width, height} = useWindowDimensions(), {guests = true, signUp = true} = start?.settings.accounts || {};
+  const {start, setPrefs, listings} = useApp(), {bottom, top} = useSafeAreaInsets(), {width, height} = useScreen(), {guests = true, signUp = true} = start?.settings.accounts || {};
   const films = [...new Map([...Object.values(listings?.venues || {}).flatMap(venue => venue.movies), ...(listings?.soon || [])].filter(film => film.poster).map(film => [film.id, film.poster])).values()].slice(0, 6);
   const enter = () => {setPrefs({introSeen: true, welcomed: true}); router.replace('/pick-cinema');}, w = width * .4;
   return <View style={{flex: 1, backgroundColor: c.night, overflow: 'hidden'}}>

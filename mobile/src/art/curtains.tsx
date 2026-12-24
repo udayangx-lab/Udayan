@@ -1,6 +1,6 @@
 import {useId} from 'react';
-import {useWindowDimensions} from 'react-native';
 import Svg, {Circle, ClipPath, Defs, G, LinearGradient, Path, Rect, Stop} from 'react-native-svg';
+import {useScreen} from '@/lib/screen';
 
 const swags = 5, drop = 30;
 /**
@@ -8,7 +8,7 @@ const swags = 5, drop = 30;
  * a gold hem, all as one piece of cloth. `solid` is how far down it is unbroken, so buttons can sit on it.
  */
 export function Valance({solid}: {solid: number}) {
-  const {width} = useWindowDimensions(), id = useId().replace(/\W/g, ''), w = width / swags, height = solid + drop + 16, pleats = 15, pleat = width / pleats;
+  const {width} = useScreen(), id = useId().replace(/\W/g, ''), w = width / swags, height = solid + drop + 16, pleats = 15, pleat = width / pleats;
   /** The hem's curve, moved up by `lift` and flattened by `ease`: every drape line is a copy of it. */
   const line = (lift = 0, ease = 1, start = true) => `${start ? `M0 ${solid - lift} ` : `V${solid - lift} `}${Array.from({length: swags}, (_, i) => `Q${(i + .5) * w} ${solid - lift + drop * 2 * ease} ${(i + 1) * w} ${solid - lift}`).join(' ')}`;
   const cloth = `M0 0 ${line(0, 1, false)} V0 Z`;

@@ -1,14 +1,15 @@
 import * as Haptics from 'expo-haptics';
-import {Image} from 'expo-image';
+import {Image, type ImageProps} from 'expo-image';
 import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
 import {ArrowLeft, ArrowRight, ChevronRight} from 'lucide-react-native';
 import {Children, useEffect, useId, useState, type ComponentType, type ReactNode} from 'react';
-import {ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle} from 'react-native';
-import Animated, {FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming} from 'react-native-reanimated';
+import {Platform, Pressable, StyleSheet, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle} from 'react-native';
+import Animated, {cancelAnimation, Easing, FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import Svg, {Defs, LinearGradient as SvgGradient, Stop, Text as SvgText} from 'react-native-svg';
+import Svg, {Circle, Defs, LinearGradient as SvgGradient, Stop, Text as SvgText} from 'react-native-svg';
 import {asset} from '@/lib/api';
+import {useCalm} from '@/lib/motion';
 import {c, font, gutter, goldGrad, lift, radius, redGrad, rubyGrad, sunGrad, type, type TypeName} from '@/lib/theme';
 
 export const tap = () => {if (Platform.OS !== 'web') void Haptics.selectionAsync();};
@@ -19,6 +20,13 @@ export type Icon = ComponentType<{size?: number; color?: string; strokeWidth?: n
 /** All text. Grows with the phone's text size up to 1.35×, beyond which times and prices would no longer fit. */
 export function T({as = 'body', color = c.ink, center, style, ...rest}: {as?: TypeName; color?: string; center?: boolean} & TextProps) {
   return <Text maxFontSizeMultiplier={1.35} {...(as === 'hero' || as === 'h1' || as === 'h2' ? {accessibilityRole: 'header' as const} : {})} style={[type[as], {color}, center && {textAlign: 'center'}, style]} {...rest}/>;
+}
+
+/** A turning ring for short waits. Android's own spinner stands still when the phone's animations are off. */
+export function Spinner({size = 24, color = '#fff'}: {size?: number; color?: string}) {
+  const turn = useSharedValue(0), style = useAnimatedStyle(() => ({transform: [{rotate: `${turn.value}deg`}]})), width = Math.max(2.5, size * .1), r = (size - width) / 2, round = 2 * Math.PI * r;
+  useEffect(() => {turn.value = withRepeat(withTiming(360, {duration: 850, easing: Easing.linear}), -1); return () => cancelAnimation(turn);}, [turn]);
+  return <Animated.View accessibilityRole="progressbar" accessibilityLabel="Please wait" style={[{width: size, height: size}, style]}><Svg width={size} height={size}><Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeOpacity={.25} strokeWidth={width}/><Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeDasharray={`${round * .28} ${round}`}/></Svg></Animated.View>;
 }
 
 const Touch = Animated.createAnimatedComponent(Pressable);
@@ -34,7 +42,7 @@ export function Button({label, onPress, kind = 'red', icon: IconView, trailing, 
   const box = {red: {}, gold: {}, dark: {backgroundColor: c.wine}, light: {backgroundColor: '#fff'}, ghost: {backgroundColor: '#fff', borderWidth: 1.5, borderColor: c.line}, glass: {backgroundColor: 'rgba(255,255,255,.13)', borderWidth: 1, borderColor: c.onDarkLine}}[kind];
   return <Press onPress={onPress} disabled={off} accessibilityState={{disabled: off, busy}} style={[s.button, box, disabled && {opacity: .5}, style]}>
     {(kind === 'red' || kind === 'gold') && <LinearGradient colors={kind === 'red' ? redGrad : goldGrad} start={{x: 0, y: 0}} end={{x: 1, y: 1}} style={[StyleSheet.absoluteFill, {borderRadius: radius.full}]}/>}
-    {busy ? <ActivityIndicator color={ink}/> : <View style={{flexDirection: trailing ? 'row-reverse' : 'row', alignItems: 'center', gap: 9}}>{IconView && <View><IconView size={19} color={ink} strokeWidth={2.2}/></View>}<T as="label" color={ink} style={{fontSize: 16}} numberOfLines={1}>{label}</T></View>}
+    {busy ? <Spinner color={ink}/> : <View style={{flexDirection: trailing ? 'row-reverse' : 'row', alignItems: 'center', gap: 9}}>{IconView && <View><IconView size={19} color={ink} strokeWidth={2.2}/></View>}<T as="label" color={ink} style={{fontSize: 16}} numberOfLines={1}>{label}</T></View>}
   </Press>;
 }
 export function RoundButton({icon: IconView, label, onPress, dark: onDark, glass, active, size = 44}: {icon: Icon; label: string; onPress: () => void; dark?: boolean; /** Over a photo, where the picture behind may be bright. */ glass?: boolean; active?: boolean; size?: number}) {
@@ -49,9 +57,17 @@ export function Chip({label, active, onPress, dark}: {label: string; active?: bo
   return onPress ? <Press onPress={onPress} accessibilityState={{selected: active}} style={style}>{body}</Press> : <View style={style}>{body}</View>;
 }
 
+/**
+ * A picture that fades in once. The fade is the app's own: the image library's swaps two layers each time a picture changes
+ * size, and turning the phone in the middle of that could leave neither showing.
+ */
+export function Fade({style, transition: _own, ...image}: ImageProps) {
+  const shown = useSharedValue(0), look = useAnimatedStyle(() => ({opacity: shown.value})), show = () => {if (!shown.value) shown.value = withTiming(1, {duration: 280});};
+  return <Animated.View style={[{overflow: 'hidden'}, style as ViewStyle, look]}><Image {...image} style={StyleSheet.absoluteFill} onDisplay={show} onLoad={show}/></Animated.View>;
+}
 /** Photos fade in over a soft tint, and stay on the phone once loaded. */
 export function Photo({src, alt = '', style, fit = 'cover', tint = '#EBE6E8'}: {src: string; alt?: string; style?: StyleProp<ViewStyle>; fit?: 'cover' | 'contain'; tint?: string}) {
-  return <View style={[{overflow: 'hidden', backgroundColor: tint}, style]}>{src ? <Image source={{uri: asset(src)}} style={StyleSheet.absoluteFill} contentFit={fit} transition={260} cachePolicy="memory-disk" recyclingKey={src} accessibilityLabel={alt || undefined} accessible={Boolean(alt)}/> : null}</View>;
+  return <View style={[{overflow: 'hidden', backgroundColor: tint}, style]}>{src ? <Fade source={{uri: asset(src)}} style={StyleSheet.absoluteFill} contentFit={fit} cachePolicy="memory-disk" recyclingKey={src} accessibilityLabel={alt || undefined} accessible={Boolean(alt)}/> : null}</View>;
 }
 /** Big years in the brand's sunrise colours, yellow into red. */
 export function SunText({children, size}: {children: string; size: number}) {
@@ -85,7 +101,7 @@ export function Banner({text, tone = 'bad'}: {text: string; tone?: 'bad' | 'good
   return <Animated.View entering={FadeIn} accessibilityLiveRegion="polite" style={{padding: 14, borderRadius: radius.md, backgroundColor: tone === 'bad' ? c.blush : tone === 'good' ? '#E9F6EF' : c.soft}}><T as="small" color={tone === 'bad' ? c.redDeep : tone === 'good' ? c.green : c.text}>{text}</T></Animated.View>;
 }
 export function Skeleton({style}: {style?: StyleProp<ViewStyle>}) {
-  const glow = useSharedValue(.5), calm = useReducedMotion();
+  const glow = useSharedValue(.5), calm = useCalm();
   useEffect(() => {if (!calm) glow.value = withRepeat(withTiming(1, {duration: 800}), -1, true);}, [calm, glow]);
   const animated = useAnimatedStyle(() => ({opacity: glow.value}));
   return <Animated.View style={[{backgroundColor: '#F0ECE8', borderRadius: radius.md}, style, animated]}/>;

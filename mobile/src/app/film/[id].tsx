@@ -3,9 +3,8 @@ import {router, useLocalSearchParams} from 'expo-router';
 import {StatusBar} from 'expo-status-bar';
 import {ArrowLeft, Heart, Play, Share2, Star} from 'lucide-react-native';
 import {useEffect, useMemo, useState} from 'react';
-import {Share, StyleSheet, useWindowDimensions, View} from 'react-native';
+import {Share, StyleSheet, View} from 'react-native';
 import Animated, {Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {StageBackdrop} from '@/art/stage-light';
 import {CafeCard, Critics, GettingThere, MoreFilms, People, RoomFinder, Section, Story, TrailerCard} from '@/components/film-sections';
 import {ArchPoster, DayStrip, ShowGroups} from '@/components/films';
@@ -16,10 +15,11 @@ import {siteUrl, type Film} from '@/lib/api';
 import {filmsAt, findFilm, soonFilms, useApp} from '@/lib/app-state';
 import {daysUntil, runtime, shortDate} from '@/lib/dates';
 import {follow, restart} from '@/lib/links';
+import {useInsets, useScreen} from '@/lib/screen';
 import {c, gutter, lift, rubyGrad} from '@/lib/theme';
 
 export default function FilmScreen() {
-  const {id} = useLocalSearchParams<{id: string}>(), {listings, start, cinema: home, saved, toggleSaved, track} = useApp(), {top, bottom} = useSafeAreaInsets(), {width} = useWindowDimensions();
+  const {id} = useLocalSearchParams<{id: string}>(), {listings, start, cinema: home, saved, toggleSaved, track} = useApp(), {top, bottom} = useInsets(), {width} = useScreen();
   const {film: found, soon} = findFilm(listings, id), info = found || soon, y = useSharedValue(0), [titleEnd, setTitleEnd] = useState(420);
   const venues = useMemo(() => (start?.cinemas || []).map(cinema => ({cinema, film: filmsAt(listings, cinema.id).find(item => item.id === id)})).filter((item): item is {cinema: typeof item.cinema; film: Film} => Boolean(item.film)), [id, listings, start]);
   const [venue, setVenue] = useState(home?.id || ''), here = venues.find(item => item.cinema.id === venue) || venues[0], dates = [...new Set(here?.film.shows.map(show => show.date) || [])].sort();

@@ -11,7 +11,7 @@ import {clockTime} from '@/lib/dates';
 import {useBooking} from './booking';
 import {ArchPoster, filling, openFilm, screenName} from './films';
 import {Band} from './stage';
-import {Photo, Press, SectionHead, T, Tile} from './ui';
+import {Fade, Photo, Press, SectionHead, T, Tile} from './ui';
 
 export const Section = ({title, children, wide}: {title: string; children: ReactNode; /** Content scrolls to the screen's edges. */ wide?: boolean}) => <View><SectionHead title={title}/><View style={wide ? undefined : {paddingHorizontal: gutter}}>{children}</View></View>;
 
@@ -47,7 +47,7 @@ const initials = (name: string) => name.split(/\s+/).map(word => word[0]).slice(
 export function People({details}: {details: FilmDetails}) {
   const people = [...details.cast.map(person => ({...person, role: 'Cast'})), ...details.directors.map(name => ({name, photo: details.cast.find(person => person.name === name)?.photo || '', role: 'Director'}))];
   if (!people.length) return null;
-  return <Band tone="soft"><SectionHead title="Cast and crew"/><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: gutter, gap: 16}}>{people.map(person => <View key={person.role + person.name} accessible accessibilityLabel={`${person.name}, ${person.role}`} style={{width: 92, alignItems: 'center', gap: 2}}><View style={s.face}>{person.photo ? <Image source={{uri: asset(person.photo)}} style={{width: 92, height: 92}} contentFit="cover" transition={200}/> : <T style={{fontFamily: font.heavy, fontSize: 25, lineHeight: 32}} color={c.redDeep}>{initials(person.name)}</T>}</View><T as="small" center numberOfLines={2} style={{marginTop: 7}}>{person.name}</T><T as="small" center color={c.muted} style={{fontSize: 12.5}}>{person.role}</T></View>)}</ScrollView></Band>;
+  return <Band tone="soft"><SectionHead title="Cast and crew"/><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: gutter, gap: 16}}>{people.map(person => <View key={person.role + person.name} accessible accessibilityLabel={`${person.name}, ${person.role}`} style={{width: 92, alignItems: 'center', gap: 2}}><View style={s.face}>{person.photo ? <Fade source={{uri: asset(person.photo)}} style={{width: 92, height: 92}} contentFit="cover"/> : <T style={{fontFamily: font.heavy, fontSize: 25, lineHeight: 32}} color={c.redDeep}>{initials(person.name)}</T>}</View><T as="small" center numberOfLines={2} style={{marginTop: 7}}>{person.name}</T><T as="small" center color={c.muted} style={{fontSize: 12.5}}>{person.role}</T></View>)}</ScrollView></Band>;
 }
 
 export function Critics({ratings}: {ratings: NonNullable<Film['ratings']>}) {

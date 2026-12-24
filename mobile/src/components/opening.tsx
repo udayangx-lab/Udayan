@@ -1,9 +1,11 @@
 import {useEffect, useRef, useState} from 'react';
-import {StyleSheet, useWindowDimensions, View} from 'react-native';
-import Animated, {cancelAnimation, Easing, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming, type SharedValue} from 'react-native-reanimated';
+import {StyleSheet, View} from 'react-native';
+import Animated, {cancelAnimation, Easing, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming, type SharedValue} from 'react-native-reanimated';
 import Svg, {Path} from 'react-native-svg';
 import {archPath} from '@/art/marquee';
 import {Treat, treatCount} from '@/art/treats';
+import {useCalm} from '@/lib/motion';
+import {useScreen} from '@/lib/screen';
 import {c, font} from '@/lib/theme';
 
 // The loading mark: the arch from Udayan's logo as a window, with cinema treats rolling past like a slot reel.
@@ -16,7 +18,7 @@ function Item({index, roll, size, step}: {index: number; roll: SharedValue<numbe
   return <Animated.View style={[StyleSheet.absoluteFill, {alignItems: 'center', justifyContent: 'center'}, style]}><Treat index={index} size={size}/></Animated.View>;
 }
 function Window({width, fill, line, onRound}: {width: number; fill: string; line?: string; onRound?: () => void}) {
-  const roll = useSharedValue(0), calm = useReducedMotion(), k = width / mark.width, height = mark.height * k, size = mark.treat * k;
+  const roll = useSharedValue(0), calm = useCalm(), k = width / mark.width, height = mark.height * k, size = mark.treat * k;
   useEffect(() => {
     if (calm) {onRound?.(); return;}
     // One roll per treat with a short rest on each. The eighth place repeats the first, so going back to the start can't be seen.
@@ -33,7 +35,7 @@ export const RollLoader = ({width = 72}: {width?: number}) => <View accessibilit
 
 /** The app opening: every treat rolls by once, and keeps rolling if the listings are still on their way; then gold opens out into the app. */
 export function Opening({ready, onDone}: {ready: boolean; onDone: () => void}) {
-  const {width, height} = useWindowDimensions(), calm = useReducedMotion(), [seen, setSeen] = useState(false), leaving = useRef(false), round = useRef(() => setSeen(true)).current;
+  const {width, height} = useScreen(), calm = useCalm(), [seen, setSeen] = useState(false), leaving = useRef(false), round = useRef(() => setSeen(true)).current;
   const word = useSharedValue(0), grow = useSharedValue(0), leave = useSharedValue(1), full = Math.hypot(width, height) * 2.1;
   useEffect(() => {word.value = withDelay(120, withTiming(1, {duration: 480, easing: Easing.out(Easing.cubic)}));}, [word]);
   useEffect(() => {

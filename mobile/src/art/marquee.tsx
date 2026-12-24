@@ -1,7 +1,8 @@
 import {useEffect, useId, type ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
-import Animated, {cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming} from 'react-native-reanimated';
+import Animated, {cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming} from 'react-native-reanimated';
 import Svg, {Circle, ClipPath, Defs, G, Path, RadialGradient, Stop} from 'react-native-svg';
+import {useCalm} from '@/lib/motion';
 
 // The curved top of Udayan's logo and building: a shallow arch with soft shoulders. It frames films across the app.
 export const archRise = .11;
@@ -18,7 +19,7 @@ export function ArchMask({width, height, color, stroke, corner = 22}: {width: nu
 }
 
 function Bulbs({points, delay}: {points: [number, number][]; delay: number}) {
-  const on = useSharedValue(1), calm = useReducedMotion();
+  const on = useSharedValue(1), calm = useCalm();
   useEffect(() => {
     if (!calm) on.value = withDelay(delay, withRepeat(withSequence(withTiming(.25, {duration: 420}), withTiming(1, {duration: 420})), -1));
     return () => cancelAnimation(on);
@@ -30,7 +31,7 @@ function Bulbs({points, delay}: {points: [number, number][]; delay: number}) {
 const wedge = (index: number, count: number, x: number, y: number, r: number) => {const a = index * Math.PI * 2 / count, b = a + Math.PI / count; return `M${x} ${y} L${x + r * Math.cos(a)} ${y + r * Math.sin(a)} L${x + r * Math.cos(b)} ${y + r * Math.sin(b)} Z`;};
 /** Sun rays that glow in turn, as if the light were moving round. `clip` keeps them inside a shape. */
 export function Rays({width, height, x, y, count = 14, color = '#FFF7D6', strength = .42, clip}: {width: number; height: number; x: number; y: number; count?: number; color?: string; strength?: number; clip?: string}) {
-  const id = useId().replace(/\W/g, ''), turn = useSharedValue(0), calm = useReducedMotion(), reach = Math.hypot(width, height);
+  const id = useId().replace(/\W/g, ''), turn = useSharedValue(0), calm = useCalm(), reach = Math.hypot(width, height);
   useEffect(() => {if (!calm) turn.value = withRepeat(withTiming(1, {duration: 3400, easing: Easing.inOut(Easing.sin)}), -1, true); return () => cancelAnimation(turn);}, [calm, turn]);
   const even = useAnimatedStyle(() => ({opacity: strength * (.45 + .55 * turn.value)})), odd = useAnimatedStyle(() => ({opacity: strength * (1 - .55 * turn.value)}));
   return <>{[even, odd].map((style, set) => <Animated.View key={set} style={[StyleSheet.absoluteFill, style]}><Svg width={width} height={height}><Defs><RadialGradient id={`r${id}${set}`} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={reach * .8}><Stop offset="0" stopColor={color}/><Stop offset="1" stopColor={color} stopOpacity={clip ? .7 : 0}/></RadialGradient>{clip ? <ClipPath id={`k${id}${set}`}><Path d={clip}/></ClipPath> : null}</Defs>

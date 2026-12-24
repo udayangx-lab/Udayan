@@ -1,15 +1,24 @@
 import {Image} from 'expo-image';
 import {LinearGradient} from 'expo-linear-gradient';
-import {Children, isValidElement, useEffect, type ReactNode} from 'react';
-import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View} from 'react-native';
-import Animated, {cancelAnimation, Easing, FadeIn, FadeInDown, SlideInUp, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSpring, withTiming, ZoomIn} from 'react-native-reanimated';
+import {Children, isValidElement, useEffect, useState, type ReactNode} from 'react';
+import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps} from 'react-native';
+import Animated, {cancelAnimation, Easing, FadeIn, FadeInDown, FadeOut, SlideInUp, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming, ZoomIn} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg, {Path} from 'react-native-svg';
 import {Valance} from '@/art/curtains';
 import {Doodle, DoodleField, scatter, type Placed} from '@/art/doodles';
 import {Rays} from '@/art/marquee';
-import {c, gutter} from '@/lib/theme';
+import {useCalm} from '@/lib/motion';
+import {useScreen} from '@/lib/screen';
+import {c, gutter, tabBarSpace} from '@/lib/theme';
 import {T} from './ui';
+
+/** A tab's main scroll view. Once the red top has scrolled away, a red strip stays behind the phone's clock so it can still be read. */
+export function TabScroll(props: ScrollViewProps & {ref?: React.Ref<React.ComponentRef<typeof ScrollView>>}) {
+  const {top} = useSafeAreaInsets(), [past, setPast] = useState(false);
+  return <View style={{flex: 1}}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: tabBarSpace}} scrollEventThrottle={32} {...props} onScroll={event => setPast(event.nativeEvent.contentOffset.y > 96)}/>
+    {past && <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(180)} style={{position: 'absolute', top: 0, left: 0, right: 0, height: top, pointerEvents: 'none'}}><LinearGradient colors={['#8E0B1F', '#B00C22']} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{flex: 1}}/></Animated.View>}</View>;
+}
 
 /** The white floor under a dark stage: a wide, shallow curve, the same one as on the website. */
 export function StageEdge({color = '#fff', height = 34, flip}: {color?: string; height?: number; flip?: boolean}) {
@@ -31,7 +40,7 @@ const scenes: Record<'in' | 'up', Placed[]> = {
 };
 /** A drawing that flies out from behind the logo to its place, then floats there. */
 function Flyer({item: [name, x, y, size, turn], index, width, height}: {item: Placed; index: number; width: number; height: number}) {
-  const out = useSharedValue(0), float = useSharedValue(0), calm = useReducedMotion();
+  const out = useSharedValue(0), float = useSharedValue(0), calm = useCalm();
   useEffect(() => {
     out.value = calm ? 1 : withDelay(420 + index * 90, withSpring(1, {mass: 1, damping: 11, stiffness: 90}));
     if (!calm) float.value = withDelay(1300 + index * 240, withRepeat(withTiming(1, {duration: 2300 + index * 260, easing: Easing.inOut(Easing.sin)}), -1, true));
@@ -42,7 +51,7 @@ function Flyer({item: [name, x, y, size, turn], index, width, height}: {item: Pl
 }
 /** Sign-in screens. The curtain drops, the logo lands in a turning sunrise, and the form follows line by line. */
 export function Stage({children, foot, scene = 'in'}: {children: ReactNode; foot?: ReactNode; scene?: 'in' | 'up'}) {
-  const {top, bottom} = useSafeAreaInsets(), {width, height} = useWindowDimensions(), small = height < 700, logo = small ? 126 : 156, tall = Math.round(top + (small ? 58 : 80) + logo * .834 + 48);
+  const {top, bottom} = useSafeAreaInsets(), {width, height} = useScreen(), small = height < 700, logo = small ? 126 : 156, tall = Math.round(top + (small ? 58 : 80) + logo * .834 + 48);
   return <KeyboardAvoidingView style={{flex: 1, backgroundColor: '#fff'}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow: 1, paddingBottom: bottom + 20}} bounces={false}>
     <LinearGradient colors={['#7D0A1B', '#B00C22', '#D9132D']} start={{x: 0, y: 0}} end={{x: .7, y: 1}} style={{height: tall, overflow: 'hidden'}}>
       <Animated.View entering={FadeIn.delay(260).duration(700)} style={StyleSheet.absoluteFill}><Rays width={width} height={tall} x={width / 2} y={top + (small ? 58 : 80) + logo * .42} count={18} color="#FFC233" strength={.34}/></Animated.View>

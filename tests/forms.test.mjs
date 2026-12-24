@@ -26,6 +26,9 @@ test('patron feedback needs a location, a mobile number, and at least one rating
   const rated = validateSubmission('feedback', input({cinema: 'tarakeswar', phone: '7679088942', sound: '5', staff: '3'}), cinemas);
   assert.deepEqual(rated.errors, {});
   assert.equal(submissionSummary('feedback', rated.values), 'Average 4.0/5');
+  const named = validateSubmission('feedback', input({cinema: 'tarakeswar', phone: '7679088942', sound: '5', movie: 'King', showTime: '4:40 pm · Hindi 2D · Screen 1'}), cinemas);
+  assert.equal(named.values.showTime, '4:40 pm · Hindi 2D · Screen 1');
+  assert.equal(submissionSummary('feedback', named.values), 'King · Average 5.0/5');
   assert.equal(validateSubmission('feedback', input({cinema: 'x', phone: '7679088942', sound: '9'}), cinemas).errors.sound, 'Choose a rating from 1 to 5.');
 });
 test('select, checkbox, email, and cinema values are checked against their options', () => {

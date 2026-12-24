@@ -1,9 +1,10 @@
 'use client';
 
-import {useActionState, useEffect, useId, useRef, useState} from 'react';
+import {useActionState, useEffect, useId, useRef, useState, type RefObject} from 'react';
 import {ArrowUpRight, CircleCheck} from 'lucide-react';
 import {submitForm} from '@/lib/actions/submit-form';
 import {documentTypes, fieldOptions, formDefinitions, ratingLabels, allCinemasValue, type FormField, type FormOptions, type FormState, type FormType} from '@/lib/forms';
+import {filmsOn, otherFilm, partsOfDay, showLabel, type RecentShows} from '@/lib/recent-shows';
 import type {Cinema} from '@/lib/data';
 import {useSiteContent} from './site-content';
 
@@ -44,7 +45,8 @@ function FormBody({type, onReset}: {type: FormType; onReset: () => void}) {
   return <form key={version} ref={form} className="site-form" action={action} noValidate>
     {state.status === 'error' && state.message && <p className="form-alert" role="alert" tabIndex={-1}>{state.message}</p>}
     <div className="form-grid">
-      {definition.fields.map(field => <Field key={field.name} field={field} id={`${id}-${field.name}`} cinemas={cinemas} options={formOptions}
+      {definition.fields.map(field => field.type === 'showtime' ? null : field.type === 'film' ? <VisitFields key={field.name} form={form} film={field} time={definition.fields.find(item => item.type === 'showtime')!} id={id} values={state.values}/>
+        : <Field key={field.name} field={field} id={`${id}-${field.name}`} cinemas={cinemas} options={formOptions}
         error={state.errors?.[field.name]} value={state.values?.[field.name]}/>)}
     </div>
     {/* Spam checks: a field people never see, and the time the form was opened. */}
@@ -55,6 +57,29 @@ function FormBody({type, onReset}: {type: FormType; onReset: () => void}) {
       <p>Fields marked <span aria-hidden="true">*</span><span className="sr-only">with an asterisk</span> are required. Your details are only used to respond to this request.</p>
     </div>
   </form>;
+}
+
+/** The film and show being rated, chosen from what really played at that cinema on that day. Follows the cinema and date fields above it. */
+function VisitFields({form, film, time, id, values}: {form: RefObject<HTMLFormElement | null>; film: FormField; time: FormField; id: string; values?: FormState['values']}) {
+  const text = (name: string) => typeof values?.[name] === 'string' ? values[name] as string : '';
+  const [recent, setRecent] = useState<RecentShows | null>(null), [visit, setVisit] = useState({cinema: text('cinema'), date: text('visitDate')});
+  const [movie, setMovie] = useState(text(film.name)), [other, setOther] = useState(false), [show, setShow] = useState(text(time.name));
+  useEffect(() => {let on = true; fetch('/data/recent-shows.json').then(response => response.ok ? response.json() : {}).then(data => {if (on) setRecent(data);}).catch(() => {if (on) setRecent({});}); return () => {on = false;};}, []);
+  useEffect(() => {
+    const node = form.current; if (!node) return;
+    const read = (event: Event) => {const {name} = event.target as HTMLInputElement; if (name !== 'cinema' && name !== 'visitDate') return; const data = new FormData(node); setVisit({cinema: String(data.get('cinema') || ''), date: String(data.get('visitDate') || '')}); setShow('');};
+    node.addEventListener('change', read); return () => node.removeEventListener('change', read);
+  }, [form]);
+  const films = filmsOn(recent?.[visit.cinema] || [], visit.date), chosen = films.find(item => item.title === movie), typed = other || Boolean(movie && recent && !chosen);
+  const shows = visit.date ? chosen?.shows.filter(item => item.date === visit.date) || [] : [], times = shows.length ? shows.map(showLabel) : partsOfDay;
+  return <>
+    <div className="form-field"><label htmlFor={`${id}-film`}>{film.label}</label>
+      <select id={`${id}-film`} name={typed ? undefined : film.name} value={typed ? otherFilm : movie} onChange={event => {const {value} = event.target; setOther(value === otherFilm); setMovie(value === otherFilm ? '' : value); setShow('');}}>
+        <option value="">{visit.cinema ? 'Choose…' : 'Choose a location first'}</option>{films.map(item => <option key={item.id} value={item.title}>{item.title}</option>)}<option value={otherFilm}>{otherFilm}</option></select>
+      {typed && <input name={film.name} aria-label="Name of the film" value={movie} onChange={event => setMovie(event.target.value)} placeholder={film.placeholder} maxLength={160}/>}</div>
+    <div className="form-field"><label htmlFor={`${id}-time`}>{time.label}</label>
+      <select id={`${id}-time`} name={time.name} value={times.includes(show) ? show : ''} disabled={!movie && !typed} onChange={event => setShow(event.target.value)}><option value="">{movie || typed ? 'Choose…' : 'Choose a film first'}</option>{times.map(item => <option key={item} value={item}>{item}</option>)}</select></div>
+  </>;
 }
 
 function Field({field, id, error, value, cinemas, options: edited}: {field: FormField; id: string; error?: string; value?: string | string[]; cinemas: Cinema[]; options: FormOptions}) {

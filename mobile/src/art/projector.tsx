@@ -1,13 +1,14 @@
 import {useEffect} from 'react';
 import {View} from 'react-native';
-import Animated, {cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming} from 'react-native-reanimated';
+import Animated, {cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming} from 'react-native-reanimated';
 import Svg, {Circle, Defs, G, LinearGradient, Path, Rect, Stop} from 'react-native-svg';
+import {useCalm} from '@/lib/motion';
 
 const dark = '#16302A', edge = '#0D201C', gold = '#FFC81E';
 
 /** Turns forever; stands still when the phone asks for less motion. */
 export function useSpin(seconds: number, direction = 1) {
-  const turn = useSharedValue(0), calm = useReducedMotion();
+  const turn = useSharedValue(0), calm = useCalm();
   useEffect(() => {
     if (!calm) turn.value = withRepeat(withTiming(360 * direction, {duration: seconds * 1000, easing: Easing.linear}), -1);
     return () => cancelAnimation(turn);
@@ -25,7 +26,7 @@ export function Reel({size}: {size: number}) {
 
 /** The projector from the Udayan logo: two turning reels, and a lens that throws a flickering beam to the left. */
 export function Projector({size, beam = true}: {size: number; beam?: boolean}) {
-  const k = size / 300, one = useSpin(5), two = useSpin(4.2), calm = useReducedMotion(), glow = useSharedValue(.85);
+  const k = size / 300, one = useSpin(5), two = useSpin(4.2), calm = useCalm(), glow = useSharedValue(.85);
   useEffect(() => {
     if (!calm) glow.value = withRepeat(withSequence(withTiming(1, {duration: 90}), withTiming(.8, {duration: 130}), withTiming(.95, {duration: 70}), withTiming(.86, {duration: 420})), -1);
     return () => cancelAnimation(glow);

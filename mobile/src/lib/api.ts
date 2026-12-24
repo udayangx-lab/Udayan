@@ -15,7 +15,7 @@ export type Venue = {updatedAt: string | null; live: boolean; movies: Film[]};
 export type Listings = {at: string; venues: Record<string, Venue>; details?: Record<string, FilmDetails>; soon: SoonFilm[]};
 export type Photo = {id: string; src: string; alt: string};
 export type Feature = {id: string; icon: string; label: string; title: string; text: string};
-export type FormField = {name: string; label: string; type: 'text' | 'tel' | 'email' | 'textarea' | 'select' | 'cinema' | 'date' | 'number' | 'checkboxes' | 'rating' | 'file'; required: boolean; placeholder?: string; hint?: string; allCinemas?: string; min?: number; max?: number; options?: string[]};
+export type FormField = {name: string; label: string; type: 'text' | 'tel' | 'email' | 'textarea' | 'select' | 'cinema' | 'date' | 'number' | 'checkboxes' | 'rating' | 'file' | 'film' | 'showtime'; required: boolean; placeholder?: string; hint?: string; allCinemas?: string; min?: number; max?: number; options?: string[]};
 export type FormSpec = {type: string; noun: string; submitLabel: string; successTitle: string; successMessage: string; fields: FormField[]};
 export type Scene = 'projector' | 'ticket' | 'reminder' | 'cinemas';
 export type Start = {
@@ -48,14 +48,29 @@ let token = '';
 export const setToken = (value: string) => {token = value;};
 export const hasToken = () => Boolean(token);
 
+/**
+ * Sends a form with a file from a phone. Expo's fetch turns away the {uri} files React Native forms carry before anything
+ * leaves the phone, so photos and CVs go by XMLHttpRequest, which reads them straight from storage.
+ */
+function upload(url: string, method: string, headers: Record<string, string>, body: FormData, timeout: number) {
+  return new Promise<{ok: boolean; status: number; json: () => Promise<unknown>}>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open(method, url); request.timeout = timeout;
+    for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value);
+    request.onload = () => resolve({ok: request.status >= 200 && request.status < 300, status: request.status, json: async () => JSON.parse(request.responseText)});
+    request.onerror = request.ontimeout = request.onabort = () => reject(new Error('upload'));
+    request.send(body);
+  });
+}
 type Options = {method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown; timeout?: number};
 export async function api<T>(path: string, {method = 'GET', body, timeout = 15000}: Options = {}): Promise<T> {
   const form = typeof FormData !== 'undefined' && body instanceof FormData;
   const abort = new AbortController(), timer = setTimeout(() => abort.abort(), timeout);
-  let response: Response;
+  const url = `${siteUrl}/api/app/v1${path}`, headers = {Accept: 'application/json', 'X-App': `${Platform.OS}/${version}`, ...(body !== undefined && !form ? {'Content-Type': 'application/json'} : {}), ...(token ? {Authorization: `Bearer ${token}`} : {})};
+  let response: Pick<Response, 'ok' | 'status'> & {json: () => Promise<any>}; // eslint-disable-line @typescript-eslint/no-explicit-any
   try {
-    response = await fetch(`${siteUrl}/api/app/v1${path}`, {method, signal: abort.signal, body: body === undefined ? undefined : form ? body as FormData : JSON.stringify(body),
-      headers: {Accept: 'application/json', 'X-App': `${Platform.OS}/${version}`, ...(body !== undefined && !form ? {'Content-Type': 'application/json'} : {}), ...(token ? {Authorization: `Bearer ${token}`} : {})}});
+    response = form && Platform.OS !== 'web' ? await upload(url, method, headers as Record<string, string>, body as FormData, timeout)
+      : await fetch(url, {method, signal: abort.signal, body: body === undefined ? undefined : form ? body as FormData : JSON.stringify(body), headers: headers as Record<string, string>});
   } catch {throw new ApiError('You seem to be offline. Check your connection and try again.', 0);} finally {clearTimeout(timer);}
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) throw new ApiError(data?.error || 'Something went wrong. Please try again.', response.status, data?.field, data?.errors);

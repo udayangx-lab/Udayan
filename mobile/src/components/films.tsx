@@ -1,14 +1,15 @@
 import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
-import {Bell, BellRing} from 'lucide-react-native';
 import {useMemo} from 'react';
-import {ScrollView, StyleSheet, useWindowDimensions, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
 import Svg, {Defs, LinearGradient as Shade, Path, Stop} from 'react-native-svg';
 import type {Cinema, Film, Show, SoonFilm} from '@/lib/api';
 import {useApp} from '@/lib/app-state';
 import {dayName, dayNumber, daysUntil, month, runtime, shortDate, startsIn, weekday} from '@/lib/dates';
+import {useScreen} from '@/lib/screen';
 import {c, font, goldGrad, gutter, lift, radius} from '@/lib/theme';
 import {ArchMask} from '@/art/marquee';
+import {ReminderBell} from './bell';
 import {useBooking} from './booking';
 import {card, cheer, Photo, Press, T} from './ui';
 
@@ -53,7 +54,7 @@ export function DayStrip({dates, value, onChange, dark}: {dates: string[]; value
 export const filmLine = (film: Pick<Film, 'languages' | 'censor' | 'duration'>) => [film.languages.join(', '), film.censor, runtime(film.duration)].filter(Boolean).join(' · ');
 /** A film's shows for one day, split by language and format when it plays in more than one. */
 export function ShowGroups({film, date, cinema, inset = 0}: {film: Film; date: string; cinema: Cinema; /** Space the card around it takes from each side. */ inset?: number}) {
-  const book = useBooking(), {width} = useWindowDimensions(), ticket = Math.floor((width - (gutter + inset) * 2 - 18) / 3);
+  const book = useBooking(), {width} = useScreen(), ticket = Math.floor((width - (gutter + inset) * 2 - 18) / 3);
   const groups = useMemo(() => {const map = new Map<string, Show[]>(); for (const show of film.shows) if (show.date === date) {const key = [show.language, show.format].filter(Boolean).join(' · '); map.set(key, [...(map.get(key) || []), show]);} return [...map];}, [date, film.shows]);
   return <View style={{gap: 16}}>{groups.map(([name, shows]) => <View key={name} style={{gap: 9}}><T as="small" color={c.muted}>{name}</T>
     <View style={{flexDirection: 'row', flexWrap: 'wrap', columnGap: 9, rowGap: 17, marginTop: 4}}>{shows.map(show => <TimeTicket key={show.id} show={show} width={ticket} onPress={() => book({film, show, cinema})}/>)}</View></View>)}</View>;
@@ -71,7 +72,7 @@ export function SoonCard({film, width}: {film: SoonFilm; width: number}) {
     <T as="h3" numberOfLines={2} style={{marginTop: 11}}>{film.title}</T>
     <T as="small" color={c.muted} style={{marginTop: 2}}>{[film.language.split(',')[0], away > 1 && away <= 7 ? `in ${away} days` : ''].filter(Boolean).join(' · ') || 'Coming soon'}</T>
       <LinearGradient colors={goldGrad} start={{x: 0, y: 0}} end={{x: 1, y: 1}} style={{position: 'absolute', left: 10, top: width * 1.46 - 42, height: 32, borderRadius: 16, paddingHorizontal: 12, justifyContent: 'center'}}><T as="small">{away === 0 ? 'Today' : away === 1 ? 'Tomorrow' : film.releaseDate ? shortDate(film.releaseDate) : 'Soon'}</T></LinearGradient></Press>
-    <Press onPress={() => void toggleSaved(film).then(added => {if (added) cheer();})} accessibilityLabel={on ? `Remove ${film.title} from saved` : `Save ${film.title} and remind me`} accessibilityState={{selected: on}} scale={.85} hitSlop={8} style={[s.bell, {backgroundColor: on ? c.red : '#fff', top: width * 1.46 - 50}]}>{on ? <BellRing size={18} color="#fff" strokeWidth={2.3}/> : <Bell size={18} color={c.ink} strokeWidth={2.3}/>}</Press></View>;
+    <ReminderBell on={on} onPress={() => void toggleSaved(film).then(added => {if (added) cheer();})} label={on ? `Remove ${film.title} from saved` : `Save ${film.title} and remind me`} style={{position: 'absolute', right: 10, top: width * 1.46 - 50}}/></View>;
 }
 
 /** Each film's next show as a printed ticket, soonest first: the quickest answer to "what can we catch now?" */
@@ -83,5 +84,5 @@ export function NextUp({films, cinema}: {films: Film[]; cinema: Cinema}) {
         <T style={{fontFamily: font.heavy, fontSize: 25, lineHeight: 32, letterSpacing: -.8}}>{show.time}</T><T as="label" numberOfLines={1}>{film.title}</T><T as="small" color={c.muted} numberOfLines={1}>{show.language}{more > 0 ? ` · ${more} more ${more === 1 ? 'show' : 'shows'}` : ''}</T></View></View></Press>;})}</ScrollView>;
 }
 const s = StyleSheet.create({
-  day: {width: 66, paddingVertical: 11, borderRadius: radius.md, borderWidth: 1, alignItems: 'center'}, bell: {position: 'absolute', right: 10, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center'}, next: {width: 288, height: 134, borderRadius: 22, flexDirection: 'row', overflow: 'hidden', backgroundColor: '#fff'},
+  day: {width: 66, paddingVertical: 11, borderRadius: radius.md, borderWidth: 1, alignItems: 'center'}, next: {width: 288, height: 134, borderRadius: 22, flexDirection: 'row', overflow: 'hidden', backgroundColor: '#fff'},
 });

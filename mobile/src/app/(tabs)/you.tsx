@@ -2,13 +2,13 @@ import {Image} from 'expo-image';
 import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import {LogOut, Pencil, ShieldCheck, Star, Trash2, UserRound} from 'lucide-react-native';
-import {ScrollView, StyleSheet, View} from 'react-native';
+import {LogOut, Pencil, ShieldCheck, Sparkles, Star, Trash2, UserRound} from 'lucide-react-native';
+import {ScrollView, StyleSheet, Switch, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Valance} from '@/art/curtains';
 import {DoodleField} from '@/art/doodles';
 import {ArchPoster, openFilm} from '@/components/films';
-import {StageEdge} from '@/components/stage';
+import {StageEdge, TabScroll} from '@/components/stage';
 import {Button, card, Go, Heading, Photo, Press, RoundButton, Row, Rows, SectionHead, T, Tile} from '@/components/ui';
 import {Alerts, GalleryCard, MyCinema, PickCinema, RateCard, StoryCard, TouchTrio, VisitPair} from '@/components/you-cards';
 import {asset, siteUrl, version} from '@/lib/api';
@@ -16,14 +16,15 @@ import {useApp} from '@/lib/app-state';
 import {useFromTop} from '@/lib/back';
 import {confirm} from '@/lib/confirm';
 import {dayName, today} from '@/lib/dates';
-import {c, font, gutter, tabBarSpace} from '@/lib/theme';
+import {useCalm} from '@/lib/motion';
+import {c, font, gutter} from '@/lib/theme';
 
 const Title = ({text}: {text: string}) => <View style={{marginBottom: 4}}><Heading title={text}/></View>;
 export default function You() {
   const view = useFromTop();
-  const {user, start, cinema, saved, reminders, dropReminder, signOut} = useApp(), {top} = useSafeAreaInsets();
+  const {user, start, cinema, saved, reminders, dropReminder, signOut, setPrefs} = useApp(), calm = useCalm(), {top} = useSafeAreaInsets();
   const day = (iso: string) => dayName(today(Date.parse(iso)));
-  return <ScrollView ref={view} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: tabBarSpace}}>
+  return <TabScroll ref={view as never}>
     <LinearGradient colors={['#7D0A1B', '#B00C22', '#D9132D']} start={{x: 0, y: 0}} end={{x: .7, y: 1}}><DoodleField items={[['star', .94, .36, 24, 12], ['spark', .8, .29, 20, 0], ['cup', .9, .92, 40, 10]]} color="#FFD34D" opacity={.14}/><View style={StyleSheet.absoluteFill}><Valance solid={top + 34}/></View>
       <View style={{paddingTop: top + 98, paddingHorizontal: gutter, paddingBottom: 18}}>{user ? <View style={{flexDirection: 'row', alignItems: 'center', gap: 16}}>
           <Press onPress={() => router.push('/account')} accessibilityLabel="Edit your profile" style={s.photo}>{user.avatar ? <Image source={{uri: asset(user.avatar)}} style={{width: 82, height: 82, borderRadius: 41}} contentFit="cover"/> : <T style={{fontFamily: font.heavy, fontSize: 34, lineHeight: 42}}>{user.name[0]?.toUpperCase()}</T>}</Press>
@@ -37,7 +38,8 @@ export default function You() {
       <View style={s.part}><Title text="Get in touch"/><RateCard/><TouchTrio/></View>
       {start && <View style={s.part}><Title text="About Udayan"/><StoryCard about={start.about} year={start.heritage.year}/>{start.gallery.length > 4 && <GalleryCard photos={start.gallery}/>}</View>}
       <View style={{paddingHorizontal: gutter}}><Rows>{user && <Row icon={UserRound} title="Account" text="Name, photo, password, delete account" onPress={() => router.push('/account')}/>}<Row icon={ShieldCheck} title="Privacy policy" onPress={() => void WebBrowser.openBrowserAsync(siteUrl + '/privacy')}/>
+        <Row icon={Sparkles} title="Animations" text={calm ? 'Off. Udayan keeps still' : 'On'} right={<Switch value={!calm} onValueChange={motion => setPrefs({motion})} trackColor={{true: c.red, false: '#D8CDBE'}} thumbColor="#fff" accessibilityLabel="Animations"/>}/>
         {user && <Row icon={LogOut} title="Sign out" danger onPress={() => confirm('Sign out?', 'Your saved films stay with your account.', 'Sign out', () => void signOut())}/>}</Rows></View>
-      <T as="small" color={c.muted} center>Udayan Cinema {version}</T></View></ScrollView>;
+      <T as="small" color={c.muted} center>Udayan Cinema {version}</T></View></TabScroll>;
 }
 const s = StyleSheet.create({part: {paddingHorizontal: gutter, gap: 12}, photo: {width: 88, height: 88, borderRadius: 44, borderWidth: 3, borderColor: c.sun, backgroundColor: c.sun, alignItems: 'center', justifyContent: 'center'}, empty: {marginHorizontal: gutter, padding: 18, flexDirection: 'row', gap: 14, alignItems: 'center'}});
