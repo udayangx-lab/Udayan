@@ -2,6 +2,8 @@
 # Deploys the latest main branch on the VPS. Run as root: sh /srv/udayan/app/deploy/update.sh
 set -eu
 cd /srv/udayan/app
+# The guides in docs/ are for Claude and stay in the repository. This keeps them off the server, and removes any already here.
+sudo -u udayan git sparse-checkout set --no-cone '/*' '!/docs/'
 sudo -u udayan git pull --ff-only
 sudo -u udayan npm ci --no-audit --no-fund
 # Blog audio: the Indian English voice (Svara) runs on llama.cpp from Ubuntu's own packages.
