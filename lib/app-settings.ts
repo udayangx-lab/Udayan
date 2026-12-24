@@ -10,7 +10,7 @@ export const sectionLabels: Record<HomeSection, string> = {comingSoon: 'Coming s
 
 export type AppSettings = {
   intro: {enabled: boolean; slides: IntroSlide[]};
-  home: {announcement: string; banner: {enabled: boolean; image: string; title: string; text: string; link: string}; sections: Record<HomeSection, boolean>};
+  home: {announcement: string; /** Films now showing, in a popup each time the app is opened. */ popup: boolean; /** The heritage card in the middle of the home screen. */ legacy: {enabled: boolean; number: string; heading: string; text: string; english: string}; banner: {enabled: boolean; image: string; title: string; text: string; link: string}; sections: Record<HomeSection, boolean>};
   accounts: {guests: boolean; signUp: boolean};
   status: {maintenance: boolean; message: string; minVersion: string; androidUrl: string; iosUrl: string};
 };
@@ -20,7 +20,7 @@ export const defaultAppSettings: AppSettings = {
     {scene: 'ticket', title: 'From poster to seat in two taps.', text: 'See every show at both cinemas, then choose your seats on District.'},
     {scene: 'reminder', title: 'Never miss the first show.', text: 'Save the films you’re waiting for. We’ll remind you before the lights go down.'},
   ]},
-  home: {announcement: '', banner: {enabled: false, image: '', title: '', text: '', link: ''}, sections: {comingSoon: true, experience: true, cafe: true, blog: true, heritage: true}},
+  home: {announcement: '', popup: true, legacy: {enabled: true, number: '৮০', heading: 'আপনার সিনেমার ঠিকানা', text: '৮০ বছরের ঐতিহ্য, আধুনিক সিনেমার অভিজ্ঞতা', english: 'A legacy of 80 years. A whole new world of cinema.'}, banner: {enabled: false, image: '', title: '', text: '', link: ''}, sections: {comingSoon: true, experience: true, cafe: true, blog: true, heritage: true}},
   accounts: {guests: true, signUp: true},
   status: {maintenance: false, message: 'We’re getting the next show ready. Please check back in a little while.', minVersion: '1.0.0', androidUrl: '', iosUrl: ''},
 };

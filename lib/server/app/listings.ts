@@ -1,6 +1,6 @@
 import {publicFeed, readFilmDetails, readListings} from '../listings';
 import {districtAppLink} from '@/lib/district-link';
-import {liveForMs} from '@/lib/listings';
+import {liveForMs, plainStory} from '@/lib/listings';
 
 /**
  * The website's own stored showtimes, shaped for the app. Booking links are made here, not in the app: if District
@@ -11,7 +11,7 @@ export async function appListings() {
   const feed = await readListings();
   if (!feed) return null;
   const [full, details] = await Promise.all([publicFeed(feed), readFilmDetails()]), now = Date.now();
-  const playing = new Set(Object.values(full.venues).flatMap(venue => venue.movies.map(movie => movie.id)));
+  const listed = new Set([...Object.values(full.venues).flatMap(venue => venue.movies.map(movie => movie.id)), ...(full.upcoming || []).map(film => film.id)]);
   return {
     at: new Date(now).toISOString(),
     venues: Object.fromEntries(Object.entries(full.venues).map(([id, venue]) => [id, {
@@ -25,8 +25,8 @@ export async function appListings() {
         })),
       })).filter(movie => movie.shows.length),
     }])),
-    details: Object.fromEntries(Object.entries(details).filter(([id]) => playing.has(id)).map(([id, {description, directors, cast}]) => [id, {description, directors, cast}])),
+    details: Object.fromEntries(Object.entries(details).filter(([id]) => listed.has(id)).map(([id, {description, directors, cast, trailer, cover}]) => [id, {description: plainStory(description), directors, cast, trailer: trailer || '', cover: cover || ''}])),
     soon: (full.upcoming || []).map(({id, title, poster, releaseDate, language, description, censor, duration, genres}) =>
-      ({id, title, poster, releaseDate: releaseDate || '', language: language || '', description: description || '', censor: censor || '', duration: duration || 0, genres: genres || []})),
+      ({id, title, poster, releaseDate: releaseDate || '', language: language || '', description: plainStory(description), censor: censor || '', duration: duration || 0, genres: genres || []})),
   };
 }

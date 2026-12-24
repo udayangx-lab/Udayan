@@ -19,6 +19,11 @@ export default async function AppScreens({searchParams}: {searchParams: Promise<
     <form id="home" action={saveAppHome} className="admin-panel admin-form wide">
       <h2>Home screen</h2>
       <label>Announcement<input name="announcement" defaultValue={home.announcement} maxLength={140} placeholder="Shows start 15 minutes later this Sunday."/><small>A short line at the top of the home screen. Leave empty to hide it.</small></label>
+      <label className="admin-check"><input type="checkbox" name="popup" defaultChecked={home.popup}/>Show the films now showing in a popup each time the app opens</label>
+      <fieldset className="admin-list"><legend>Heritage card <span>The big red card with doodles</span></legend>
+        <label className="admin-check"><input type="checkbox" name="legacy" defaultChecked={home.legacy.enabled}/>Show the heritage card</label>
+        <div className="admin-list-fields"><label>Big number<input name="legacyNumber" defaultValue={home.legacy.number} maxLength={6}/></label><label>Heading<input name="legacyHeading" defaultValue={home.legacy.heading} maxLength={60}/></label>
+          <label>Bengali line<input name="legacyText" defaultValue={home.legacy.text} maxLength={120}/></label><label>English line<input name="legacyEnglish" defaultValue={home.legacy.english} maxLength={120}/></label></div></fieldset>
       <fieldset className="admin-list"><legend>Banner <span>For an offer, event or big release</span></legend>
         <label className="admin-check"><input type="checkbox" name="banner" defaultChecked={home.banner.enabled}/>Show the banner</label>
         <PhotoField name="image" value={home.banner.image} label="Banner photo" hint="A wide photo works best. JPG, PNG or WebP, up to 3 MB."/>

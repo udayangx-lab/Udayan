@@ -11,8 +11,8 @@ export function archPath(w: number, h: number, corner = 22, inset = 0) {
 }
 /** Covers everything outside the arch with the colour behind it, which keeps photos crisp and fast on every phone. */
 export function ArchMask({width, height, color, stroke, corner = 22}: {width: number; height: number; color: string; stroke?: string; corner?: number}) {
-  return <Svg width={width + 2} height={height + 2} viewBox={`-1 -1 ${width + 2} ${height + 2}`} style={{position: 'absolute', left: -1, top: -1, pointerEvents: 'none'}}>
-    <Path fillRule="evenodd" fill={color} d={`M-2 -2 H${width + 2} V${height + 2} H-2 Z ${archPath(width, height, corner)}`}/>
+  return <Svg width={width + 4} height={height + 4} viewBox={`-2 -2 ${width + 4} ${height + 4}`} style={{position: 'absolute', left: -2, top: -2, pointerEvents: 'none'}}>
+    <Path fillRule="evenodd" fill={color} d={`M-3 -3 H${width + 3} V${height + 3} H-3 Z ${archPath(width, height, corner)}`}/>
     {stroke && <Path d={archPath(width, height, corner, .75)} fill="none" stroke={stroke} strokeWidth={1.5}/>}
   </Svg>;
 }

@@ -19,13 +19,16 @@
     "android": {
       "package": "com.udayancinema.app",
       "adaptiveIcon": {
-        "backgroundColor": "#FFC81E",
+        "backgroundColor": "#FFE08A",
+        "backgroundImage": "./assets/android-background.png",
         "foregroundImage": "./assets/android-foreground.png",
         "monochromeImage": "./assets/android-monochrome.png"
       },
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
-      ]
+      ],
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -74,7 +77,13 @@
           "microphonePermission": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "PORTRAIT_UP"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

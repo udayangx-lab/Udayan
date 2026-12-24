@@ -15,11 +15,13 @@ import {distanceKm} from '../cinema-location';
 import {type Lang,CITY_HI,cityHi,detectLang,latin,lev,skeleton,translit,understand,words} from './lang';
 
 export type {Lang};
-export type AgentState={film?:string;cinemaId?:string;town?:string;day?:string;times?:number[];part?:Part;count?:number;after?:number;before?:number;asked?:'film'|'cinema'|'day'|null};
+export type AgentState={film?:string;cinemaId?:string;town?:string;day?:string;times?:number[];part?:Part;count?:number;after?:number;before?:number;language?:string;format?:string;/** The film last asked about, when it isn't playing yet. */about?:string;asked?:'film'|'cinema'|'day'|null};
 export type Hints={cinemaId?:string;lat?:number;lng?:number;lang?:Lang};
-export type ShowCard={title:string;poster?:string;cinemaId:string;cinema:string;city:string;start:string;day:string;time:string;screen?:string;format?:string;price?:number;url:string;appUrl?:string;detail:string;exact?:boolean;lang?:Lang};
+export type ShowCard={title:string;poster?:string;cinemaId:string;cinema:string;city:string;start:string;day:string;time:string;screen?:string;format?:string;price?:number;/** Set when seats are running out. */room?:string;language?:string;url:string;appUrl?:string;detail:string;exact?:boolean;lang?:Lang};
 export type Chip={label:string;send:string};
-export type AgentReply={reply:string;shows:ShowCard[];chips:Chip[];links:{label:string;href:string}[];state:AgentState;handled:boolean;askLocation?:boolean;lang?:Lang;score?:number};
+/** One film in a list, for screens that draw cards. `reply` always says the same in words. */
+export type FilmCard={title:string;poster?:string;facts:string;note:string;times:string[];send:string};
+export type AgentReply={reply:string;/** The reply without the list, to go with `films`. */intro?:string;films?:FilmCard[];shows:ShowCard[];chips:Chip[];links:{label:string;href:string}[];state:AgentState;handled:boolean;askLocation?:boolean;lang?:Lang;score?:number};
 type Part='morning'|'afternoon'|'evening'|'night';
 
 const COMMON=new Set('open world time life home big little good bad one two the a an of and part chapter return returns story new last first love man men night day city mall centre center cinema cinemas udayan show house market complex plaza multiplex square point star movie film'.split(' '));
@@ -29,11 +31,11 @@ for(const w of 'mere mera meri mujhe main mai mein men hai hain hei raha rahi ra
 
 /* ---------------- time ---------------- */
 const IST='Asia/Kolkata';
-const istKey=(d:string|number)=>new Date(d).toLocaleDateString('en-CA',{timeZone:IST});
+export const istKey=(d:string|number)=>new Date(d).toLocaleDateString('en-CA',{timeZone:IST});
 const istMinutes=(d:string)=>{const p=new Date(d).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:IST}).split(':');return +p[0]*60+ +p[1]};
 const fmtTime=(d:string|number)=>new Date(d).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:IST}).replace(/\s?(am|pm)$/i,m=>' '+m.trim().toUpperCase());
 const fmtMin=(m:number)=>{const h=Math.floor(m/60)%24,mm=m%60;return `${h%12||12}:${String(mm).padStart(2,'0')} ${h<12?'AM':'PM'}`};
-const addDays=(key:string,n:number)=>{const d=new Date(key+'T12:00:00+05:30');d.setUTCDate(d.getUTCDate()+n);return istKey(d.getTime())};
+export const addDays=(key:string,n:number)=>{const d=new Date(key+'T12:00:00+05:30');d.setUTCDate(d.getUTCDate()+n);return istKey(d.getTime())};
 const WD_EN=['sun','mon','tue','wed','thu','fri','sat'],WD_BN=['রবি','সোম','মঙ্গল','বুধ','বৃহস্পতি','শুক্র','শনি'],WD_HI=['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MON_BN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'],MON_HI=['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
@@ -42,7 +44,7 @@ function localTimes(text:string,lang:Lang){if(lang==='en')return text;
  return text.replace(/(\d{1,2}):(\d{2})\s?(AM|PM)/g,(_m,h:string,mm:string,ap:string)=>{const h24=(+h%12)+(ap==='PM'?12:0);
   const part=lang==='bn'?(h24>=4&&h24<12?'সকাল':h24<16&&h24>=12?'দুপুর':h24<18&&h24>=16?'বিকেল':h24<20&&h24>=18?'সন্ধ্যা':'রাত'):(h24>=4&&h24<12?'सुबह':h24<16&&h24>=12?'दोपहर':h24<20&&h24>=16?'शाम':'रात');
   return `${part} ${h}:${mm}`})}
-function dayLabel(key:string,today:string,lang:Lang){
+export function dayLabel(key:string,today:string,lang:Lang){
  if(key===today)return L(lang,'Today','আজ','आज');if(key===addDays(today,1))return L(lang,'Tomorrow','আগামীকাল','कल');
  const d=new Date(key+'T12:00:00+05:30');const w=d.getUTCDay(),m=d.getUTCMonth();
  return lang==='en'?`${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][w]} ${d.getUTCDate()} ${MON[m]}`:`${L(lang,'',WD_BN[w],WD_HI[w])}, ${d.getUTCDate()} ${L(lang,'',MON_BN[m],MON_HI[m])}`;
@@ -106,7 +108,7 @@ const ALIASES:Record<string,string[]>={sheorafuli:['Sheoraphuli'],seoraphuli:['S
 const norm=(s:string)=>latin(s).replace(/\s+/g,' ');
 type Vocab={films:Movie[];upcoming:Movie[];venues:Venue[];cities:string[]};
 
-function findFilm(text:string,list:Movie[]):Movie|undefined{
+export function findFilm(text:string,list:Movie[]):Movie|undefined{
  const q=words(text),qs=q.map(skeleton),lt=' '+latin(translit(text))+' ';let best:{m:Movie;s:number}|undefined;
  const distinct=new Map<string,number>();for(const m of list)for(const w of new Set(norm(m.title).split(' ')))distinct.set(w,(distinct.get(w)||0)+1);
  for(const m of list){const title=norm(m.title);if(!title)continue;let s=0;
@@ -137,13 +139,13 @@ function findPlaces(text:string,t:string,v:Vocab){
  return {towns:[...towns],venues,near};
 }
 /** Removes a film's title from the message, so a title such as "Raat Akeli Hai" or "18 November" isn't read as a time or a date. */
-function withoutTitle(text:string,title:string){const ws=latin(title).split(' ').filter(Boolean);if(!ws.length)return text;
+export function withoutTitle(text:string,title:string){const ws=latin(title).split(' ').filter(Boolean);if(!ws.length)return text;
  const re=new RegExp(ws.map(w=>MONTHS.includes(w.slice(0,3))&&/^[a-z]+$/.test(w)?w.slice(0,3)+'[a-z]*':w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[^a-z0-9]*'),'i');return text.replace(re,' ')}
 
 /* ---------------- replies ---------------- */
-const L=(lang:Lang,en:string,bn:string,hi:string)=>lang==='bn'?bn:lang==='hi'?hi:en;
+export const L=(lang:Lang,en:string,bn:string,hi:string)=>lang==='bn'?bn:lang==='hi'?hi:en;
 const nameOf=(v:Venue)=>v.shortName;
-const same=(a:string,b:string)=>norm(a)===norm(b)||skeleton(a)===skeleton(b);
+export const same=(a:string,b:string)=>norm(a)===norm(b)||skeleton(a)===skeleton(b);
 const join=(items:string[],and:string)=>items.length<=1?items.join(''):items.slice(0,-1).join(', ')+and+items[items.length-1];
 const listOf=(lang:Lang,items:string[])=>join(items,L(lang,' and ',' ও ',' और '));
 /** Bengali "in": দুর্গাপুর → দুর্গাপুরে, হাওড়া → হাওড়ায়, হুগলি → হুগলিতে, দার্জিলিং → দার্জিলিংয়ে. Latin names keep "-এ". */
@@ -154,6 +156,10 @@ const townIn=(c:string,lang:Lang)=>lang==='bn'?CITY_BN[c]||c:lang==='hi'?cityHi(
 const onDayEn=(key:string,today:string)=>key===today?'today':key===addDays(today,1)?'tomorrow':`on ${dayLabel(key,today,'en')}`;
 const inPart=(start:string,part:Part)=>{const [a,b]=PARTS[part];let m=istMinutes(start);if(m<5*60)m+=24*60;return m>=a&&m<b};
 type Tagged=Screening&{v:Venue};
+/** How full a show was when the listings were last read. */
+const roomOf=(e:Screening)=>{if(!e.seats?.total)return undefined;const r=e.seats.left/e.seats.total;return e.seats.left===0?'out':r<=.15?'few':r<=.45?'some':'plenty'};
+const ROOM:Record<string,[string,string,string]>={out:['Sold out','সব সিট শেষ','सीटें खत्म'],few:['Almost full','প্রায় ভর্তি','लगभग भरा'],some:['Filling fast','দ্রুত ভরছে','तेज़ी से भर रहा'],plenty:['Plenty of seats','অনেক সিট খালি','काफ़ी सीटें खाली']};
+const cardOf=(e:Tagged,title:string,poster:string|undefined,today:string,lang:Lang,exact=false):ShowCard=>{const room=roomOf(e);return {title,poster:e.poster||poster||undefined,cinemaId:e.v.id,cinema:e.v.shortName.replace(/\s*:\s*[^:]+$/,''),city:e.v.city,start:e.start,day:dayLabel(istKey(e.start),today,lang),time:fmtTime(e.start),screen:e.auditorium?e.auditorium.replace(/\b\w+/g,w=>w[0]+w.slice(1).toLowerCase()):undefined,format:e.format,language:langNames(e.language,lang),price:e.price,room:room&&room!=='plenty'?L(lang,...ROOM[room]):undefined,url:e.url,appUrl:districtAppLink(e.url,e.start)??undefined,detail:'/movies',exact,lang}};
 /** Minutes after midnight, with after-midnight shows counted as the same night (1 AM = 25:00). */
 const minsOf=(start:string)=>{let m=istMinutes(start);if(m<5*60)m+=24*60;return m};
 const inBounds=(start:string,st:AgentState)=>{const m=minsOf(start);return (st.after===undefined||m>=st.after)&&(st.before===undefined||m<=st.before)};
@@ -169,7 +175,7 @@ const LANGS:[string,string,string,RegExp][]=[['Bengali','বাংলা','ब�
 const GENRES:Record<string,string>={comedy:'comedy',comedies:'comedy',funny:'comedy',comic:'comedy',horror:'horror',scary:'horror',ghost:'horror',bhoot:'horror',bhuter:'horror',romance:'romance',romantic:'romance',action:'action',thriller:'thriller',thrillers:'thriller',suspense:'thriller',mystery:'mystery',detective:'mystery',goenda:'mystery',animation:'animation',animated:'animation',cartoon:'animation',mythological:'mytholog',mythology:'mytholog',devotional:'mytholog',drama:'drama',crime:'crime',biopic:'biograph',biography:'biograph',historical:'histor',history:'histor',fantasy:'fantasy',scifi:'sci',adventure:'adventure',musical:'music',sports:'sport',sport:'sport'};
 const GENRE_NAME:Record<string,[string,string,string]>={comedy:['comedy','কমেডি','कॉमेडी'],horror:['horror','ভূতের','हॉरर'],romance:['romantic','প্রেমের','रोमांटिक'],action:['action','অ্যাকশন','एक्शन'],thriller:['thriller','থ্রিলার','थ्रिलर'],mystery:['mystery','রহস্য','रहस्य'],animation:['animated','অ্যানিমেশন','एनीमेशन'],mytholog:['mythological','পৌরাণিক','पौराणिक'],drama:['drama','নাটক','ड्रामा'],crime:['crime','ক্রাইম','क्राइम'],biograph:['biopic','জীবনী','बायोपिक'],histor:['historical','ঐতিহাসিক','ऐतिहासिक'],fantasy:['fantasy','ফ্যান্টাসি','फ़ैंटेसी'],sci:['sci-fi','কল্পবিজ্ঞান','साइंस-फ़िक्शन'],adventure:['adventure','অ্যাডভেঞ্চার','एडवेंचर'],music:['musical','গানের','म्यूज़िकल'],sport:['sports','খেলার','स्पोर्ट्स']};
 /** "Bengali, Hindi" → "বাংলা, হিন্দি" / "बांग्ला, हिंदी". */
-const langNames=(names:string|undefined,lang:Lang)=>!names||lang==='en'?names:names.split(/\s*,\s*/).map(n=>{const x=LANGS.find(l=>l[0].toLowerCase()===n.toLowerCase());return x?(lang==='bn'?x[1]:x[2]):n}).join(', ');
+export const langNames=(names:string|undefined,lang:Lang)=>!names||lang==='en'?names:names.split(/\s*,\s*/).map(n=>{const x=LANGS.find(l=>l[0].toLowerCase()===n.toLowerCase());return x?(lang==='bn'?x[1]:x[2]):n}).join(', ');
 type Filters={language?:[string,string,string];format?:string;family:boolean;genre?:string;fresh:boolean;soon:boolean;cheapest:boolean};
 function filtersOf(t:string):Filters{
  const lang=LANGS.find(([,,,re])=>re.test(t));
@@ -182,7 +188,7 @@ function filtersOf(t:string):Filters{
 const hasFilter=(f:Filters)=>!!(f.language||f.format||f.family||f.genre||f.fresh||f.soon||f.cheapest);
 
 /** Films with upcoming shows across Udayan, most shows first. */
-function playingNow(data:AssistantData,now:number){
+export function playingNow(data:AssistantData,now:number){
  const m=new Map<string,{title:string;shows:number;venues:Set<string>}>();
  for(const v of data.venues)for(const e of data.shows.get(v.id)||[]){if(Date.parse(e.start)<=now)continue;const k=norm(e.title);const g=m.get(k)||{title:e.title,shows:0,venues:new Set<string>()};g.shows++;g.venues.add(v.id);m.set(k,g)}
  return [...m.values()].sort((a,b)=>b.venues.size-a.venues.size||b.shows-a.shows);
@@ -209,7 +215,7 @@ export function helpReply(data:AssistantData,lang:Lang,now=Date.now(),lead?:stri
 }
 
 /** "What's playing": every film in the scope (a cinema, towns, near the visitor or all of Udayan), filtered as asked. */
-function browse(o:{scope:Venue[];single?:Venue;where:[string,string,string];state:AgentState;data:AssistantData;vocab:Vocab;f:Filters;lang:Lang;now:number;today:string;wide:boolean;late?:boolean}):AgentReply{
+function browse(o:{scope:Venue[];single?:Venue;where:[string,string,string];state:AgentState;data:AssistantData;vocab:Vocab;f:Filters;lang:Lang;now:number;today:string;wide:boolean;late?:boolean;edge?:'first'|'last'}):AgentReply{
  const {scope,single,state,f,lang,now,today,vocab}=o;const where=L(lang,...o.where);
  const metaOf=(title:string)=>vocab.films.find(m=>same(m.title,title));
  let shows=tagged(scope,o.data,now);
@@ -256,22 +262,30 @@ function browse(o:{scope:Venue[];single?:Venue;where:[string,string,string];stat
  const head=L(lang,`${n} ${kind?kind+' ':''}${n===1?'film':'films'} playing ${when} ${where}:`,`${when} ${where} ${n}টি ${kind?kind+' ':''}ছবি চলছে:`,`${when} ${where} ${n} ${kind?kind+' ':''}${n===1?'फ़िल्म चल रही है':'फ़िल्में चल रही हैं'}:`);
  const fmtM=(m:number)=>{const h=Math.floor(m/60)%24,mm=m%60;return `${h%12||12}${mm?':'+String(mm).padStart(2,'0'):''} ${h<12?'AM':'PM'}`};
  const lead=[state.after!==undefined?L(lang,`After ${fmtM(state.after)}. `,`${fmtM(state.after)}-এর পরে। `,`${fmtM(state.after)} के बाद। `):'',state.before!==undefined?L(lang,`Before ${fmtM(state.before)}. `,`${fmtM(state.before)}-এর আগে। `,`${fmtM(state.before)} से पहले। `):'',f.soon?L(lang,'Starting in the next 3 hours. ','পরের ৩ ঘণ্টার মধ্যে শুরু। ','अगले 3 घंटों में शुरू। '):'',f.cheapest?L(lang,'Lowest price first. ','কম দাম আগে। ','सबसे कम दाम पहले। '):''].join('');
+ // "First show tomorrow", "last show tonight" with no film named: that one show, then the rest of the list.
+ if(o.edge){const e=o.edge==='first'?shows[0]:shows[shows.length-1];if(e){const d=onDayEn(istKey(e.start),today);
+  return {reply:localTimes(L(lang,`The ${o.edge} show ${d} ${where} is ${e.title} at ${fmtTime(e.start)}${single?'':`, ${nameOf(e.v)}`}.`,`${dayLabel(istKey(e.start),today,lang)} ${where} ${o.edge==='first'?'প্রথম':'শেষ'} শো ${e.title}, ${fmtTime(e.start)}${single?'':`, ${nameOf(e.v)}`}।`,`${dayLabel(istKey(e.start),today,lang)} ${where} ${o.edge==='first'?'पहला':'आख़िरी'} शो ${e.title} है, ${fmtTime(e.start)}${single?'':`, ${nameOf(e.v)}`}।`),lang),shows:[cardOf(e,e.title,metaOf(e.title)?.poster,today,lang,true)],chips:[...films.slice(0,5).map(x=>({label:x.title,send:x.title})),...relaxed.slice(0,2)],links:[],state:nextState,handled:true,lang}}}
+ const cards:FilmCard[]=films.slice(0,8).map(x=>{const first=istKey(x.shows[0].start),day=x.shows.filter(e=>istKey(e.start)===first),next=x.shows[0];
+  return {title:x.title,poster:x.meta?.poster||next.poster||undefined,facts:[facts(x),[...new Set(x.shows.map(e=>e.format).filter(Boolean))].join('/')].filter(Boolean).join(' · '),
+   note:single?(state.day===first?'':dayLabel(first,today,lang)):L(lang,`Next: ${fmtTime(next.start)}${first===today?'':` ${onDayEn(first,today).replace(/^on /,'')}`}, ${nameOf(next.v)}`,`পরের শো: ${dayLabel(first,today,lang)} ${localTimes(fmtTime(next.start),lang)}, ${nameOf(next.v)}`,`अगला शो: ${dayLabel(first,today,lang)} ${localTimes(fmtTime(next.start),lang)}, ${nameOf(next.v)}`),
+   times:single?[...day.slice(0,4).map(e=>localTimes(fmtTime(e.start),lang)),...(day.length>4?[`+${day.length-4}`]:[])]:[],send:`${x.title}${state.day?' '+dayLabel(state.day,today,'en'):''}`}});
  const foot=L(lang,'Tap a film and I’ll find the show times and seats.','একটা ছবি ট্যাপ করুন — শো-এর সময় আর সিট খুঁজে দেব।','कोई फ़िल्म चुनिए — मैं शो का समय और सीटें ढूँढ दूँगा।');
- return {reply:localTimes(`${lead}${head}\n${lines.join('\n')}${more}\n\n${foot}`,lang),shows:[],chips:[...films.slice(0,8).map(x=>({label:x.title,send:x.title})),...relaxed.slice(0,2)],links:[single?{label:L(lang,'Cinema details','হলের বিস্তারিত','हॉल की जानकारी'),href:'/contact'}:{label:L(lang,'All movies','সব ছবি','सभी फ़िल्में'),href:'/movies'}],state:nextState,handled:true,lang};
+ return {intro:localTimes(`${lead}${head.replace(/:$/,L(lang,'.','।','।'))}`,lang),films:cards,reply:localTimes(`${lead}${head}\n${lines.join('\n')}${more}\n\n${foot}`,lang),shows:[],chips:[...films.slice(0,8).map(x=>({label:x.title,send:x.title})),...relaxed.slice(0,2)],links:[single?{label:L(lang,'Cinema details','হলের বিস্তারিত','हॉल की जानकारी'),href:'/contact'}:{label:L(lang,'All movies','সব ছবি','सभी फ़िल्में'),href:'/movies'}],state:nextState,handled:true,lang};
 }
 
 /** "What's coming soon?": upcoming releases by date, advance bookings first noted with how many Udayan cinemas have them. */
 function upcomingReply(data:AssistantData,lang:Lang,now:number,today:string):AgentReply{
  // Advance bookings sit with the films on screen (they have bookable shows); they belong here too.
  const advance=data.movies.filter(m=>!!m.releaseDate&&m.releaseDate>today&&m.cinemaIds.length>0);
- const pool=[...advance,...data.upcoming.filter(m=>!advance.some(x=>same(x.title,m.title)))];
+ const on=playingNow(data,now);const pool=[...advance,...data.upcoming.filter(m=>!advance.some(x=>same(x.title,m.title))&&!on.some(x=>same(x.title,m.title)))];
  // Bookable now (advance) first, then by release date.
  const list=pool.filter(m=>(m.cinemaIds?.length||0)>0||(!!m.releaseDate&&m.releaseDate>=today)).sort((a,b)=>Number((b.cinemaIds?.length||0)>0)-Number((a.cinemaIds?.length||0)>0)||(a.releaseDate||'9999').localeCompare(b.releaseDate||'9999')).slice(0,8);
  if(!list.length)return {reply:L(lang,'No upcoming releases are announced for Udayan cinemas right now. New films appear here as soon as they are.','এখন Udayan হলে আসন্ন কোনও ছবির ঘোষণা নেই। ঘোষণা হলেই এখানে দেখা যাবে।','अभी Udayan सिनेमाघरों के लिए कोई आने वाली फ़िल्म घोषित नहीं है। घोषणा होते ही यहाँ दिखेगी।'),shows:[],chips:playingNow(data,now).slice(0,4).map(m=>({label:m.title,send:m.title})),links:[{label:L(lang,'All movies','সব ছবি','सभी फ़िल्में'),href:'/movies'}],state:{},handled:true,lang};
  const lines=list.map(m=>{const adv=m.cinemaIds?.length||0;const when=m.releaseDate?dayLabel(m.releaseDate,today,lang):L(lang,'date to be announced','তারিখ পরে জানানো হবে','तारीख़ बाद में');const ln=langNames(m.language,lang);
-  return `• ${m.title}${ln?` (${ln})`:''} — ${L(lang,`releases ${when}`,`মুক্তি ${when}`,`रिलीज़ ${when}`)}${adv?L(lang,` · advance booking open at ${adv} Udayan ${adv===1?'cinema':'cinemas'}`,` · ${adv}টি Udayan হলে অ্যাডভান্স বুকিং চলছে`,` · ${adv} Udayan हॉल में एडवांस बुकिंग खुली`):''}`});
+  return `• ${m.title}${ln?` (${ln})`:''} — ${L(lang,`releases ${when==='Today'||when==='Tomorrow'?when.toLowerCase():when}`,`মুক্তি ${when}`,`रिलीज़ ${when}`)}${adv?L(lang,` · advance booking open at ${adv} Udayan ${adv===1?'cinema':'cinemas'}`,` · ${adv}টি Udayan হলে অ্যাডভান্স বুকিং চলছে`,` · ${adv} Udayan हॉल में एडवांस बुकिंग खुली`):''}`});
  const adv=list.filter(m=>m.cinemaIds?.length);
  return {reply:localTimes(`${L(lang,'Upcoming releases:','শীঘ্রই Udayan-এ আসছে:','जल्द ही Udayan में:')}\n${lines.join('\n')}\n\n${adv.length?L(lang,'Tap a film with advance booking and I’ll show its shows.','অ্যাডভান্স বুকিং খোলা ছবিতে ট্যাপ করলে শো দেখাব।','एडवांस बुकिंग वाली फ़िल्म चुनिए, मैं उसके शो दिखा दूँगा।'):L(lang,'Shows appear as soon as a Udayan cinema opens bookings.','কোনও Udayan হলে বুকিং খুললেই শো দেখা যাবে।','किसी Udayan हॉल में बुकिंग खुलते ही शो दिखेंगे।')}`,lang),
+  intro:L(lang,'Coming soon to the big screen. Shows appear as soon as Udayan opens booking.','শীঘ্রই আসছে। Udayan বুকিং খুললেই শো দেখা যাবে।','जल्द आ रही हैं। Udayan में बुकिंग खुलते ही शो दिखेंगे।'),films:list.map(m=>({title:m.title,poster:m.poster||undefined,facts:[langNames(m.language,lang),m.genres?.slice(0,2).join(', ')].filter(Boolean).join(' · '),note:m.releaseDate?dayLabel(m.releaseDate,today,lang):L(lang,'Date to be announced','তারিখ পরে জানানো হবে','तारीख़ बाद में'),times:[],send:L(lang,`Story of ${m.title}`,`${m.title}-এর গল্প`,`${m.title} की कहानी`)})),
   shows:[],chips:[...adv,...list.filter(m=>!m.cinemaIds?.length)].slice(0,6).map(m=>({label:m.title,send:m.title})),links:[{label:L(lang,'Coming soon','শীঘ্রই আসছে','जल्द आ रही'),href:'/movies?tab=upcoming'}],state:{asked:'film'},handled:true,lang};
 }
 
@@ -295,11 +309,11 @@ export function agent(question:string,prev:AgentState,hints:Hints,data:Assistant
  const greet=(/^(hi+|hello|hey|hola|good (morning|afternoon|evening))\b/.test(t)&&t.split(' ').length<=4)||/\b(what can you do|who are you|how does this work|how do you work|help me|^help$)\b/.test(t);
  if(greet&&!film)return helpReply(data,lang,now);
  // "ok", "ঠিক আছে", "ठीक है", "great": a friendly nudge, not "I didn't understand".
- if(!film&&/^(okay|great|nice|cool|thanks?|thank you|perfect)( (okay|thanks?|you|great))*$/.test(t.trim())){const h=helpReply(data,lang,now);return {...h,state:{...prev,asked:null},reply:L(lang,'Great! Anything else? Tell me a film, a town, a day or a time.','ঠিক আছে! আর কিছু? ছবি, শহর, দিন বা সময় বলুন।','ठीक है! और कुछ? फ़िल्म, शहर, दिन या समय बताइए।')}}
+ if(!film&&/^(okay|great|nice|cool|thanks?|thank you|perfect)( (okay|thanks?|you|great))*$/.test(t.trim())){const h=helpReply(data,lang,now);return {...h,state:{...prev,asked:null},reply:/thank/.test(t)?L(lang,'You’re welcome! Enjoy the film.','আপনাকেও ধন্যবাদ! ছবি উপভোগ করুন।','आपका स्वागत है! फ़िल्म का आनंद लीजिए।'):L(lang,'Great! Anything else? Tell me a film, a day or a time.','ঠিক আছে! আর কিছু? ছবি, দিন বা সময় বলুন।','ठीक है! और कुछ? फ़िल्म, दिन या समय बताइए।')}}
  const reset=/\b(start over|new booking|reset|cancel that|another film|different film|other film)\b/.test(t);
  const otherCinema=/\b(another|other|different) cinemas?\b/.test(t);
  const allScope=/\b(all|every|any) (udayan )?cinemas?\b|\b(all|every|any) (udayan )?(halls?|theat(re|er)s?|places)\b|\beverywhere\b/.test(t);
- const state:AgentState=reset?{}:{...prev};
+ const state:AgentState=reset?{}:{...prev};delete state.about;
  const excluded=otherCinema?prev.cinemaId:undefined;
  if(otherCinema||allScope){delete state.cinemaId;delete state.town}
  const places=findPlaces(question,t,vocab);
@@ -309,15 +323,18 @@ export function agent(question:string,prev:AgentState,hints:Hints,data:Assistant
  const times=afterM!==undefined||beforeM!==undefined?undefined:parseTimes(t,part||prev.part);const count=parseCount(t);
  const edge=/\blastshow\b/.test(t)?'last':/\bfirstshow\b/.test(t)?'first':undefined;
  const f=filtersOf(t);
+ // Without prices in the data nothing can be sorted by price.
+ if(f.cheapest&&![...data.shows.values()].some(list=>list.some(e=>typeof e.price==='number')))f.cheapest=false;
+ const seatCue=/\b(seats?|tickets?) (left|available|free|remaining|empty|vacant)\b|\b(available|free|empty|vacant|any) (seats?|tickets?)\b|\bhow many seats?\b|\bhow full\b|\bhouse ?full\b|\bsold ?out\b|\bfilling\b|(সিট|টিকিট)\s*(আছে|খালি|পাওয়া)|(सीट|सीटें|टिकट)\s*(खाली|बची|बचे|मिल|है)/u.test(question.toLowerCase().normalize('NFC'));
  const bookCue=/\b(book|booking|tickets?|tix|seats?|show|shows|showtime|showtimes|timing|timings|watch|playing|screening|running|what time|lastshow|firstshow)\b/.test(t);
  const filmy=/\b(movies?|films?|pictures?|cinema|playing|showing|running|releases?|released|on)\b/.test(t);
  const scheduleCue=/\b(which days|what days|which dates|all (the )?(shows|dates|days|showtimes)|full schedule|schedule|every show|this week|next week)\b/.test(t);
  const upcomingCue=!film&&!soon&&/\b(upcoming|coming soon|releasing|next releases?|advance booking|pre ?book(ing)?)\b/.test(t);
- const browseCue=!upcomingCue&&!(scheduleCue&&!!prev.film)&&!film&&!soon&&((filmy&&(/\b(what|which|whats|any|all|list|new|newest|latest|recent|good|best|popular)\b/.test(t)||hasFilter(f)))||/\bwhat.?s (on|new|playing|showing)\b|\bnow (showing|playing)\b|\b(next show|starting soon)\b/.test(t)||f.cheapest||f.soon&&bookCue||((afterM!==undefined||beforeM!==undefined)&&!prev.film));
+ const browseCue=!upcomingCue&&!(scheduleCue&&!!prev.film)&&!film&&!soon&&((filmy&&(/\b(what|which|whats|any|all|list|new|newest|latest|recent|good|best|popular)\b/.test(t)||hasFilter(f)))||/\bwhat.?s (on|new|playing|showing)\b|\bnow (showing|playing)\b|\b(next show|starting soon)\b/.test(t)||f.cheapest||f.soon&&bookCue||(!prev.film&&/^(all |the )*(show ?times?|shows|timings?|schedule)( please)?$/.test(t.trim()))||(bookCue&&!prev.film&&(!!edge||hasFilter(f)||!!part))||((afterM!==undefined||beforeM!==undefined)&&!prev.film));
  // Refunds, cancellations, lost items and payments are questions for the FAQ even when they mention tickets.
  const infoCue=/\b(refunds?|cancel|cancell?ation|cancell?ed|lost|payment failed|money deducted)\b/.test(t)||/\b(refund|cancel|parking|park|food|outside|wheelchair|accessib|contact|phone|email|career|job|address|direction|reach|how to get|lost|age|id proof|rating|certificate|3d glasses|recliner|muse|cafe|menu|franchise|advert|payment|offer)\b/.test(t)&&!/\b(book|tickets?|show)\b/.test(t);
  const fillsAsked=!!state.asked&&(!!film||places.towns.length>0||places.venues.length>0||!!day||!!times||!!part||places.near||allScope);
- const continues=!!state.film&&(afterM!==undefined||beforeM!==undefined||!!day||!!times||!!part||!!edge||places.towns.length>0||places.venues.length>0||!!count);
+ const continues=!!state.film&&(afterM!==undefined||beforeM!==undefined||!!day||!!times||!!part||!!edge||seatCue||!!f.language||!!f.format||places.towns.length>0||places.venues.length>0||!!count);
  const handled=upcomingCue||(scheduleCue&&!!(film||prev.film))||browseCue||(otherCinema&&!!state.film)||!infoCue&&(!!film||!!soon||fillsAsked||continues||(bookCue&&(places.towns.length>0||places.venues.length>0||!!day||!!times||places.near||/\b(book|tickets?)\b/.test(t))))
   // "movies in Tezpur", "films at Triveni Mall": what is playing there
   ||!infoCue&&/\b(movies?|films?|pictures?|cinema|boi|chobi)\b/.test(t)&&!/\bcinemas?\b/.test(t.replace(/\b(udayan )?cinemas? (in|at)\b/g,''))&&(places.towns.length>0||places.venues.length>0);
@@ -325,15 +342,17 @@ export function agent(question:string,prev:AgentState,hints:Hints,data:Assistant
  if(!handled)return {reply:'',shows:[],chips:[],links:[],state:prev,handled:false,lang,score};
  const out=(r:Omit<AgentReply,'handled'|'lang'|'score'>&{handled?:boolean}):AgentReply=>({...r,reply:localTimes(r.reply,lang),shows:r.shows.map(c=>({...c,time:localTimes(c.time,lang)})),chips:r.chips.map(c=>({...c,label:localTimes(c.label,lang)})),handled:true,lang,score});
 
+ const movieTurn=!browseCue&&(!!film||!!state.film);
  // A film that is not open for booking yet.
  if(soon&&!soon.cinemaIds?.length){const when=soon.releaseDate?new Date(soon.releaseDate+'T12:00:00+05:30').toLocaleDateString('en-IN',{day:'numeric',month:'long'}):'';
-  return out({reply:L(lang,`${soon.title} isn’t open for booking yet${when?` — it releases on ${when}`:''}. I’ll have its shows as soon as a Udayan cinema opens bookings.`,`${soon.title}-এর বুকিং এখনও খোলেনি${when?`, মুক্তি ${when}`:''}। কোনও Udayan হলে বুকিং খুললেই শো দেখাতে পারব।`,`${soon.title} की बुकिंग अभी शुरू नहीं हुई है${when?` — यह ${when} को रिलीज़ होगी`:''}। किसी Udayan हॉल में बुकिंग खुलते ही शो दिखा दूँगा।`),shows:[],chips:playingNow(data,now).slice(0,6).map(m=>({label:m.title,send:L(lang,`Book ${m.title}`,`${m.title} টিকিট`,`${m.title} टिकट`)})),links:[{label:L(lang,'Browse movies','ছবির বিস্তারিত','फ़िल्म की जानकारी'),href:'/movies?tab=upcoming'}],state})}
+  return out({reply:L(lang,`${soon.title} isn’t open for booking yet${when?`; it ${soon.releaseDate!>today?'releases':'released'} on ${when}`:''}. I’ll have its shows as soon as a Udayan cinema opens bookings.`,`${soon.title}-এর বুকিং এখনও খোলেনি${when?`, মুক্তি ${when}`:''}। কোনও Udayan হলে বুকিং খুললেই শো দেখাতে পারব।`,`${soon.title} की बुकिंग अभी शुरू नहीं हुई है${when?` — यह ${when} को रिलीज़ होगी`:''}। किसी Udayan हॉल में बुकिंग खुलते ही शो दिखा दूँगा।`),shows:[],chips:playingNow(data,now).slice(0,6).map(m=>({label:m.title,send:L(lang,`Book ${m.title}`,`${m.title} টিকিট`,`${m.title} टिकट`)})),links:[{label:L(lang,'Browse movies','ছবির বিস্তারিত','फ़िल्म की जानकारी'),href:'/movies?tab=upcoming'}],state})}
 
  if(upcomingCue)return {...upcomingReply(data,lang,now,today),score};
 
  // Merge what this message adds. A new film keeps the day and time already asked for unless it replaces another film.
- if(browseCue)delete state.film;
- if(film&&film.title!==state.film){const switching=!!state.film;state.film=film.title;if(switching){if(!day)delete state.day;if(!times)delete state.times;if(!part)delete state.part}}
+ if(browseCue){delete state.film;delete state.language;delete state.format}
+ if(movieTurn&&f.language)state.language=f.language[0];if(movieTurn&&f.format)state.format=f.format;
+ if(film&&film.title!==state.film){const switching=!!state.film;state.film=film.title;if(switching){delete state.language;delete state.format;if(!day)delete state.day;if(!times)delete state.times;if(!part)delete state.part}}
  if(day)state.day=day;if(times)state.times=times;if(part)state.part=part;else if((times||day)&&!prev.part&&!dayPart)delete state.part;if(count)state.count=count;
  if(edge){delete state.times;if(!part)delete state.part}
  if(afterM!==undefined){state.after=afterM;delete state.times}if(beforeM!==undefined){state.before=beforeM;delete state.times}
@@ -353,8 +372,8 @@ export function agent(question:string,prev:AgentState,hints:Hints,data:Assistant
  const townList=(ts:string[])=>listOf(lang,ts.map(c=>townIn(c,lang)));
  // Bengali: the case ending goes on the last town ("নিউ টাউন, নরেন্দ্রপুর ও হাওড়ায়").
  const townsIn=(ts:string[])=>{const n=ts.map(c=>townIn(c,'bn'));n[n.length-1]=bnIn(n[n.length-1]);return listOf('bn',n)};
- const askLocation=():AgentReply=>({...out({reply:L(lang,'Sure — let me find the Udayan cinemas near you. Please allow location access when your browser asks.','নিশ্চয়ই — আপনার কাছের Udayan হল খুঁজছি। ব্রাউজার জানতে চাইলে লোকেশন দিন।','ज़रूर — आपके पास के Udayan सिनेमाघर ढूँढ रहा हूँ। ब्राउज़र पूछे तो लोकेशन की अनुमति दीजिए।'),shows:[],chips:[],links:[],state:{...state,asked:'cinema'}}),askLocation:true});
- const ctx={state,data,vocab,f,lang,now,today};
+ const askLocation=():AgentReply=>({...out({reply:L(lang,'Sure — let me find the Udayan cinemas near you. Please allow location access when asked.','নিশ্চয়ই — আপনার কাছের Udayan হল খুঁজছি। জানতে চাইলে লোকেশনের অনুমতি দিন।','ज़रूर — आपके पास के Udayan सिनेमाघर ढूँढ रहा हूँ। पूछे जाने पर लोकेशन की अनुमति दीजिए।'),shows:[],chips:[],links:[],state:{...state,asked:'cinema'}}),askLocation:true});
+ const ctx={state,data,vocab,f,lang,now,today,edge} as const;
 
  // No film yet: show what is playing where the customer is looking.
  if(!movie){
@@ -363,7 +382,10 @@ export function agent(question:string,prev:AgentState,hints:Hints,data:Assistant
   const r=one?browse({...ctx,scope:[one],single:one,where:[`at ${nameOf(one)}`,`${nameOf(one)}-এ`,`${nameOf(one)} में`],wide:false})
    :towns.length?browse({...ctx,scope:vocab.venues.filter(v=>towns.includes(v.city)),where:[`in ${listOf('en',towns)}`,`${townsIn(towns)}`,`${townList(towns)} में`],wide:false})
    :(places.near||f.soon||f.cheapest||state.after!==undefined||state.before!==undefined)&&hasCoords?(()=>{const all=byDistance(vocab.venues);const close=all.filter(v=>km(v)!<=30);return browse({...ctx,scope:(close.length?close:all).slice(0,6),where:['near you','আপনার কাছে','आपके पास'],wide:false})})()
-   :browse({...ctx,scope:vocab.venues,where:['at Udayan cinemas','Udayan হলগুলিতে','Udayan सिनेमाघरों में'],wide:true});
+   :(()=>{const wide=()=>browse({...ctx,scope:vocab.venues,where:['at Udayan cinemas','Udayan হলগুলিতে','Udayan सिनेमाघरों में'],wide:true});
+    // Someone who has chosen a cinema means that one, unless it has nothing to match.
+    const saved=allScope?undefined:vocab.venues.find(v=>v.id===hints.cinemaId);if(!saved)return wide();
+    const own=browse({...ctx,scope:[saved],single:saved,where:[`at ${nameOf(saved)}`,`${nameOf(saved)}-এ`,`${nameOf(saved)} में`],wide:false,late:true});return own.films||own.shows.length?own:wide()})();
   return {...r,score};
  }
 
@@ -420,7 +442,13 @@ export function agent(question:string,prev:AgentState,hints:Hints,data:Assistant
  const all=tagged(list,data,now);
 
  // The shows.
- const filmShows=all.filter(e=>same(e.title,movie.title));
+ let filmShows=all.filter(e=>same(e.title,movie.title));let other='';
+ // "Doomsday in English": only those shows; when there are none, say what there is instead.
+ for(const [key,want] of [['language',state.language],['format',state.format]] as const)if(want&&filmShows.length){
+  const match=filmShows.filter(e=>(key==='language'?e.language:e.format||'').toLowerCase().includes(want.toLowerCase()));
+  if(match.length)filmShows=match;
+  else{const have=listOf(lang,[...new Set(filmShows.map(e=>key==='language'?langNames(e.language,lang)!:e.format).filter(Boolean))]),name=key==='language'?langNames(want,lang):want;delete state[key];
+   other+=L(lang,`${movie.title} has no ${name} shows here; it’s playing in ${have}. `,`এখানে ${movie.title}-এর ${name} শো নেই; চলছে ${have}। `,`यहाँ ${movie.title} के ${name} शो नहीं हैं; यह ${have} में चल रही है। `)}}
  if(!filmShows.length){const alt=byDistance(vocab.venues.filter(playingHere)).filter(v=>!list.includes(v)).slice(0,6);const names=list.map(nameOf).join(', ');
   return out({reply:L(lang,`${movie.title} has no upcoming shows at ${names}. It’s playing at these Udayan cinemas:`,`${names}-এ ${movie.title}-এর কোনও শো নেই। এই হলগুলিতে চলছে:`,`${names} में ${movie.title} का कोई शो नहीं है। यह इन Udayan हॉल में चल रही है:`),shows:[],chips:alt.map(v=>({label:nameOf(v),send:nameOf(v)})),links:[],state:{...state,cinemaId:undefined,asked:'cinema'}})}
  const days=[...new Set(filmShows.map(e=>istKey(e.start)))];
@@ -447,7 +475,7 @@ export function agent(question:string,prev:AgentState,hints:Hints,data:Assistant
  if(wanted){const sorted=[...(inPartShows.length?inPartShows:dayShows)].sort((a,b)=>distanceTo(a)-distanceTo(b)||Date.parse(b.start)-Date.parse(a.start));exact=sorted.find(e=>distanceTo(e)<=tolerance);picked=sorted.slice(0,one?3:4).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))}
  else if(f.cheapest)picked=[...(inPartShows.length?inPartShows:dayShows)].sort((a,b)=>(a.price??1e9)-(b.price??1e9)||Date.parse(a.start)-Date.parse(b.start)).slice(0,one?6:8);
  else picked=(inPartShows.length?inPartShows:dayShows).slice(0,one?6:8);
- const card=(e:Tagged):ShowCard=>({title:movie.title,poster:e.poster||movie.poster||undefined,cinemaId:e.v.id,cinema:e.v.shortName.replace(/\s*:\s*[^:]+$/,''),city:e.v.city,start:e.start,day:dayLabel(istKey(e.start),today,lang),time:fmtTime(e.start),screen:e.auditorium?e.auditorium.replace(/\b\w+/g,w=>w[0]+w.slice(1).toLowerCase()):undefined,format:e.format,price:e.price,url:e.url,appUrl:districtAppLink(e.url,e.start)??undefined,detail:'/movies',exact:!!exact&&e===exact,lang});
+ const card=(e:Tagged)=>cardOf(e,movie.title,movie.poster,today,lang,!!exact&&e===exact);
  const dl=dayLabel(targetDay,today,lang);const dlIn=lang==='en'&&(targetDay===today||targetDay===addDays(today,1))?dl.toLowerCase():dl;
  const at=(v:Venue)=>{const d=km(v);return nameOf(v)+(d!==null&&nearby?L(lang,` (${d<1?'under 1':Math.round(d)} km away)`,` (${d<1?'১-এর কম':Math.round(d)} কিমি দূরে)`,` (${d<1?'1 किमी से कम':Math.round(d)+' किमी'} दूर)`):'')};
  const seats=state.count?L(lang,` Choose ${state.count} seats on District.`,` District-এ ${state.count}টি সিট বেছে নিন।`,` District पर ${state.count} सीटें चुनिए।`):'';
@@ -462,6 +490,9 @@ export function agent(question:string,prev:AgentState,hints:Hints,data:Assistant
  else if(wanted)reply=L(lang,`There’s no ${tm} show of ${movie.title} ${place} ${dlIn}. The closest times are below.${seats}`,`${place} ${dl} ${tm}-এ ${movie.title}-এর শো নেই। কাছাকাছি সময়গুলো নিচে।${seats}`,`${place} ${dl} ${tm} पर ${movie.title} का कोई शो नहीं है। सबसे पास के समय नीचे हैं।${seats}`);
  else if(one)reply=L(lang,`${movie.title} at ${at(one)}, ${dlIn}${pn}: ${picked.length} ${picked.length===1?'show':'shows'}. Pick a time to book.${seats}`,`${at(one)}-এ ${dl}${pn} ${movie.title}: ${picked.length}টি শো। সময় বেছে বুক করুন।${seats}`,`${at(one)} में ${dl}${pn} ${movie.title}: ${picked.length} शो। बुक करने के लिए समय चुनिए।${seats}`);
  else{const n=new Set(picked.map(e=>e.v.id)).size;reply=L(lang,`${movie.title} ${place}, ${dlIn}${pn}: ${picked.length} ${picked.length===1?'show':'shows'} at ${n} ${n===1?'cinema':'cinemas'}. Pick a time to book, or choose a cinema below.${seats}`,`${place} ${dl}${pn} ${movie.title}: ${n}টি হলে ${picked.length}টি শো। সময় বেছে বুক করুন, বা নিচে হল বাছুন।${seats}`,`${place} ${dl}${pn} ${movie.title}: ${n} हॉल में ${picked.length} शो। बुक करने के लिए समय चुनिए, या नीचे हॉल चुनिए।${seats}`)}
+ // "Any seats left?": how full each show was at the last refresh.
+ if(seatCue){const known=picked.filter(e=>roomOf(e));if(known.length)reply=L(lang,`${movie.title} at ${one?at(one):'Udayan'}, ${dlIn}${pn}:`,`${one?at(one):'Udayan'}, ${dl}${pn}, ${movie.title}:`,`${one?at(one):'Udayan'}, ${dl}${pn}, ${movie.title}:`)+'\n'+known.map(e=>`• ${fmtTime(e.start)}${one?'':`, ${nameOf(e.v)}`}: ${L(lang,...ROOM[roomOf(e)!])}`).join('\n')+'\n\n'+L(lang,'Seats are checked about every 30 minutes. District shows the live seat map.','সিটের হিসাব প্রায় ৩০ মিনিট অন্তর নেওয়া হয়। এই মুহূর্তের সিট District-এ দেখুন।','सीटें लगभग हर 30 मिनट में देखी जाती हैं। अभी की सीटें District पर देखिए।')}
+ reply=other+reply;
  const otherDays=days.filter(d=>d!==targetDay).slice(0,3);
  const chips:Chip[]=[
   ...(one&&!exact?dayShows.filter(e=>!picked.includes(e)).slice(0,4).map(e=>({label:fmtTime(e.start),send:`${fmtTime(e.start)} ${dayLabel(targetDay!,today,'en')}`})):[]),

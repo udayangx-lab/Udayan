@@ -31,7 +31,9 @@ export async function saveAppHome(formData: FormData) {
   if (!isAppLink(target)) back('/admin/app/screens#home', {error: 'Choose where the banner leads, or enter an address starting with https://.'});
   if (image && !/^\/(media|images)\/[\w.\-/]+$/.test(image)) back('/admin/app/screens#home', {error: 'Upload the banner photo again.'});
   if (enabled && !title) back('/admin/app/screens#home', {error: 'Give the banner a title before switching it on.'});
-  await saveAppSettings({home: {announcement: field(formData, 'announcement', 140), banner: {enabled, image, title, text: field(formData, 'text', 160), link: target},
+  const legacy = {enabled: on(formData, 'legacy'), number: field(formData, 'legacyNumber', 6), heading: field(formData, 'legacyHeading', 60), text: field(formData, 'legacyText', 120), english: field(formData, 'legacyEnglish', 120)};
+  if (legacy.enabled && !legacy.heading) back('/admin/app/screens#home', {error: 'Write a heading for the heritage card, or switch it off.'});
+  await saveAppSettings({home: {announcement: field(formData, 'announcement', 140), popup: on(formData, 'popup'), legacy, banner: {enabled, image, title, text: field(formData, 'text', 160), link: target},
     sections: Object.fromEntries(homeSections.map(section => [section, on(formData, `section-${section}`)])) as Record<HomeSection, boolean>}});
   await logActivity(admin, 'Updated the app’s home screen');
   back('/admin/app/screens#home', {notice: 'app-saved'});

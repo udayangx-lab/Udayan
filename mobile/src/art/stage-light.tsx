@@ -1,8 +1,13 @@
+import {Image} from 'expo-image';
 import {useEffect} from 'react';
 import {StyleSheet, View} from 'react-native';
 import Animated, {cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming} from 'react-native-reanimated';
 import Svg, {Defs, LinearGradient, Path, RadialGradient, Rect, Stop} from 'react-native-svg';
+import {asset} from '@/lib/api';
+import {DoodleField, type Placed} from './doodles';
 import {Rays} from './marquee';
+
+const around: Placed[] = [['popcorn', .08, .2, 46, -14], ['spark', .2, .13, 18, 0], ['reel', .93, .24, 46, 12], ['ticket', .06, .42, 44, 16], ['star', .92, .44, 26, 12], ['clapper', .94, .6, 44, -10], ['spark', .07, .6, 20, 8], ['glasses', .1, .78, 46, -12], ['note', .92, .8, 36, 10]];
 
 /** A spotlight hung above the stage, swinging slowly round its own lamp. */
 function Spotlight({left, width, height, side, delay}: {left: number; width: number; height: number; side: 1 | -1; delay: number}) {
@@ -14,17 +19,19 @@ function Spotlight({left, width, height, side, delay}: {left: number; width: num
 
 const folds = 9;
 /** Udayan's stage: velvet folds, sunrise light behind the poster at `focus`, and two spotlights. It darkens towards the bottom so text stays easy to read. */
-export function StageBackdrop({width, height, focus}: {width: number; height: number; focus: number}) {
+export function StageBackdrop({width, height, focus, mood}: {width: number; height: number; focus: number; /** The film on stage: its artwork, blurred, tints the velvet. */ mood?: string}) {
   const fold = 900 / folds;
   return <View style={[StyleSheet.absoluteFill, {overflow: 'hidden', backgroundColor: '#7D0A1B', pointerEvents: 'none'}]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     <Svg width={width} height={height} viewBox="0 0 900 1000" preserveAspectRatio="none" style={StyleSheet.absoluteFill}><Defs>
       <LinearGradient id="velvet" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#6A0615"/><Stop offset=".35" stopColor="#B50F26"/><Stop offset=".52" stopColor="#CB1730"/><Stop offset=".72" stopColor="#960B1F"/><Stop offset="1" stopColor="#5E0512"/></LinearGradient></Defs>
       {Array.from({length: folds}, (_, i) => <Rect key={i} x={i * fold} y={0} width={fold + 1} height={1000} fill="url(#velvet)"/>)}</Svg>
-    <Rays width={width} height={height} x={width / 2} y={focus} count={18} color="#FFC233" strength={.5}/>
+    {mood ? <><Image source={{uri: asset(mood)}} style={[StyleSheet.absoluteFill, {opacity: .5}]} contentFit="cover" blurRadius={46} transition={600}/><View style={[StyleSheet.absoluteFill, {backgroundColor: 'rgba(125,10,27,.34)'}]}/></> : null}
+    <Rays width={width} height={height} x={width / 2} y={focus} count={18} color="#FFC233" strength={mood ? .26 : .5}/>
     <Svg width={width} height={height} style={StyleSheet.absoluteFill}><Defs>
       <RadialGradient id="halo" gradientUnits="userSpaceOnUse" cx={width / 2} cy={focus} r={width * .72}><Stop offset="0" stopColor="#FFD76A" stopOpacity=".95"/><Stop offset=".42" stopColor="#FF8A1F" stopOpacity=".5"/><Stop offset="1" stopColor="#E3122D" stopOpacity="0"/></RadialGradient>
       <LinearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#2B0309" stopOpacity=".8"/><Stop offset=".2" stopColor="#2B0309" stopOpacity="0"/><Stop offset=".48" stopColor="#2A0409" stopOpacity="0"/><Stop offset=".68" stopColor="#2A0409" stopOpacity=".86"/><Stop offset="1" stopColor="#23040A"/></LinearGradient></Defs>
       <Rect width={width} height={height} fill="url(#halo)"/><Rect width={width} height={height} fill="url(#dusk)"/></Svg>
+    <DoodleField items={around} color="#FFD34D" opacity={.15}/>
     <Spotlight left={width * .02} width={width * .62} height={focus * 2.1} side={1} delay={0}/><Spotlight left={width * .98} width={width * .62} height={focus * 2.1} side={-1} delay={1500}/>
   </View>;
 }

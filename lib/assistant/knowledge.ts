@@ -3,7 +3,7 @@ import type {SiteContent, PageSlug} from '../data';
 import type {Lang} from './lang';
 import {formDefinitions} from '../forms';
 
-const stop = new Set('a an and are as at be by can cinema cinemas do does for from has have how i in is it its me my of on or our the their there to udayan we what when where which who with you your please tell about'.split(' '));
+const stop = new Set('a an and are as at be by can cinema cinemas do does for from has have how i in is it its me my of on or our the their there to udayan we what when where which who with you your please tell about available there any'.split(' '));
 const tokens = (text:string) => [...new Set((text.toLowerCase().normalize('NFKC').match(/[\p{L}\p{M}\d]+/gu)||[]).filter(w=>w.length>1&&!stop.has(w)))];
 const display = (s:string) => s.replace(/\*/g,'').trim();
 
@@ -19,10 +19,13 @@ export function siteAnswer(question:string, understood:string, c:SiteContent, la
     return result('contact',local('For an existing booking, check the terms on your District ticket. The cinema team can help with booking enquiries.','বুকিং হয়ে থাকলে District টিকিটের শর্তগুলি দেখুন। সাহায্যের জন্য হলের সঙ্গে যোগাযোগ করুন।','अपनी District टिकट की शर्तें देखें। बुकिंग संबंधी सहायता के लिए सिनेमा टीम से संपर्क करें।')+'\n'+venueLines('phone'));
   if (/wheelchair|opening hours|opening time|pet policy|outside food|vegan|allerg|gluten|halal|vegetarian/.test(q))
     return result('contact',local('The site does not confirm that detail. Please check with your cinema before visiting.','এই তথ্যটি সাইটে নিশ্চিত করা নেই। যাওয়ার আগে হলে ফোন করুন।','वेबसाइट पर इसकी पुष्टि नहीं है। आने से पहले सिनेमा से पूछें।')+'\n'+venueLines('phone'));
+  if (/\b(menu|eat|foods?|snacks?|popcorn|drinks?|coffee|hungry|khabar|khana)\b|মেনু|খাবার|खाना|खाने|मेन्यू|मेनू/.test(q) && !/\b(book|tickets?|movies?|films?|shows? times?|jobs?|party|birthday)\b/.test(q))
+    return result('dpd-cafe',c.cafe.text+(/menu|মেনু|मेन्यू|मेनू/.test(q)?'\n\n'+local('The menu isn’t listed online yet. Please call your cinema and ask:','মেনু এখনও অনলাইনে নেই। হলে ফোন করে জেনে নিন:','मेन्यू अभी ऑनलाइन नहीं है। सिनेमा को फ़ोन करके पूछ लें:')+'\n'+venueLines('phone'):''));
   const landmark=c.cinemas.find(v=>q.includes(v.tagline.toLowerCase()));
   if (landmark && /where|which|inside|address|located/.test(q)) return result('contact',landmark.name+' · '+landmark.address);
   if (/\bpark\b|parking|two.wheeler|four.wheeler|car park|পার্কিং|पार्किंग/.test(q)) return result('contact',venueLines('parking'));
   if (/\b(phone|call|number|contact|email)\b/.test(q) && !/ticket number/.test(q)) return result('contact',venueLines('phone')+'\n'+c.contactEmail);
+  if (/\bwhere\b/.test(q) && /\b(udayan|cinemas?|halls?|theat(?:re|er)s?)\b/.test(q) && !/play|show|near|clos/.test(q)) return result('contact',(named.length?named:c.cinemas).map(v=>v.name+' · '+v.address).join('\n'));
   if (/\b(address|directions?|reach|located)\b|ঠিকানা|पता/.test(q) && !/cafe|café/.test(q)) return result('contact',venueLines('address'));
   if (/\b(jobs?|careers?|vacanc(?:y|ies)|hiring|recruit\w*|job openings?|openings|apply for (?:a )?(?:job|work|post))\b|চাকরি|চাকরী|নিয়োগ|কাজের সুযোগ|नौकरी|भर्ती|वैकेंसी|रोज़गार|रोजगार/.test(q))
     return result('career',local('','ওয়েবসাইটের তথ্য (ইংরেজিতে)\n','वेबसाइट की जानकारी (अंग्रेज़ी में)\n')+c.career.text+'\n'+c.career.steps.map(s=>'• '+s.title+' · '+s.text).join('\n'));
@@ -34,7 +37,7 @@ export function siteAnswer(question:string, understood:string, c:SiteContent, la
   add('dpd-cafe',c.cafe.text,'dpd café cafe coffee food lounge restaurant');
   add('advertisement',c.advertising.text+'\n'+c.advertising.formats.map(f=>'• '+f.text).join('\n'),'advertise advertisement advertising branding campaigns standees');
   add('experience',c.experience.features.map(f=>'• '+f.label+' · '+f.text).join('\n'),'facilities amenities experience');
-  for(const f of c.experience.features) add('experience',f.label+' · '+f.text,f.label+' '+f.title);
+  for(const f of c.experience.features) add('experience',f.label+' · '+f.text,f.label+' '+f.title+' '+({projector:'laser projector projection screen picture quality',sound:'dolby sound audio speakers',seat:'recliner recliners seats seating sofa comfortable comfort luxury',coffee:'snacks popcorn food drinks'} as Record<string,string>)[f.icon]);
   for(const [key,d] of Object.entries(c.documents)) {
     const page=key==='hooghly'?'hooghly-river':'advertisement';
     add(page,[d.title,d.intro.replaceAll('{pages}',String(d.pages.length)),d.credit].filter(Boolean).join('\n'),key==='hooghly'?'hooghly river journal collection curator':'brochure published advertising rates rate card');

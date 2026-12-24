@@ -9,7 +9,7 @@ export const asset = (path: string) => !path ? '' : /^https?:/.test(path) ? path
 export type Cinema = {id: string; name: string; tagline: string; since: string; address: string; phone: string; parking: string; district: string; maps: string; image: string; coordinates: {latitude: number; longitude: number}};
 export type Show = {id: string; at: string; date: string; time: string; language: string; format: string; screen: string; label: string; seatTypes?: string[]; seats?: {left: number; total: number} | null; web: string; app: string};
 export type Film = {id: string; title: string; poster: string; languages: string[]; formats: string[]; censor: string; duration: number; genres: string[]; releaseDate: string; cover?: string; trailer?: string; ratings?: {by: string; score: number; of: number}[]; shows: Show[]};
-export type FilmDetails = {description: string; directors: string[]; cast: {name: string; photo: string}[]};
+export type FilmDetails = {description: string; directors: string[]; cast: {name: string; photo: string}[]; trailer?: string; cover?: string};
 export type SoonFilm = {id: string; title: string; poster: string; releaseDate: string; language: string; description: string; censor: string; duration: number; genres: string[]};
 export type Venue = {updatedAt: string | null; live: boolean; movies: Film[]};
 export type Listings = {at: string; venues: Record<string, Venue>; details?: Record<string, FilmDetails>; soon: SoonFilm[]};
@@ -21,7 +21,7 @@ export type Scene = 'projector' | 'ticket' | 'reminder' | 'cinemas';
 export type Start = {
   settings: {
     intro: {enabled: boolean; slides: {scene: Scene; title: string; text: string}[]};
-    home: {announcement: string; banner: {enabled: boolean; image: string; title: string; text: string; link: string}; sections: Record<'comingSoon' | 'experience' | 'cafe' | 'blog' | 'heritage', boolean>};
+    home: {announcement: string; popup?: boolean; legacy?: {enabled: boolean; number: string; heading: string; text: string; english: string}; banner: {enabled: boolean; image: string; title: string; text: string; link: string}; sections: Record<'comingSoon' | 'experience' | 'cafe' | 'blog' | 'heritage', boolean>};
     accounts: {guests: boolean; signUp: boolean; resets: boolean};
     status: {maintenance: boolean; message: string; minVersion: string; androidUrl: string; iosUrl: string};
   };

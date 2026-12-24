@@ -5,7 +5,7 @@ import {useState} from 'react';
 import {KeyboardAvoidingView, Linking, Platform, ScrollView, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {DayStrip} from '@/components/films';
-import {Banner, Button, cheer, Chip, Empty, Field, Header, Press, Row, T} from '@/components/ui';
+import {Banner, Button, cheer, Chip, Empty, Field, Header, Press, Row, Rows, T} from '@/components/ui';
 import {api, ApiError, type FormField} from '@/lib/api';
 import {useApp} from '@/lib/app-state';
 import {today} from '@/lib/dates';
@@ -50,7 +50,7 @@ export default function FormScreen() {
     }
   };
   return <KeyboardAvoidingView style={{flex: 1, backgroundColor: '#fff'}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><Header title={copy?.title || ''}/><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding: gutter, paddingBottom: bottom + 40, gap: 22}}><View style={{gap: 8}}><T as="hero">{copy?.heading}</T><T color={c.muted}>{copy?.description}</T></View>
-    {type === 'contact' && <View>{start.cinemas.map(item => <Row key={item.id} icon={Phone} title={`Udayan ${item.name}`} text={`+91 ${item.phone}`} onPress={() => {track('call', item.name); call(item.phone);}}/>)}<Row icon={Mail} title={start.contactEmail} onPress={() => void Linking.openURL(`mailto:${start.contactEmail}`)}/></View>}
+    {type === 'contact' && <Rows>{start.cinemas.map(item => <Row key={item.id} icon={Phone} title={`Udayan ${item.name}`} text={`+91 ${item.phone}`} onPress={() => {track('call', item.name); call(item.phone);}}/>)}<Row icon={Mail} title={start.contactEmail} onPress={() => void Linking.openURL(`mailto:${start.contactEmail}`)}/></Rows>}
     {form.fields.map(field => <View key={field.name}>{draw(field)}</View>)}{error ? <Banner text={error}/> : null}<Button label={form.submitLabel} busy={busy} onPress={() => void send()}/>
     {type === 'contact' && start.faq.length > 0 && <View style={{gap: 16, marginTop: 14}}><T as="h2">Before your visit</T>{start.faq.map(item => <View key={item.id} style={{gap: 4}}><T as="h3">{item.question}</T><T color={c.text}>{item.answer}</T></View>)}</View>}</ScrollView></KeyboardAvoidingView>;
 }

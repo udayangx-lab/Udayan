@@ -14,18 +14,23 @@ const svg = (body, size = 1024) => Buffer.from(`<svg xmlns="http://www.w3.org/20
 const beam = '<path fill="url(#b)" d="M372 520 L372 600 L60 800 L60 330 Z"/>';
 const scene = `<rect width="1024" height="1024" fill="url(#g)"/>${rays}${beam}<g transform="translate(262 330) scale(1.78)">${projector()}</g>${drape}<g transform="translate(1024 0) scale(-1 1)">${drape}</g>${pelmet}`;
 const out = (body, name, size = 1024) => sharp(svg(body, size)).png().toFile(new URL(`../assets/${name}`, import.meta.url).pathname.replace(/%20/g, ' '));
-await out(scene, 'icon.png'); await out(scene, 'favicon.png', 96);
-await sharp(svg(scene)).flatten({background: '#FFC81E'}).png().toFile(new URL('../assets/icon.png', import.meta.url).pathname.replace(/%20/g, ' '));
-// Android crops its layers to a circle or squircle, so the projector stays inside the middle two thirds.
-await out(`<g transform="translate(248 296) scale(1.62)">${projector()}</g>`, 'android-foreground.png');
-await out(`<g transform="translate(248 296) scale(1.62)">${projector('#000', '#fff', '#fff').replaceAll('fill="#000"', 'fill="none"')}</g>`, 'android-monochrome.png');
-await out(`<g transform="translate(-24 60) scale(3.1)">${projector('none', '#fff', '#fff')}</g>`, 'notification.png', 96);
 // The logo's name plate is see-through in the website's file. On the app's dark red it needs its white plate, and at
 // this size the tiny tagline under it can't be read, so it is trimmed off.
 const file = path => new URL(path, import.meta.url).pathname.replace(/%20/g, ' ');
 const plate = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="524" height="476"><rect x="64" y="306" width="396" height="122" rx="14" fill="#fff"/></svg>');
 const logo = await sharp({create: {width: 524, height: 476, channels: 4, background: {r: 0, g: 0, b: 0, alpha: 0}}}).composite([{input: plate}, {input: file('../../public/images/udayancinema-logo.png')}]).png().toBuffer();
 await sharp(logo).extract({left: 0, top: 0, width: 524, height: 438}).png({palette: true}).toFile(file('../assets/logo.png'));
+// The app icon is the logo itself on a sunrise. Android crops its layers to a circle or squircle, so there the logo stays
+// inside the middle two thirds; iPhone and the stores show the whole square.
+const sun = `<rect width="1024" height="1024" fill="url(#s)"/><g opacity=".5">${rays.replaceAll('512 720', '512 512').replaceAll('720', '512')}</g>`;
+const sunrise = size => Buffer.from(svg(sun, size).toString().replace('</defs>', '<radialGradient id="s" cx="50%" cy="50%" r="72%"><stop offset="0" stop-color="#FFFBEA"/><stop offset=".5" stop-color="#FFE08A"/><stop offset="1" stop-color="#FFB81F"/></radialGradient></defs>'));
+const centred = async (width, name, back) => {const mark = await sharp(logo).extract({left: 0, top: 0, width: 524, height: 438}).resize({width, kernel: 'lanczos3'}).sharpen({sigma: .8}).toBuffer(), {height} = await sharp(mark).metadata();
+  await sharp(back || {create: {width: 1024, height: 1024, channels: 4, background: {r: 0, g: 0, b: 0, alpha: 0}}}).composite([{input: mark, left: Math.round((1024 - width) / 2), top: Math.round((1024 - height) / 2)}]).png().toFile(file(`../assets/${name}`));};
+await centred(820, 'icon.png', sunrise(1024)); await sharp(sunrise(1024)).png().toFile(file('../assets/android-background.png')); await centred(560, 'android-foreground.png');
+await sharp(await sharp(file('../assets/icon.png')).flatten({background: '#FFC81E'}).png().toBuffer()).toFile(file('../assets/icon.png')); // Apple refuses icons with transparency
+await sharp(file('../assets/icon.png')).resize(96).toFile(file('../assets/favicon.png'));
+await out(`<g transform="translate(248 296) scale(1.62)">${projector('#000', '#fff', '#fff').replaceAll('fill="#000"', 'fill="none"')}</g>`, 'android-monochrome.png');
+await out(`<g transform="translate(-24 60) scale(3.1)">${projector('none', '#fff', '#fff')}</g>`, 'notification.png', 96);
 // The splash is only the arch window, in white on red. src/components/opening.tsx carries on from exactly this shape.
 const rise = 148 * .11 + 10;
 const arch = `M0 ${rise + 6} Q0 ${rise - 4} 10 ${rise - 9} Q74 ${-rise * .72} 138 ${rise - 9} Q148 ${rise - 4} 148 ${rise + 6} V106 Q148 128 126 128 H22 Q0 128 0 106 Z`;

@@ -83,9 +83,11 @@ export async function refreshListings() {
       collectUpcoming({previous: previousUpcoming}) as Promise<DistrictUpcoming>,
     ]);
     await Promise.all([writeSetting('live-listings', result), writeSetting('upcoming-district', upcoming)]);
-    // Extra reading for the app's film pages. It comes last and can only add: if it fails, the showtimes above are already safe.
+    // Extra reading for the app's film pages, films now showing first and then coming soon by date. It comes last and can only add: if it fails, the showtimes above are already safe.
     try {
-      const films = [...new Map(Object.values(result.venues).flatMap(venue => venue.movies).map(movie => [movie.id, movie])).values()];
+      const soon = (await publicFeed(result)).upcoming || [];
+      const films = [...new Map([...Object.values(result.venues).flatMap(venue => venue.movies).map(movie => ({id: movie.id, contentId: movie.contentId, filmUrl: movie.filmUrl})),
+        ...soon.map(film => ({id: film.id, contentId: film.url?.match(/-MV(\d+)$/)?.[1], filmUrl: film.url}))].map(film => [film.id, film])).values()];
       await writeSetting('film-details', await collectFilmDetails({films, previous: await readFilmDetails()}));
     } catch (error) {console.error('[listings] film details:', error);}
     return {...result, upcoming};

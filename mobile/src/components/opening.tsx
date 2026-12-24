@@ -53,3 +53,5 @@ export function Opening({ready, onDone}: {ready: boolean; onDone: () => void}) {
       <Animated.View style={[{position: 'absolute', left: mark.width / 2 - full / 2, top: mark.centre - full / 2, width: full, height: full, borderRadius: full / 2, backgroundColor: c.sun}, gold]}/></View>
   </Animated.View>;
 }
+/** The loader in the exact middle of the screen, whatever else is on it. */
+export const ScreenLoader = () => <View style={[StyleSheet.absoluteFill, {alignItems: 'center', justifyContent: 'center', pointerEvents: 'none'}]}><RollLoader width={88}/></View>;

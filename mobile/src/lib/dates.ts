@@ -20,6 +20,8 @@ export function startsIn(iso: string, now = Date.now()) {
 }
 /** "10:30 am" in India, for a moment in time. */
 export function clockTime(iso: string) {const d = new Date(Date.parse(iso) + offset), h = d.getUTCHours(); return `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;}
+/** A Bengali greeting for the time of day in India. */
+export function greeting(now = Date.now()) {const hour = new Date(now + offset).getUTCHours(); return hour < 5 ? 'স্বাগতম' : hour < 12 ? 'সুপ্রভাত' : hour < 17 ? 'শুভ অপরাহ্ন' : hour < 21 ? 'শুভ সন্ধ্যা' : 'শুভ রাত্রি';}
 export const runtime = (minutes: number) => minutes ? `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m` : '';
 /** 9:00 in the morning in India on a date, as a moment in time. */
 export const morningOf = (date: string) => new Date(Date.parse(date + 'T09:00:00+05:30'));

@@ -18,9 +18,9 @@ export default function Welcome() {
       {(films.length ? [...films, ...films, ...films].slice(0, 9) : []).map((poster, i) => <Animated.View key={i} entering={FadeInDown.delay(i * 70).duration(500)} style={{marginTop: i % 3 === 1 ? 26 : 0}}><Photo src={poster} style={{width: w, height: w * 1.42, borderRadius: 18}} tint="#3A2126"/></Animated.View>)}</View>
     <LinearGradient colors={['rgba(26,5,8,.2)', 'rgba(26,5,8,.72)', c.night]} locations={[0, .42, .64]} style={StyleSheet.absoluteFill}/>
     <View style={{flex: 1, justifyContent: 'flex-end', paddingHorizontal: gutter + 4, paddingBottom: bottom + 18, gap: 12}}>
-      <Text maxFontSizeMultiplier={1.2} style={{fontFamily: font.bengali, fontSize: 34, lineHeight: 44, color: c.sun}}>স্বাগতম</Text><T as="hero" color="#fff">Your seat is waiting.</T>
-      <T color={c.onDarkSoft} style={{marginBottom: 14}}>Create an account to keep your saved films and your cinema with you on any phone.</T>
+      <Animated.View entering={FadeInDown.delay(420).duration(520)}><Text maxFontSizeMultiplier={1.2} style={{fontFamily: font.bengali, fontSize: 34, lineHeight: 44, color: c.sun}}>স্বাগতম</Text><T as="hero" color="#fff">Your seat is waiting.</T></Animated.View>
+      <Animated.View entering={FadeInDown.delay(540).duration(520)}><T color={c.onDarkSoft} style={{marginBottom: 14}}>Create an account to keep your saved films and your cinema with you on any phone.</T></Animated.View><Animated.View entering={FadeInDown.delay(660).duration(520)} style={{gap: 12}}>
       {signUp && <Button label="Create account" onPress={() => router.push('/sign-up')}/>}<Button label="Sign in" kind="glass" onPress={() => router.push('/sign-in')}/>
-      {guests && <Press onPress={enter} style={{minHeight: 48, alignItems: 'center', justifyContent: 'center'}}><T as="label" color="#fff">Look around first</T></Press>}
+      {guests && <Press onPress={enter} style={{minHeight: 48, alignItems: 'center', justifyContent: 'center'}}><T as="label" color="#fff">Look around first</T></Press>}</Animated.View>
     </View></View>;
 }

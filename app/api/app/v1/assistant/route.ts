@@ -6,4 +6,4 @@ export const dynamic = 'force-dynamic';
 
 /** The website's assistant, for the app. It answers from our own data and limits messages per connection. Without ticket prices. */
 export const GET = async () => withCors(await openingReply());
-export const POST = async (request: Request) => withCors(await answer(request, {prices: false}));
+export const POST = async (request: Request) => withCors(await answer(request, {app: true}));

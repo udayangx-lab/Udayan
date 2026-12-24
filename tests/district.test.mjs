@@ -183,7 +183,7 @@ test('labels days in India and matches titles across punctuation', () => {
 
 const filmHtml = (id, movie = {}, schema = {}) => `<script type="application/ld+json">{bad json</script><script type="application/ld+json">${JSON.stringify({'@type': 'Movie', url: `https://www.district.in/movies/ramayana-movie-tickets-MV${id}`,
   director: [{name: 'Nitesh Tiwari'}], actor: [{name: 'Ranbir Kapoor'}, {name: 'Sai Pallavi'}, {name: 'Ranbir Kapoor'}], ...schema})}</script><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({props: {pageProps: {data: {movieData: {meta: {movie: {
-  description: 'An  epic\nretold.', cast_info: [{cast_name: 'Ranbir Kapoor', cast_image: 'https://cdn.district.in/a.png'}, {cast_name: 'Sai Pallavi', cast_image: 'https://evil.example/b.png'}], ...movie}}}}}}})}</script>`;
+  heroTrailer: 'https://youtu.be/7SlptRQ_kPU', horizontal_poster: 'https://cdn.district.in/wide.jpg', description: 'An  epic\nretold.', cast_info: [{cast_name: 'Ranbir Kapoor', cast_image: 'https://cdn.district.in/a.png'}, {cast_name: 'Sai Pallavi', cast_image: 'https://evil.example/b.png'}], ...movie}}}}}}})}</script>`;
 
 test('captures seat types, how full a show is, the trailer and critics’ scores, and drops anything malformed', () => {
   const html = districtPage({sessions: [session(1, '2026-11-12T13:00', {total: 200, avail: 20}), session(2, '2026-11-12T16:00', {total: 10, avail: 50})]})
@@ -197,7 +197,7 @@ test('captures seat types, how full a show is, the trailer and critics’ scores
   assert.deepEqual(movie.sessions.map(show => [show.seatsLeft, show.seatsTotal]), [[20, 200], [undefined, undefined]]);
 });
 test('reads a film’s story and cast, only from the right film’s page', () => {
-  assert.deepEqual(parseFilm(filmHtml(176276), '176276'), {description: 'An epic retold.', directors: ['Nitesh Tiwari'], cast: [{name: 'Ranbir Kapoor', photo: 'https://cdn.district.in/a.png'}, {name: 'Sai Pallavi', photo: ''}]});
+  assert.deepEqual(parseFilm(filmHtml(176276), '176276'), {trailer: 'https://www.youtube.com/watch?v=7SlptRQ_kPU', cover: 'https://cdn.district.in/wide.jpg', description: 'An epic retold.', directors: ['Nitesh Tiwari'], cast: [{name: 'Ranbir Kapoor', photo: 'https://cdn.district.in/a.png'}, {name: 'Sai Pallavi', photo: ''}]});
   assert.throws(() => parseFilm(filmHtml(999), '176276'), /another film/);
 });
 test('film pages are read once a day, and a failure keeps what was known', async () => {

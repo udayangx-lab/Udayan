@@ -11,12 +11,12 @@ import {clockTime} from '@/lib/dates';
 import {useBooking} from './booking';
 import {ArchPoster, filling, openFilm, screenName} from './films';
 import {Band} from './stage';
-import {Photo, Press, SectionHead, T} from './ui';
+import {Photo, Press, SectionHead, T, Tile} from './ui';
 
 export const Section = ({title, children, wide}: {title: string; children: ReactNode; /** Content scrolls to the screen's edges. */ wide?: boolean}) => <View><SectionHead title={title}/><View style={wide ? undefined : {paddingHorizontal: gutter}}>{children}</View></View>;
 
-export function TrailerCard({film}: {film: Film}) {
-  return <Press onPress={() => follow(film.trailer!)} scale={.985} accessibilityLabel={`Watch the trailer of ${film.title}`} style={{borderRadius: radius.lg, overflow: 'hidden'}}><Photo src={film.cover || film.poster} style={{width: '100%', aspectRatio: 16 / 9}} tint="#3A2126"/><LinearGradient colors={['rgba(18,4,7,.1)', 'rgba(18,4,7,.62)']} style={StyleSheet.absoluteFill}/>
+export function TrailerCard({title, image, trailer}: {title: string; image: string; trailer: string}) {
+  return <Press onPress={() => follow(trailer, title)} scale={.985} accessibilityLabel={`Watch the trailer of ${title}`} style={{borderRadius: radius.lg, overflow: 'hidden'}}><Photo src={image} style={{width: '100%', aspectRatio: 16 / 9}} tint="#3A2126"/><LinearGradient colors={['rgba(18,4,7,.1)', 'rgba(18,4,7,.62)']} style={StyleSheet.absoluteFill}/>
     <View style={[StyleSheet.absoluteFill, {alignItems: 'center', justifyContent: 'center'}]}><View style={{width: 66, height: 66, borderRadius: 33, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center'}}><View style={{marginLeft: 4}}><Play size={27} color={c.red} fill={c.red}/></View></View></View></Press>;
 }
 
@@ -47,7 +47,7 @@ const initials = (name: string) => name.split(/\s+/).map(word => word[0]).slice(
 export function People({details}: {details: FilmDetails}) {
   const people = [...details.cast.map(person => ({...person, role: 'Cast'})), ...details.directors.map(name => ({name, photo: details.cast.find(person => person.name === name)?.photo || '', role: 'Director'}))];
   if (!people.length) return null;
-  return <Band tone="cream"><SectionHead title="Cast and crew"/><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: gutter, gap: 16}}>{people.map(person => <View key={person.role + person.name} accessible accessibilityLabel={`${person.name}, ${person.role}`} style={{width: 92, alignItems: 'center', gap: 2}}><View style={s.face}>{person.photo ? <Image source={{uri: asset(person.photo)}} style={{width: 88, height: 88}} contentFit="cover" transition={200}/> : <T style={{fontFamily: font.heavy, fontSize: 25, lineHeight: 32}} color={c.redDeep}>{initials(person.name)}</T>}</View><T as="small" center numberOfLines={2} style={{marginTop: 7}}>{person.name}</T><T as="small" center color={c.muted} style={{fontSize: 12.5}}>{person.role}</T></View>)}</ScrollView></Band>;
+  return <Band tone="soft"><SectionHead title="Cast and crew"/><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: gutter, gap: 16}}>{people.map(person => <View key={person.role + person.name} accessible accessibilityLabel={`${person.name}, ${person.role}`} style={{width: 92, alignItems: 'center', gap: 2}}><View style={s.face}>{person.photo ? <Image source={{uri: asset(person.photo)}} style={{width: 92, height: 92}} contentFit="cover" transition={200}/> : <T style={{fontFamily: font.heavy, fontSize: 25, lineHeight: 32}} color={c.redDeep}>{initials(person.name)}</T>}</View><T as="small" center numberOfLines={2} style={{marginTop: 7}}>{person.name}</T><T as="small" center color={c.muted} style={{fontSize: 12.5}}>{person.role}</T></View>)}</ScrollView></Band>;
 }
 
 export function Critics({ratings}: {ratings: NonNullable<Film['ratings']>}) {
@@ -57,7 +57,7 @@ export function Critics({ratings}: {ratings: NonNullable<Film['ratings']>}) {
 
 export function GettingThere({cinema, onUse}: {cinema: Cinema; onUse: (what: 'directions' | 'call') => void}) {
   return <Section title={`Getting to ${cinema.name}`}><View style={{borderRadius: radius.lg, overflow: 'hidden', backgroundColor: c.soft, borderWidth: 1, borderColor: c.edge}}><Press onPress={() => router.push(`/cinema/${cinema.id}`)} scale={.99} accessibilityLabel={`Udayan ${cinema.name}, more about this cinema`}><Photo src={cinema.image} style={{width: '100%', height: 158}}/></Press>
-    <View style={{padding: 18, gap: 12}}><View style={s.line}><MapPin size={19} color={c.red}/><T as="label" style={{flex: 1}}>{cinema.address}</T></View><View style={s.line}><Car size={19} color={c.red}/><T as="label" style={{flex: 1}}>{cinema.parking}</T></View>
+    <View style={{padding: 18, gap: 12}}><View style={s.line}><Tile size={40}><MapPin size={19} color={c.red}/></Tile><T as="label" style={{flex: 1}}>{cinema.address}</T></View><View style={s.line}><Tile size={40}><Car size={19} color={c.red}/></Tile><T as="label" style={{flex: 1}}>{cinema.parking}</T></View>
       <View style={{flexDirection: 'row', gap: 10, marginTop: 4}}>{([['Directions', MapPin, () => {onUse('directions'); directions(cinema);}], ['Call', Phone, () => {onUse('call'); call(cinema.phone);}]] as const).map(([label, Icon, run]) => <Press key={label} onPress={run} style={s.action}><Icon size={17} color={c.red} strokeWidth={2.3}/><T as="label">{label}</T></Press>)}</View></View></View></Section>;
 }
 
@@ -71,6 +71,6 @@ export function MoreFilms({films}: {films: Pick<Film, 'id' | 'title' | 'poster'>
 const s = StyleSheet.create({
   box: {padding: 18, borderRadius: radius.lg, backgroundColor: c.soft, borderWidth: 1, borderColor: c.edge},
   show: {flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 13, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,.16)'}, type: {flexDirection: 'row', gap: 7, alignItems: 'center', height: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: 'rgba(255,255,255,.12)'},
-  face: {width: 92, height: 92, borderRadius: 46, overflow: 'hidden', borderWidth: 3, borderColor: c.sun, backgroundColor: c.blush, alignItems: 'center', justifyContent: 'center'}, line: {flexDirection: 'row', gap: 12, alignItems: 'flex-start'},
+  face: {width: 92, height: 92, borderRadius: 46, overflow: 'hidden', borderWidth: 1, borderColor: c.line, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center'}, line: {flexDirection: 'row', gap: 13, alignItems: 'center'},
   action: {flex: 1, height: 48, borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: c.edge, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center'},
 });

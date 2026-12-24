@@ -193,7 +193,7 @@ export async function collectListings({previous = {venues: {}}, fetchImpl = fetc
   return {version: 2, refreshIntervalMinutes: 30, lastAttemptAt: attemptedAt, venues};
 }
 
-/** The story, director and cast from a film's own District page. */
+/** The story, director, cast, trailer and wide artwork from a film's own District page. */
 export function parseFilm(html, contentId) {
   const movie = nextData(html).props?.pageProps?.data?.movieData?.meta?.movie;
   if (!movie) throw new Error('District film data is missing');
@@ -202,17 +202,18 @@ export function parseFilm(html, contentId) {
   if (!schema || !text(schema.url).endsWith(`-MV${contentId}`)) throw new Error('District answered with another film');
   const people = list => (Array.isArray(list) ? list : []).map(person => text(person?.name)).filter(Boolean);
   const photos = new Map((Array.isArray(movie.cast_info) ? movie.cast_info : []).map(person => [text(person?.cast_name), text(person?.cast_image)]));
-  return {description: text(movie.description || schema.description).replace(/\s+/g, ' ').slice(0, 1200), directors: people(schema.director).slice(0, 4),
+  return {trailer: youtube(movie.heroTrailer) || youtube(movie.trailer) || '', cover: posterHosts.test(text(movie.horizontal_poster)) ? text(movie.horizontal_poster) : '',
+    description: text(movie.description || schema.description).replace(/\s+/g, ' ').slice(0, 1200), directors: people(schema.director).slice(0, 4),
     cast: [...new Set(people(schema.actor))].slice(0, 12).map(name => ({name, photo: posterHosts.test(photos.get(name) || '') ? photos.get(name) : ''}))};
 }
 
 /**
- * Story and cast for films now showing. Each film's page is read at most once a day, a few per run and one at a time;
+ * Story, cast and trailer for films now showing and coming soon. Each film's page is read at most once a day, a few per run and one at a time;
  * a page that fails keeps what was known and is tried again after six hours.
  * @param {{films?: {id: string; contentId?: string; filmUrl?: string}[]; previous?: Record<string, any>; fetchImpl?: typeof fetch; log?: Pick<Console, 'warn'>; now?: number; limit?: number}} [options]
  * @returns {Promise<Record<string, import('../../lib/listings').FilmDetails>>}
  */
-export async function collectFilmDetails({films = [], previous = {}, fetchImpl = fetch, log = console, now = Date.now(), limit = 4} = {}) {
+export async function collectFilmDetails({films = [], previous = {}, fetchImpl = fetch, log = console, now = Date.now(), limit = 6} = {}) {
   const details = {}, due = [];
   for (const film of films) {
     const known = previous[film.id];
@@ -226,7 +227,7 @@ export async function collectFilmDetails({films = [], previous = {}, fetchImpl =
       details[film.id] = {...parseFilm(await response.text(), film.contentId), checkAfter: new Date(now + 24 * 36e5).toISOString()};
     } catch (error) {
       log.warn(`[listings] film ${film.id}: ${error.message}`);
-      details[film.id] = {description: '', directors: [], cast: [], ...details[film.id], checkAfter: new Date(now + 6 * 36e5).toISOString()};
+      details[film.id] = {description: '', directors: [], cast: [], trailer: '', cover: '', ...details[film.id], checkAfter: new Date(now + 6 * 36e5).toISOString()};
     }
   }
   return details;

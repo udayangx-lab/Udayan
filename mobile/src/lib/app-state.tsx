@@ -9,7 +9,7 @@ export type Reminder = {key: string; notification: string; title: string; text: 
 type Prefs = {introSeen: boolean; welcomed: boolean; cinema: string; news: boolean};
 const firstPrefs: Prefs = {introSeen: false, welcomed: false, cinema: '', news: false};
 type Value = {
-  ready: boolean; start: Start | null; listings: Listings | null; offline: boolean; refresh: () => Promise<void>;
+  ready: boolean; /** The opening animation has finished. */ opened: boolean; setOpened: (opened: boolean) => void; start: Start | null; listings: Listings | null; offline: boolean; refresh: () => Promise<void>;
   prefs: Prefs; setPrefs: (changes: Partial<Prefs>) => void; cinema: Cinema | null; chooseCinema: (id: string) => void;
   user: User | null; signIn: (result: {token: string; user: User}) => Promise<void>; signOut: () => Promise<void>; setUser: (user: User) => void;
   saved: SavedFilm[]; toggleSaved: (film: SavedFilm) => Promise<boolean>;
@@ -21,7 +21,7 @@ export const useApp = () => {const value = use(Context); if (!value) throw new E
 const randomId = () => Array.from({length: 24}, () => Math.floor(Math.random() * 36).toString(36)).join('');
 
 export function AppProvider({children}: {children: ReactNode}) {
-  const [ready, setReady] = useState(false), [start, setStart] = useState<Start | null>(null), [listings, setListings] = useState<Listings | null>(null), [offline, setOffline] = useState(false);
+  const [ready, setReady] = useState(false), [opened, setOpened] = useState(false), [start, setStart] = useState<Start | null>(null), [listings, setListings] = useState<Listings | null>(null), [offline, setOffline] = useState(false);
   const [prefs, putPrefs] = useState(firstPrefs), [user, putUser] = useState<User | null>(null), [saved, setSaved] = useState<SavedFilm[]>([]), [reminders, setReminders] = useState<Reminder[]>([]);
   const install = useRef(''), device = useRef(''), lastLoad = useRef(0);
 
@@ -120,8 +120,8 @@ export function AppProvider({children}: {children: ReactNode}) {
   }, [setPrefs]);
 
   const cinema = useMemo(() => start?.cinemas.find(item => item.id === prefs.cinema) || start?.cinemas[0] || null, [prefs.cinema, start]);
-  const value = useMemo<Value>(() => ({ready, start, listings, offline, refresh, prefs, setPrefs, cinema, chooseCinema, user, signIn, signOut, setUser, saved, toggleSaved, reminders, remindShow, dropReminder, setNews, track}),
-    [ready, start, listings, offline, refresh, prefs, setPrefs, cinema, chooseCinema, user, signIn, signOut, setUser, saved, toggleSaved, reminders, remindShow, dropReminder, setNews, track]);
+  const value = useMemo<Value>(() => ({ready, opened, setOpened, start, listings, offline, refresh, prefs, setPrefs, cinema, chooseCinema, user, signIn, signOut, setUser, saved, toggleSaved, reminders, remindShow, dropReminder, setNews, track}),
+    [ready, opened, start, listings, offline, refresh, prefs, setPrefs, cinema, chooseCinema, user, signIn, signOut, setUser, saved, toggleSaved, reminders, remindShow, dropReminder, setNews, track]);
   return <Context value={value}>{children}</Context>;
 }
 
@@ -129,6 +129,12 @@ export function AppProvider({children}: {children: ReactNode}) {
 export const upcomingShows = (film: Film, now = Date.now()) => film.shows.filter(show => Date.parse(show.at) > now);
 export function filmsAt(listings: Listings | null, cinemaId?: string): Film[] {
   return (listings?.venues[cinemaId || '']?.movies || []).map(film => ({...film, shows: upcomingShows(film)})).filter(film => film.shows.length);
+}
+/** Coming soon, without films that already have shows at either cinema. */
+export function soonFilms(listings: Listings | null) {
+  const plain = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), playing = Object.values(listings?.venues || {}).flatMap(venue => venue.movies).filter(film => upcomingShows(film).length);
+  const ids = new Set(playing.map(film => film.id)), titles = new Set(playing.map(film => plain(film.title)));
+  return (listings?.soon || []).filter(film => !ids.has(film.id) && !titles.has(plain(film.title)));
 }
 export function findFilm(listings: Listings | null, id: string): {film?: Film; soon?: SoonFilm} {
   const film = Object.values(listings?.venues || {}).flatMap(venue => venue.movies).find(item => item.id === id);

@@ -19,7 +19,7 @@ export default function SignUp() {
     catch (reason) {setError({text: (reason as Error).message, field: reason instanceof ApiError ? reason.field : ''});} finally {setBusy(false);}
   };
   const at = (field: string) => error?.field === field ? error.text : undefined;
-  return <Stage foot={<Press onPress={() => router.replace('/sign-in')} style={{minHeight: 48, justifyContent: 'center'}}><T as="label" center color={c.muted}>Already have an account? <T as="label" color={c.red}>Sign in</T></T></Press>}>
+  return <Stage scene="up" foot={<Press onPress={() => router.replace('/sign-in')} style={{minHeight: 48, justifyContent: 'center'}}><T as="label" center color={c.muted}>Already have an account? <T as="label" color={c.red}>Sign in</T></T></Press>}>
     <T as="h1">Create your account</T>
     {error && !error.field ? <Banner text={error.text}/> : null}
     <Field label="Your name" value={form.name} onChangeText={put('name')} error={at('name')} autoComplete="name" textContentType="name" maxLength={80} placeholder="Full name"/>

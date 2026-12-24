@@ -1,10 +1,13 @@
 import {Image} from 'expo-image';
 import {LinearGradient} from 'expo-linear-gradient';
-import type {ReactNode} from 'react';
+import {Children, isValidElement, useEffect, type ReactNode} from 'react';
 import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View} from 'react-native';
+import Animated, {cancelAnimation, Easing, FadeIn, FadeInDown, SlideInUp, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSpring, withTiming, ZoomIn} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg, {Path} from 'react-native-svg';
-import {Pelmet} from '@/art/curtains';
+import {Valance} from '@/art/curtains';
+import {Doodle, DoodleField, scatter, type Placed} from '@/art/doodles';
+import {Rays} from '@/art/marquee';
 import {c, gutter} from '@/lib/theme';
 import {T} from './ui';
 
@@ -15,18 +18,38 @@ export function StageEdge({color = '#fff', height = 34, flip}: {color?: string; 
 /** The top of a tab: curtain, title, anything that belongs with it, then the white floor. */
 export function TabTop({title, text, children}: {title: string; text?: string; children?: ReactNode}) {
   const {top} = useSafeAreaInsets();
-  return <LinearGradient colors={['#7D0A1B', '#B00C22', '#D9132D']} start={{x: 0, y: 0}} end={{x: .7, y: 1}}><View style={[StyleSheet.absoluteFill, {height: top + 62}]}><Pelmet/></View><View style={{paddingTop: top + 74, paddingHorizontal: gutter, gap: 16, paddingBottom: 14}}><View style={{gap: 2}}><T as="hero" color="#fff">{title}</T>{text ? <T color="rgba(255,255,255,.92)">{text}</T> : null}</View>{children}</View><StageEdge height={26}/></LinearGradient>;
+  return <LinearGradient colors={['#7D0A1B', '#B00C22', '#D9132D']} start={{x: 0, y: 0}} end={{x: .7, y: 1}}><DoodleField items={scatter.top} color="#FFD34D" opacity={.14}/><View style={StyleSheet.absoluteFill}><Valance solid={top + 26}/></View><View style={{paddingTop: top + 78, paddingHorizontal: gutter, gap: 16, paddingBottom: 14}}><View style={{gap: 2}}><T as="hero" color="#fff">{title}</T>{text ? <T color="rgba(255,255,255,.92)">{text}</T> : null}</View>{children}</View><StageEdge height={26}/></LinearGradient>;
 }
-/** A full-width strip of brand colour with curved edges, for the section that matters most on a page. */
-export function Band({tone, children}: {tone: 'red' | 'cream'; children: ReactNode}) {
-  return <View><LinearGradient colors={tone === 'red' ? ['#8F0A1C', '#B00C22', '#7D0A1B'] : ['#FFF5E4', '#FFECCB', '#FFF5E4']} start={{x: 0, y: 0}} end={{x: 1, y: 1}} style={StyleSheet.absoluteFill}/><StageEdge height={28} flip/><View style={{paddingVertical: 24}}>{children}</View><StageEdge height={28}/></View>;
+/** A full-width strip with curved edges, for the section that matters most on a page. */
+export function Band({tone, children}: {tone: 'red' | 'soft'; children: ReactNode}) {
+  return <View>{tone === 'red' ? <LinearGradient colors={['#8F0A1C', '#B00C22', '#7D0A1B']} start={{x: 0, y: 0}} end={{x: 1, y: 1}} style={StyleSheet.absoluteFill}/> : <View style={[StyleSheet.absoluteFill, {backgroundColor: c.soft}]}/>}<StageEdge height={28} flip/><View style={{paddingVertical: 24}}>{children}</View><StageEdge height={28}/></View>;
 }
-/** Sign-in screens: the pelmet and logo above, the form on the white floor below. */
-export function Stage({children, foot}: {children: ReactNode; foot?: ReactNode}) {
-  const {top, bottom} = useSafeAreaInsets(), {height} = useWindowDimensions(), small = height < 700;
+
+const scenes: Record<'in' | 'up', Placed[]> = {
+  in: [['ticket', .13, .5, 46, -16], ['popcorn', .87, .48, 50, 12], ['star', .24, .8, 24, 10], ['glasses', .82, .82, 46, -10], ['spark', .3, .42, 18, 0]],
+  up: [['clapper', .13, .48, 48, -12], ['cup', .88, .5, 46, 12], ['heart', .22, .8, 26, -12], ['film', .8, .83, 46, 10], ['spark', .72, .42, 18, 0]],
+};
+/** A drawing that flies out from behind the logo to its place, then floats there. */
+function Flyer({item: [name, x, y, size, turn], index, width, height}: {item: Placed; index: number; width: number; height: number}) {
+  const out = useSharedValue(0), float = useSharedValue(0), calm = useReducedMotion();
+  useEffect(() => {
+    out.value = calm ? 1 : withDelay(420 + index * 90, withSpring(1, {damping: 11, stiffness: 90}));
+    if (!calm) float.value = withDelay(1300 + index * 240, withRepeat(withTiming(1, {duration: 2300 + index * 260, easing: Easing.inOut(Easing.sin)}), -1, true));
+    return () => {cancelAnimation(out); cancelAnimation(float);};
+  }, [calm, float, index, out]);
+  const style = useAnimatedStyle(() => ({opacity: Math.min(1, out.value * 1.6) * .7, transform: [{translateX: (width * (.5 - x)) * (1 - out.value)}, {translateY: height * (.62 - y) * (1 - out.value) - 7 * float.value}, {rotate: `${turn * out.value + 5 * float.value - 120 * (1 - out.value)}deg`}, {scale: .3 + .7 * out.value}]}));
+  return <Animated.View style={[{position: 'absolute', left: width * x - size / 2, top: height * y - size / 2}, style]}><Doodle name={name} size={size} color="#FFE08A" accent="#FFC81E" weight={2.4}/></Animated.View>;
+}
+/** Sign-in screens. The curtain drops, the logo lands in a turning sunrise, and the form follows line by line. */
+export function Stage({children, foot, scene = 'in'}: {children: ReactNode; foot?: ReactNode; scene?: 'in' | 'up'}) {
+  const {top, bottom} = useSafeAreaInsets(), {width, height} = useWindowDimensions(), small = height < 700, logo = small ? 126 : 156, tall = Math.round(top + (small ? 58 : 80) + logo * .834 + 48);
   return <KeyboardAvoidingView style={{flex: 1, backgroundColor: '#fff'}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow: 1, paddingBottom: bottom + 20}} bounces={false}>
-    <LinearGradient colors={['#7D0A1B', '#B00C22', '#D9132D']} start={{x: 0, y: 0}} end={{x: .7, y: 1}} style={{paddingTop: top + (small ? 58 : 78)}}><View style={[StyleSheet.absoluteFill, {height: top + 74}]}><Pelmet/></View>
-      <View style={{alignItems: 'center', paddingBottom: 8}}><Image source={require('../../assets/logo.png')} style={{width: small ? 126 : 156, height: small ? 105 : 130}} contentFit="contain" accessibilityLabel="Udayan Cinema"/></View><StageEdge/></LinearGradient>
-    <View style={{paddingHorizontal: gutter + 4, flex: 1, gap: 18}}>{children}</View>{foot && <View style={{paddingHorizontal: gutter + 4, paddingTop: 22}}>{foot}</View>}
+    <LinearGradient colors={['#7D0A1B', '#B00C22', '#D9132D']} start={{x: 0, y: 0}} end={{x: .7, y: 1}} style={{height: tall, overflow: 'hidden'}}>
+      <Animated.View entering={FadeIn.delay(260).duration(700)} style={StyleSheet.absoluteFill}><Rays width={width} height={tall} x={width / 2} y={top + (small ? 58 : 80) + logo * .42} count={18} color="#FFC233" strength={.34}/></Animated.View>
+      {scenes[scene].map((item, index) => <Flyer key={item[0]} item={item} index={index} width={width} height={tall}/>)}
+      <Animated.View entering={SlideInUp.duration(720).easing(Easing.out(Easing.back(1.1)))} style={{position: 'absolute', top: 0, left: 0}}><Valance solid={top + (small ? 14 : 30)}/></Animated.View>
+      <Animated.View entering={ZoomIn.delay(260).springify().damping(12).stiffness(120)} style={{alignItems: 'center', paddingTop: top + (small ? 58 : 80)}}><Image source={require('../../assets/logo.png')} style={{width: logo, height: logo * .834}} contentFit="contain" accessibilityLabel="Udayan Cinema"/></Animated.View>
+      <View style={{position: 'absolute', left: 0, right: 0, bottom: -1}}><StageEdge/></View></LinearGradient>
+    <View style={{paddingHorizontal: gutter + 4, paddingTop: 6, marginTop: -1, backgroundColor: '#fff', flex: 1, gap: 18}}>{Children.toArray(children).map((child, index) => <Animated.View key={isValidElement(child) ? child.key : index} entering={FadeInDown.delay(360 + index * 80).duration(420).easing(Easing.out(Easing.cubic))}>{child}</Animated.View>)}</View>{foot && <Animated.View entering={FadeIn.delay(900).duration(400)} style={{paddingHorizontal: gutter + 4, paddingTop: 22}}>{foot}</Animated.View>}
   </ScrollView></KeyboardAvoidingView>;
 }

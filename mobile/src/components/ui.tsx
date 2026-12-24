@@ -2,14 +2,14 @@ import * as Haptics from 'expo-haptics';
 import {Image} from 'expo-image';
 import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
-import {ArrowLeft} from 'lucide-react-native';
-import {useEffect, useId, useState, type ComponentType, type ReactNode} from 'react';
+import {ArrowLeft, ArrowRight, ChevronRight} from 'lucide-react-native';
+import {Children, useEffect, useId, useState, type ComponentType, type ReactNode} from 'react';
 import {ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle} from 'react-native';
 import Animated, {FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import Svg, {Defs, LinearGradient as SvgGradient, Path, Stop, Text as SvgText} from 'react-native-svg';
+import Svg, {Defs, LinearGradient as SvgGradient, Stop, Text as SvgText} from 'react-native-svg';
 import {asset} from '@/lib/api';
-import {c, font, gutter, lift, radius, redGrad, rubyGrad, sunGrad, type, type TypeName} from '@/lib/theme';
+import {c, font, gutter, goldGrad, lift, radius, redGrad, rubyGrad, sunGrad, type, type TypeName} from '@/lib/theme';
 
 export const tap = () => {if (Platform.OS !== 'web') void Haptics.selectionAsync();};
 export const thud = () => {if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);};
@@ -29,11 +29,11 @@ export function Press({children, style, scale = .97, onPress, quiet, ...rest}: O
     onPress={event => {if (!quiet) tap(); onPress?.(event);}} style={[style, animated]}>{children}</Touch>;
 }
 
-export function Button({label, onPress, kind = 'red', icon: IconView, trailing, busy, disabled, style}: {/** Puts the icon after the words, for arrows that point onwards. */ trailing?: boolean; label: string; onPress: () => void; kind?: 'red' | 'dark' | 'light' | 'ghost' | 'glass'; icon?: Icon; busy?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>}) {
-  const ink = kind === 'light' || kind === 'ghost' ? c.ink : '#fff', off = busy || disabled;
-  const box = {red: {}, dark: {backgroundColor: c.wine}, light: {backgroundColor: '#fff'}, ghost: {backgroundColor: '#fff', borderWidth: 1.5, borderColor: c.line}, glass: {backgroundColor: 'rgba(255,255,255,.13)', borderWidth: 1, borderColor: c.onDarkLine}}[kind];
+export function Button({label, onPress, kind = 'red', icon: IconView, trailing, busy, disabled, style}: {/** Puts the icon after the words, for arrows that point onwards. */ trailing?: boolean; label: string; onPress: () => void; kind?: 'red' | 'gold' | 'dark' | 'light' | 'ghost' | 'glass'; icon?: Icon; busy?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>}) {
+  const ink = kind === 'light' || kind === 'ghost' || kind === 'gold' ? c.ink : '#fff', off = busy || disabled;
+  const box = {red: {}, gold: {}, dark: {backgroundColor: c.wine}, light: {backgroundColor: '#fff'}, ghost: {backgroundColor: '#fff', borderWidth: 1.5, borderColor: c.line}, glass: {backgroundColor: 'rgba(255,255,255,.13)', borderWidth: 1, borderColor: c.onDarkLine}}[kind];
   return <Press onPress={onPress} disabled={off} accessibilityState={{disabled: off, busy}} style={[s.button, box, disabled && {opacity: .5}, style]}>
-    {kind === 'red' && <LinearGradient colors={redGrad} start={{x: 0, y: 0}} end={{x: 1, y: 1}} style={[StyleSheet.absoluteFill, {borderRadius: radius.full}]}/>}
+    {(kind === 'red' || kind === 'gold') && <LinearGradient colors={kind === 'red' ? redGrad : goldGrad} start={{x: 0, y: 0}} end={{x: 1, y: 1}} style={[StyleSheet.absoluteFill, {borderRadius: radius.full}]}/>}
     {busy ? <ActivityIndicator color={ink}/> : <View style={{flexDirection: trailing ? 'row-reverse' : 'row', alignItems: 'center', gap: 9}}>{IconView && <View><IconView size={19} color={ink} strokeWidth={2.2}/></View>}<T as="label" color={ink} style={{fontSize: 16}} numberOfLines={1}>{label}</T></View>}
   </Press>;
 }
@@ -61,10 +61,11 @@ export function SunText({children, size}: {children: string; size: number}) {
 }
 export const SunLine = ({width = 44}: {width?: number}) => <LinearGradient colors={sunGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width, height: 5, borderRadius: 5}}/>;
 
-/** The sunrise arch from the logo, as a small mark in front of every section title. */
-export const SunMark = ({size = 24, dark}: {size?: number; /** On red, the colours swap so it stays visible. */ dark?: boolean}) => <Svg width={size} height={size * .9} viewBox="0 0 40 36"><Path d="M2 14 Q2 10.500 5 9.500 Q20 1 35 9.500 Q38 10.500 38 14 V29 Q38 34 33 34 H7 Q2 34 2 29 Z" fill={dark ? c.sun : c.red}/><Path d="M9 34 A11 11 0 0 1 31 34 Z" fill={dark ? c.red : c.sun}/><Path d="M20 13 V18.500 M10.500 17 L13.600 21.200 M29.500 17 L26.400 21.200" stroke={dark ? c.red : c.sun} strokeWidth={2.800} strokeLinecap="round"/></Svg>;
+/** A quiet square behind an icon, for rows. */
+export const Tile = ({children, size = 44}: {children: ReactNode; size?: number}) => <View style={{width: size, height: size, borderRadius: size * .32, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDF1F2'}}>{children}</View>;
+export const Heading = ({title, dark}: {title: string; dark?: boolean}) => <T as="h2" color={dark ? '#fff' : c.ink} style={{fontSize: 25, lineHeight: 31, letterSpacing: -.8, flexShrink: 1}}>{title}</T>;
 export function SectionHead({title, action, onPress, dark}: {title: string; action?: string; onPress?: () => void; dark?: boolean}) {
-  return <View style={s.head}><SunMark dark={dark}/><T as="h2" color={dark ? '#fff' : c.ink} style={{flex: 1}}>{title}</T>{action && onPress && <Press onPress={onPress} hitSlop={12} style={{paddingVertical: 6}}><T as="label" color={dark ? c.sun : c.red}>{action}</T></Press>}</View>;
+  return <View style={s.head}><View style={{flex: 1}}><Heading title={title} dark={dark}/></View>{action && onPress && <Press onPress={onPress} hitSlop={14} accessibilityLabel={`${action}: ${title}`} style={{flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 32}}><T as="label" color={dark ? c.sun : c.red}>{action}</T><ArrowRight size={16} color={dark ? c.sun : c.red} strokeWidth={2.4}/></Press>}</View>;
 }
 
 /** Inner pages: a ruby bar with a gold hem, a back button and the title. */
@@ -87,20 +88,27 @@ export function Skeleton({style}: {style?: StyleProp<ViewStyle>}) {
   const glow = useSharedValue(.5), calm = useReducedMotion();
   useEffect(() => {if (!calm) glow.value = withRepeat(withTiming(1, {duration: 800}), -1, true);}, [calm, glow]);
   const animated = useAnimatedStyle(() => ({opacity: glow.value}));
-  return <Animated.View style={[{backgroundColor: '#F6EBDB', borderRadius: radius.md}, style, animated]}/>;
+  return <Animated.View style={[{backgroundColor: '#F0ECE8', borderRadius: radius.md}, style, animated]}/>;
 }
 export function Empty({title, text, action, onPress}: {title: string; text: string; action?: string; onPress?: () => void}) {
   return <View style={{alignItems: 'center', paddingVertical: 44, paddingHorizontal: 28, gap: 8}}><SunLine/><T as="h3" center style={{marginTop: 8}}>{title}</T><T color={c.muted} center>{text}</T>{action && onPress && <Button label={action} kind="ghost" onPress={onPress} style={{marginTop: 12}}/>}</View>;
 }
 export function Row({icon: IconView, title, text, onPress, right, danger}: {icon: Icon; title: string; text?: string; onPress?: () => void; right?: ReactNode; danger?: boolean}) {
-  const inside = <><View style={[s.rowIcon, danger && {backgroundColor: c.blush, borderColor: '#FBD0D6'}]}><IconView size={20} color={c.red} strokeWidth={2.1}/></View><View style={{flex: 1}}><T as="label" color={danger ? c.redDeep : c.ink} style={{fontSize: 15.5}}>{title}</T>{text ? <T as="small" color={c.muted}>{text}</T> : null}</View>{right}</>;
+  const inside = <>{danger ? <View style={s.rowIcon}><IconView size={20} color={c.red} strokeWidth={2.2}/></View> : <Tile><IconView size={20} color={c.red} strokeWidth={2}/></Tile>}<View style={{flex: 1}}><T as="label" color={danger ? c.redDeep : c.ink} style={{fontSize: 15.5}}>{title}</T>{text ? <T as="small" color={c.muted}>{text}</T> : null}</View>{right ?? (onPress && !danger ? <Go/> : null)}</>;
   return onPress ? <Press onPress={onPress} scale={.985} style={s.row}>{inside}</Press> : <View style={s.row}>{inside}</View>;
+}
+/** The small arrow at the end of a row that leads somewhere. */
+export const Go = () => <ChevronRight size={19} color="#A29EAB" strokeWidth={2.2}/>;
+/** Rows that belong together, on one card with fine lines between them. */
+export function Rows({children, style}: {children: ReactNode; style?: StyleProp<ViewStyle>}) {
+  const items = Children.toArray(children);
+  return <View style={[{borderRadius: radius.lg, backgroundColor: '#fff', borderWidth: 1, borderColor: c.line, paddingHorizontal: 16, paddingVertical: 4}, style]}>{items.map((item, i) => <View key={i} style={i ? {borderTopWidth: 1, borderColor: c.line} : undefined}>{item}</View>)}</View>;
 }
 export const card: ViewStyle = {backgroundColor: '#fff', borderRadius: radius.lg, ...lift()};
 const s = StyleSheet.create({
   button: {minHeight: 54, borderRadius: radius.full, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9},
-  head: {flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: gutter, marginBottom: 14},
-  input: {fontFamily: font.semi, fontSize: 16, color: c.ink, minHeight: 54, borderRadius: 16, borderWidth: 1.5, borderColor: '#F1E4CF', backgroundColor: c.field, paddingHorizontal: 16, paddingVertical: 12},
+  head: {flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: gutter, marginBottom: 16},
+  input: {fontFamily: font.semi, fontSize: 16, color: c.ink, minHeight: 54, borderRadius: 16, borderWidth: 1.5, borderColor: '#E9E4DF', backgroundColor: c.field, paddingHorizontal: 16, paddingVertical: 12},
   row: {flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 11, minHeight: 60},
-  rowIcon: {width: 44, height: 44, borderRadius: 15, backgroundColor: c.soft, borderWidth: 1, borderColor: c.edge, alignItems: 'center', justifyContent: 'center'},
+  rowIcon: {width: 44, height: 44, borderRadius: 14, backgroundColor: '#FDF1F2', alignItems: 'center', justifyContent: 'center'},
 });

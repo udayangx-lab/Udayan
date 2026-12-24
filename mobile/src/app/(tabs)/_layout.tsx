@@ -33,7 +33,7 @@ export default function TabsLayout() {
     if (!prefs.welcomed || !accounts.guests) return <Redirect href="/welcome"/>;
   }
   if (!prefs.cinema) return <Redirect href="/pick-cinema"/>;
-  return <Tabs screenOptions={{headerShown: false, sceneStyle: {backgroundColor: '#fff'}}} tabBar={props => <StageBar {...props}/>}><Tabs.Screen name="index"/><Tabs.Screen name="movies"/><Tabs.Screen name="cinemas"/><Tabs.Screen name="you"/></Tabs>;
+  return <Tabs backBehavior="initialRoute" screenOptions={{headerShown: false, sceneStyle: {backgroundColor: '#fff'}}} tabBar={props => <StageBar {...props}/>}><Tabs.Screen name="index"/><Tabs.Screen name="movies"/><Tabs.Screen name="cinemas"/><Tabs.Screen name="you"/></Tabs>;
 }
 const s = StyleSheet.create({
   bar: {position: 'absolute', left: 18, right: 18, height: 66, borderRadius: 24, backgroundColor: c.redDeep, flexDirection: 'row', overflow: 'hidden', maxWidth: 480, marginHorizontal: 'auto'},

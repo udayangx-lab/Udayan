@@ -3,11 +3,12 @@ import * as WebBrowser from 'expo-web-browser';
 import {Linking, Platform} from 'react-native';
 import type {Cinema} from './api';
 import {siteUrl} from './api';
+import {playTrailer} from './trailer';
 
 const screens: Record<string, string> = {'/movies': '/movies', '/dpd-cafe': '/cafe', '/contact': '/form/contact', '/gallery': '/gallery', '/about': '/story', '/career': '/form/career', '/patron-feedback': '/form/feedback', '/advertisement': '/form/advertising', '/blog': '/blog', '/experience': '/story', '/': '/'};
-/** Opens a link from a banner, notification, blog post or chat: in the app when it has that screen, else in the browser. */
-export function follow(link: string) {
-  if (!link) return;
+/** Opens a link from a banner, notification, blog post or chat: in the app when it has that screen, else in the browser. Trailers play in the app. */
+export function follow(link: string, title = '') {
+  if (!link || playTrailer(link, title)) return;
   if (/^(tel:|mailto:)/.test(link)) {void Linking.openURL(link); return;}
   const path = link.startsWith(siteUrl) ? link.slice(siteUrl.length) || '/' : link;
   if (path.startsWith('/')) {
