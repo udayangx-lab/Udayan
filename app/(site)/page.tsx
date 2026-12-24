@@ -9,6 +9,10 @@ import ContentIcon from '@/components/content-icon';
 import ShapeDivider from '@/components/shape-divider';
 import {Lines} from '@/components/rich-text';
 import JsonLd from '@/components/json-ld';
+import {OnAnniversary} from '@/components/anniversary';
+import {AnniversaryIntro, AnniversaryStory} from '@/components/anniversary-home';
+import {anniversaryAhead} from '@/lib/anniversary';
+import {siteAnniversary} from '@/lib/server/anniversary';
 import {getSiteContent} from '@/lib/server/content';
 import {builtinMetadata} from '@/lib/server/page-seo';
 import {assistantData} from '@/lib/assistant/data';
@@ -19,16 +23,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const content = await getSiteContent();
-  const {cinemas, home: h} = content;
+  const [content, {plan, words, now}] = await Promise.all([getSiteContent(), siteAnniversary()]);
+  const {cinemas, home: h} = content, party = anniversaryAhead(plan, now);
   const shows = screenings(await assistantData(), content, 30);
   // A Bengali greeting is shown large; an English small heading as a label.
   const isBengali = (text: string) => /[ঀ-৿]/.test(text), bengali = isBengali(h.heroEyebrow);
-  const intro = <>
+  const usual = <>
     <p className={bengali ? 'hero-accent bengali' : 'hero-accent'} lang={bengali ? 'bn' : undefined}>{h.heroEyebrow}<span aria-hidden="true"/></p>
     <h1><Lines text={h.heroHeading}/></h1>
     <p className={isBengali(h.heroText) ? 'hero-lede bengali' : 'hero-lede'} lang={isBengali(h.heroText) ? 'bn' : undefined}><Lines text={h.heroText}/></p>
   </>;
+  const intro = <OnAnniversary party={party && <AnniversaryIntro words={words}/>}>{usual}</OnAnniversary>;
   const stats = [
     {value: <YearCounter year={Number(h.heritageYear) || 1946}/>, label: 'Entertaining since'},
     {value: cinemas.length, label: cinemas.length === 1 ? 'Cinema' : 'Cinemas'},
@@ -39,7 +44,8 @@ export default async function Home() {
     {[...h.strip, ...h.strip].map((item, i) => <li key={item.id + i}><ContentIcon name={item.icon} aria-hidden="true"/>{item.text}</li>)}
   </ul>;
   const goldWords = ['Now showing', 'Book on District', ...cinemas.map(c => 'Udayan ' + c.name), 'Since ' + (h.heritageYear || '1946')];
-  const gold = <ul className="ticker-list">{[...goldWords, ...goldWords].map((word, i) => <li key={i}>{word}</li>)}</ul>;
+  const ribbon = (list: string[]) => <ul className="ticker-list">{[...list, ...list].map((word, i) => <li key={i}>{word}</li>)}</ul>;
+  const gold = <OnAnniversary party={party && ribbon(['80 years of Udayan', '৮০ বছর পূর্তি', '27 December 1946', 'Thank you, Hooghly', ...cinemas.map(c => c.name)])}>{ribbon(goldWords)}</OnAnniversary>;
   return <>
     <JsonLd data={shows}/>
     <section className="hero">
@@ -53,6 +59,8 @@ export default async function Home() {
         <div className="ticker-track">{ticker(false)}{ticker(true)}</div>
       </section>
     </div>
+
+    {party && <OnAnniversary party={<AnniversaryStory timeline={content.about.timeline}/>}/>}
 
     <section className="band band-soft movies-band">
       <ShapeDivider shape="wave" side="top"/>

@@ -7,6 +7,7 @@ import Animated, {FadeIn, ZoomIn} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {WebView} from 'react-native-webview';
 import {siteUrl} from '@/lib/api';
+import {useCovering} from '@/lib/cover';
 import {onTrailer} from '@/lib/trailer';
 import {c} from '@/lib/theme';
 import {Press, RoundButton, Spinner, T} from './ui';
@@ -44,6 +45,7 @@ export function TrailerPlayer() {
   const [film, setFilm] = useState<{id: string; title: string} | null>(null), [state, setState] = useState<'loading' | 'ready' | 'error'>('loading'), [full, setFull] = useState(false), {width, height} = useWindowDimensions(), {top, right} = useSafeAreaInsets(), shrink = usePreviewShrink(Boolean(film));
   useEffect(() => {onTrailer((id, title) => {setState('loading'); setFull(false); setFilm({id, title});}); return () => onTrailer(null);}, []);
   const playing = Boolean(film);
+  useCovering(playing);
   // Turning the phone works too. The button turns the picture by itself, even when the phone's own rotation is locked.
   useEffect(() => {
     if (web || !playing) return;

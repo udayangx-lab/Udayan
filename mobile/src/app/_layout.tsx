@@ -4,20 +4,21 @@ import {Stack} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import {StatusBar} from 'expo-status-bar';
 import {Download, RefreshCw} from 'lucide-react-native';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Linking, Platform, View} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {Projector} from '@/art/projector';
 import {Marquee} from '@/art/marquee';
 import {BookingProvider} from '@/components/booking';
-import {Opening} from '@/components/opening';
+import {Entrance} from '@/components/gala';
 import {TrailerPlayer} from '@/components/trailer-player';
 import {Button, T} from '@/components/ui';
 import {AppProvider, outdated, useApp} from '@/lib/app-state';
 import {follow} from '@/lib/links';
 import {onNotificationTap, prepareChannels} from '@/lib/notify';
 import {MotionRule, PageIn} from '@/lib/motion';
+import {PartyProvider} from '@/lib/party';
 import {c} from '@/lib/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -29,17 +30,16 @@ export default function Layout() {
   useEffect(() => {if (fonts || fontError) void SplashScreen.hideAsync();}, [fonts, fontError]);
   useEffect(() => {void prepareChannels();}, []);
   // The motion rule comes first and stays, so nothing on the first screen starts before it.
-  return <><MotionRule/>{(fonts || fontError) && <GestureHandlerRootView style={{flex: 1, backgroundColor: c.red}}><SafeAreaProvider><AppProvider><BookingProvider><Shell/></BookingProvider></AppProvider></SafeAreaProvider></GestureHandlerRootView>}</>;
+  return <><MotionRule/>{(fonts || fontError) && <GestureHandlerRootView style={{flex: 1, backgroundColor: c.red}}><SafeAreaProvider><AppProvider><PartyProvider><BookingProvider><Shell/></BookingProvider></PartyProvider></AppProvider></SafeAreaProvider></GestureHandlerRootView>}</>;
 }
 
 function Shell() {
-  const {ready, start, refresh, opened, setOpened} = useApp(), [busy, setBusy] = useState(false), pending = useRef('');
+  const {ready, start, refresh, opened} = useApp(), [busy, setBusy] = useState(false), pending = useRef('');
   const settled = opened && ready, settledRef = useRef(false);
   useEffect(() => onNotificationTap(link => {if (settledRef.current) follow(link); else pending.current = link;}), []);
   useEffect(() => {settledRef.current = settled; if (settled && pending.current) {follow(pending.current); pending.current = '';}}, [settled]);
   const retry = async () => {setBusy(true); await refresh(); setBusy(false);};
   const status = start?.settings.status, store = Platform.OS === 'ios' ? status?.iosUrl : status?.androidUrl, old = status ? outdated(status.minVersion) : false;
-  const done = useCallback(() => setOpened(true), [setOpened]);
   return <View style={{flex: 1}}><StatusBar style="light"/>
     {ready && (!start ? <Stop title="No connection" text="We couldn’t reach Udayan. Check your internet and try again." action="Try again" icon={RefreshCw} onPress={() => void retry()} busy={busy}/>
       : status?.maintenance ? <Stop title="Back in a moment" text={status.message} action="Check again" icon={RefreshCw} onPress={() => void retry()} busy={busy}/>
@@ -47,7 +47,7 @@ function Shell() {
       : <Stack screenOptions={{headerShown: false, contentStyle: {backgroundColor: '#fff'}, animation: 'slide_from_right'}} screenLayout={({children, route}) => <PageIn up={route.name === 'film/[id]' || route.name === 'chat'}>{children}</PageIn>}>
           <Stack.Screen name="(tabs)" options={{animation: 'fade'}}/><Stack.Screen name="intro" options={{animation: 'fade', gestureEnabled: false}}/><Stack.Screen name="permissions" options={{animation: 'fade', gestureEnabled: false}}/><Stack.Screen name="welcome" options={{animation: 'fade'}}/><Stack.Screen name="pick-cinema" options={{animation: 'fade'}}/>
           <Stack.Screen name="film/[id]" options={{animation: 'slide_from_bottom', contentStyle: {backgroundColor: c.night}}}/><Stack.Screen name="chat" options={{animation: 'slide_from_bottom'}}/></Stack>)}
-    <TrailerPlayer/>{!opened && <Opening ready={ready} onDone={done}/>}
+    <TrailerPlayer/><Entrance/>
   </View>;
 }
 function Stop({title, text, action, icon, onPress, busy}: {title: string; text: string; action?: string; icon: typeof RefreshCw; onPress: () => void; busy?: boolean}) {

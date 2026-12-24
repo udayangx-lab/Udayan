@@ -12,8 +12,9 @@ import {Thinking, Typed} from '@/components/typing';
 import {Chip, Photo, Press, RoundButton, T} from '@/components/ui';
 import {api} from '@/lib/api';
 import {useApp} from '@/lib/app-state';
+import {useDye} from '@/lib/party';
 import {follow} from '@/lib/links';
-import {c, font, gutter, rubyGrad, sunGrad} from '@/lib/theme';
+import {c, foilGrad, font, gutter, sunGrad} from '@/lib/theme';
 
 type ShowCard = {title: string; poster?: string; cinema: string; day: string; time: string; screen?: string; format?: string; language?: string; room?: string; url: string; appUrl?: string};
 type FilmCard = {title: string; poster?: string; facts: string; note: string; times: string[]; send: string};
@@ -44,7 +45,7 @@ function Answer({message, live, onDone, onPick, onShare}: {message: Message; liv
 }
 
 export default function Chat() {
-  const {prefs, track} = useApp(), {top, bottom} = useSafeAreaInsets(), [messages, setMessages] = useState<Message[]>([]), [chips, setChips] = useState<Reply['chips']>([]), [text, setText] = useState(''), [stage, setStage] = useState<'idle' | 'thinking' | 'typing'>('idle'), state = useRef<Record<string, unknown>>({}), where = useRef<{lat: number; lng: number} | null>(null), list = useRef<ScrollViewInstance>(null);
+  const {prefs, track} = useApp(), {on: party, bar} = useDye(), {top, bottom} = useSafeAreaInsets(), [messages, setMessages] = useState<Message[]>([]), [chips, setChips] = useState<Reply['chips']>([]), [text, setText] = useState(''), [stage, setStage] = useState<'idle' | 'thinking' | 'typing'>('idle'), state = useRef<Record<string, unknown>>({}), where = useRef<{lat: number; lng: number} | null>(null), list = useRef<ScrollViewInstance>(null);
   useEffect(() => {track('chat'); void api<{en: string[]}>('/assistant').then(result => setChips(result.en.map(line => ({label: line, send: line})))).catch(() => {});}, [track]);
   const send = async (content: string) => {
     const words = content.trim(); if (!words || stage === 'thinking') return;
@@ -56,9 +57,9 @@ export default function Chat() {
   };
   const share = async () => {const here = await whereAmI(); if (here) {where.current = {lat: here.latitude, lng: here.longitude}; void send('Which cinema is nearest to me?');}};
   return <KeyboardAvoidingView style={{flex: 1, backgroundColor: '#fff'}} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <LinearGradient colors={rubyGrad} start={{x: 0, y: 0}} end={{x: .9, y: 1}} style={{paddingTop: top + 10, paddingBottom: 13, paddingHorizontal: gutter, flexDirection: 'row', alignItems: 'center', gap: 12}}><Image source={require('../../assets/logo.png')} style={{width: 46, height: 39}} contentFit="contain" accessibilityElementsHidden/><View style={{flex: 1}}><T as="h3" color="#fff" style={{fontSize: 19}}>Ask Udayan</T><T as="small" color="rgba(255,255,255,.9)">In English, বাংলা or हिन्दी</T></View><RoundButton icon={X} label="Close" glass onPress={() => router.canGoBack() ? router.back() : router.replace('/')}/></LinearGradient><LinearGradient colors={sunGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{height: 3}}/>
+    <LinearGradient colors={bar} start={{x: 0, y: 0}} end={{x: .9, y: 1}} style={{paddingTop: top + 10, paddingBottom: 13, paddingHorizontal: gutter, flexDirection: 'row', alignItems: 'center', gap: 12}}><Image source={require('../../assets/logo.png')} style={{width: 46, height: 39}} contentFit="contain" accessibilityElementsHidden/><View style={{flex: 1}}><T as="h3" color="#fff" style={{fontSize: 19}}>Ask Udayan</T><T as="small" color="rgba(255,255,255,.9)">In English, বাংলা or हिन्दी</T></View><RoundButton icon={X} label="Close" glass onPress={() => router.canGoBack() ? router.back() : router.replace('/')}/></LinearGradient><LinearGradient colors={party ? foilGrad : sunGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{height: 3}}/>
     <ScrollView ref={list} style={{flex: 1}} contentContainerStyle={{padding: gutter, gap: 18, flexGrow: 1, justifyContent: messages.length ? 'flex-start' : 'center'}} keyboardShouldPersistTaps="handled" onContentSizeChange={() => {if (messages.length) list.current?.scrollToEnd({animated: true});}}>
-      {!messages.length && <View style={{gap: 10, paddingBottom: 30}}><Animated.View entering={rise(1)}><T as="hero">What would you like to watch?</T></Animated.View><Animated.View entering={rise(3)}><T color={c.muted}>Ask about a film, its cast or story, a show time, or the cinema. Try “Who is in King?” or “Doomsday tomorrow evening”.</T></Animated.View></View>}
+      {!messages.length && <View style={{gap: 10, paddingBottom: 30}}>{party && <Animated.View entering={rise(0)}><T as="label" color={c.redDeep}>Welcome to Udayan’s 80th anniversary!</T></Animated.View>}<Animated.View entering={rise(1)}><T as="hero">What would you like to watch?</T></Animated.View><Animated.View entering={rise(3)}><T color={c.muted}>Ask about a film, its cast or story, a show time, or the cinema. Try “Who is in King?” or “Doomsday tomorrow evening”.</T></Animated.View></View>}
       {messages.map((message, i) => message.role === 'user' ? <Animated.View key={i} entering={FadeInDown.springify().mass(1).damping(18).stiffness(200)} style={{alignSelf: 'flex-end', maxWidth: '84%', backgroundColor: c.red, borderRadius: 22, borderBottomRightRadius: 6, paddingHorizontal: 17, paddingVertical: 12}}><T color="#fff">{message.content}</T></Animated.View>
         : <Answer key={i} message={message} live={i === messages.length - 1} onDone={() => setStage('idle')} onPick={words => void send(words)} onShare={() => void share()}/>)}
       {stage === 'thinking' && <Thinking/>}

@@ -18,14 +18,14 @@ export function ArchMask({width, height, color, stroke, corner = 22}: {width: nu
   </Svg>;
 }
 
-function Bulbs({points, delay}: {points: [number, number][]; delay: number}) {
+export function Bulbs({points, delay, size = 1}: {points: [number, number][]; delay: number; size?: number}) {
   const on = useSharedValue(1), calm = useCalm();
   useEffect(() => {
     if (!calm) on.value = withDelay(delay, withRepeat(withSequence(withTiming(.25, {duration: 420}), withTiming(1, {duration: 420})), -1));
     return () => cancelAnimation(on);
   }, [calm, delay, on]);
   const style = useAnimatedStyle(() => ({opacity: on.value}));
-  return <Animated.View style={[StyleSheet.absoluteFill, style]}><Svg width="100%" height="100%">{points.map(([x, y]) => <G key={`${x}-${y}`}><Circle cx={x} cy={y} r={7} fill="#FFC81E" opacity={.28}/><Circle cx={x} cy={y} r={3.4} fill="#FFF3C4"/></G>)}</Svg></Animated.View>;
+  return <Animated.View style={[StyleSheet.absoluteFill, style]}><Svg width="100%" height="100%">{points.map(([x, y]) => <G key={`${x}-${y}`}><Circle cx={x} cy={y} r={7 * size} fill="#FFC81E" opacity={.28}/><Circle cx={x} cy={y} r={3.4 * size} fill="#FFF3C4"/></G>)}</Svg></Animated.View>;
 }
 
 const wedge = (index: number, count: number, x: number, y: number, r: number) => {const a = index * Math.PI * 2 / count, b = a + Math.PI / count; return `M${x} ${y} L${x + r * Math.cos(a)} ${y + r * Math.sin(a)} L${x + r * Math.cos(b)} ${y + r * Math.sin(b)} Z`;};
@@ -47,7 +47,7 @@ export function Marquee({width, height, tone = 'gold', children}: {width: number
   const points: [number, number][] = [...[...sides].reverse().map((y): [number, number] => [frame / 2, y]), ...Array.from({length: 15}, (_, i): [number, number] => {const t = i / 14; return [10 + (width - 20) * t, rise + 4 - 4 * (rise * .86) * t * (1 - t)];}), ...sides.map((y): [number, number] => [width - frame / 2, y])];
   const inner = archPath(width, height, 16, frame);
   return <View style={{width, height}}>
-    <Svg width={width} height={height} style={StyleSheet.absoluteFill}><Defs><RadialGradient id={`g${id}`} cx="50%" cy="82%" r="85%"><Stop offset="0" stopColor={colors[0]}/><Stop offset=".4" stopColor={colors[1]}/><Stop offset="1" stopColor={colors[2]}/></RadialGradient></Defs>
+    <Svg width={width} height={height} style={StyleSheet.absoluteFill}><Defs><RadialGradient id={`g${id}`} cx="50%" cy="82%" r="85%"><Stop offset="0" stopColor={colors[0]}/><Stop offset="0.4" stopColor={colors[1]}/><Stop offset="1" stopColor={colors[2]}/></RadialGradient></Defs>
       <Path d={archPath(width, height)} fill="#3A0910"/><Path d={inner} fill={`url(#g${id})`}/></Svg>
     <Rays width={width} height={height} x={width / 2} y={height * .82} clip={inner} color={tone === 'cream' ? '#FFD45A' : '#FFF7D6'}/>
     <View style={[StyleSheet.absoluteFill, {alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: 24}]}>{children}</View>

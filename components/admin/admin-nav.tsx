@@ -1,4 +1,4 @@
-import {BarChart3, BellRing, Files, Film, Gauge, History, Inbox, LayoutDashboard, Mail, MapPin, MonitorPlay, Newspaper, PenLine, Settings2, SlidersHorizontal, Smartphone, TabletSmartphone, Users, UsersRound} from 'lucide-react';
+import {BarChart3, BellRing, Files, Film, Gauge, History, Inbox, LayoutDashboard, Mail, MapPin, MonitorPlay, Newspaper, PartyPopper, PenLine, Settings2, SlidersHorizontal, Smartphone, TabletSmartphone, Users, UsersRound} from 'lucide-react';
 import {NavLink} from './controls';
 
 export type NavAccess = {content: boolean; settings: boolean; unread: number};
@@ -11,6 +11,7 @@ export default function AdminNav({access}: {access: NavAccess}) {
     <NavLink href="/admin/analytics"><BarChart3 size={21} strokeWidth={1.8}/>Analytics</NavLink>
     <NavLink href="/admin/submissions"><Inbox size={21} strokeWidth={1.8}/>Messages{access.unread > 0 && <b className="admin-count">{access.unread}</b>}</NavLink>
     {access.content && <>
+      <NavLink href="/admin/anniversary"><PartyPopper size={21} strokeWidth={1.8}/>80th anniversary</NavLink>
       <span className="admin-nav-label">Showtimes</span>
       <NavLink href="/admin/now-showing"><MonitorPlay size={21} strokeWidth={1.8}/>Now showing</NavLink>
       <NavLink href="/admin/coming-soon"><Film size={21} strokeWidth={1.8}/>Coming soon</NavLink>

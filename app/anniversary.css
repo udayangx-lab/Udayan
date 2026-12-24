@@ -1,0 +1,265 @@
+/* ==========================================================================
+   Udayan's 80th anniversary, 27 December 2026: the whole site dressed for a premiere, in velvet and gold foil.
+   Everything hangs on .gala, which components/anniversary.tsx adds only while the theme is on, so the usual look comes
+   back by itself. Switched on, off and scheduled under Admin → 80th anniversary.
+   ========================================================================== */
+.site-root{display:contents}
+body:has(.site-root.gala){background:#FFFCF4}
+.gala{
+ --ivory:#FFF6E0;--on-gold:#3A0610;--gilt:#F3CC72;--gilt-line:rgba(243,204,114,.42);
+ --foil:linear-gradient(105deg,#A66D18 0%,#F3CC72 16%,#FFF6D6 30%,#E7B24A 46%,#C08423 60%,#FCE6A4 78%,#C48628 100%);
+ --foil-text:linear-gradient(100deg,#F0C465 0%,#FFF3CB 26%,#EBB750 50%,#FFE9AE 74%,#E0A541 100%);
+ --folds:repeating-linear-gradient(90deg,rgba(18,0,3,.42) 0,rgba(18,0,3,.06) 24px,rgba(255,150,140,.1) 42px,rgba(18,0,3,.08) 60px,rgba(18,0,3,.42) 86px);
+ --eighty:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 408 200'%3E%3Cpath d='M59.3,192.7c-11.3,-4.9 -20,-12.3 -25.8,-22.2c-6.1,-9.9 -9.1,-22.5 -9.1,-37.7v-79.3c0,-3.2 -0.8,-5.9 -2.4,-7.9c-1.4,-1.8 -4.2,-2.7 -8.2,-2.7h-10.9l-2.7,-38.6h13.4c20.3,0 35.7,3.7 46.2,11.2c10.5,7.7 15.8,20.4 15.8,38v11l43.5,0.3c0.5,0 1.1,0 1.6,0l97.8,0.3v39.5l-37.6,-2.2c0.5,0.6 1,1.3 1.4,1.9c3.6,5.5 5.5,11.7 5.5,18.5c0,3.2 -0.2,6.7 -0.6,10.3c-0.6,3.9 -1.5,7.7 -2.7,11.6c-1.2,4.1 -2.9,8.1 -5.2,12.2c-2,4.3 -4.7,8.5 -7.9,12.8c-6.5,8.5 -15.5,15.7 -27.1,21.6c-11.6,5.9 -26.1,8.8 -43.8,8.8c-16,0 -29.7,-2.4 -41,-7.3zM75.4,105.2v28.9c0,4.9 1,9 3,12.5c1.8,3.4 4.6,6.1 8.2,7.9c3.9,1.8 8.4,2.7 13.7,2.7c5.9,0 10.9,-1.1 15.2,-3.3c4.3,-2.2 7.7,-4.9 10.3,-7.9c1.6,-2 3,-4.2 4.3,-6.4c1.2,-2 2.2,-4.3 3,-6.7c0.8,-2.2 1.4,-4.5 1.8,-6.7c0.4,-2 0.6,-4.1 0.6,-6.1c0,-5.3 -1.6,-9.1 -4.9,-11.6c-3.2,-2.2 -7.7,-3.3 -13.4,-3.3z'/%3E%3Cpath d='M324,200c-27,0 -47.8,-6.8 -62.6,-20.4c-14.8,-13.8 -22.2,-33.8 -22.2,-60.2v-38.6c0,-26.5 7.2,-46.7 21.6,-60.5c14.6,-13.6 35.5,-20.4 62.6,-20.4c27.2,0 48,6.9 62.6,20.7c14.8,13.8 22.2,33.8 22.2,60.2v38.6c0,26.3 -7.4,46.3 -22.2,59.9c-14.6,13.8 -35.3,20.7 -62,20.7M323.7,157.1c10.9,0 19.1,-3 24.6,-9.1c5.7,-5.9 8.5,-14.9 8.5,-27.1v-41.6c0,-12.4 -2.8,-21.5 -8.5,-27.4c-5.5,-5.9 -13.7,-8.8 -24.6,-8.8c-10.9,0 -19.3,2.9 -24.9,8.8c-5.5,5.9 -8.2,15 -8.2,27.4v41.6c0,12.2 2.7,21.2 8.2,27.1c5.7,6.1 14,9.1 24.9,9.1'/%3E%3C/svg%3E");
+ /* The site's own tokens, warmed: ivory paper, deeper red, antique gold. */
+ --red:#B5122A;--red-bright:#C81B33;--red-deep:#8E0E20;--wine:#3A0610;--accent:#C81B33;
+ --gold:#E7B24A;--gold-soft:#FFF2D8;--gold-ink:#8E0E20;
+ --ink:#23100F;--text:#4B3431;--muted:#7A6259;--line:rgba(110,60,20,.16);--line-strong:rgba(110,60,20,.28);
+ --paper:#FFFCF4;--soft-bg:#FBF3E1;--blush:#FFF2D8;--soft:#FBF6EA;
+ --red-grad:linear-gradient(135deg,#C81B33 0%,#A30E23 48%,#6E0917 100%);
+ --sun:#F3CC72;--amber:#D99A2B;--flame:#B8501C;
+ --sun-grad:linear-gradient(120deg,#FCE6A4 0%,#E7B24A 40%,#C08423 74%,#9A3A1A 100%);
+ --sun-text:linear-gradient(100deg,#8E0E20 0%,#A93A1B 46%,#B9771A 100%);
+ --sun-line:linear-gradient(90deg,#B97B1D,#F3CC72 45%,#C48628);
+ --glass-edge:rgba(110,60,20,.14);
+ --glass-shadow:0 1px 2px rgba(74,20,8,.06),0 18px 44px -24px rgba(74,20,8,.34);
+ --lift-shadow:0 2px 4px rgba(74,20,8,.06),0 34px 64px -30px rgba(74,20,8,.5);
+ color:var(--text)}
+.gala .gold{background:var(--foil);color:var(--on-gold);text-shadow:none;box-shadow:0 14px 30px -14px rgba(120,60,0,.7)}
+.gala .red{box-shadow:0 14px 30px -14px rgba(110,9,23,.85)}
+.gala .red:before{background:linear-gradient(180deg,#FCE6A4,#E7B24A)}
+.gala .shape-divider .shape-wave-back{fill:#D9A441;opacity:.55}
+
+/* Header: a velvet pelmet with a gold braid ================================ */
+.gala .topbar{background:var(--foil);color:var(--on-gold)}
+.gala .topbar:after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%)}
+.gala .topbar i{background:#A30E23;box-shadow:none}
+.gala .header .header-bar,.gala .header[data-floating="true"] .header-bar{isolation:isolate;border-color:transparent;background:var(--folds),linear-gradient(180deg,#7C0C1E,#4A0812);-webkit-backdrop-filter:none;backdrop-filter:none}
+.gala .header[data-floating="true"] .header-bar{border-color:var(--gilt-line);box-shadow:0 22px 50px -22px rgba(42,5,9,.8)}
+.gala .header-bar:before{content:'';position:absolute;z-index:-1;left:0;right:0;bottom:-1px;height:3px;background:var(--foil);transition:opacity .2s ease}
+/* Scallops of the same velvet hang from the braid until the header floats free. */
+.gala .header-bar:after{content:'';position:absolute;z-index:-1;left:0;right:0;top:100%;height:25px;pointer-events:none;background:radial-gradient(29px 24px at 50% 0,#5C0A17 0 80%,#E7B24A 84% 96%,transparent 98%) 50% 0/52px 25px repeat-x;filter:drop-shadow(0 7px 7px rgba(18,0,3,.45));transition:opacity .2s ease}
+.gala .header[data-floating="true"] .header-bar:before,.gala .header[data-floating="true"] .header-bar:after{opacity:0}
+.gala .brand{display:flex;align-items:center;gap:13px}
+.brand-eighty{display:flex;flex-direction:column;align-items:center;gap:5px;padding-left:13px;border-left:1px solid rgba(243,204,114,.4);font-size:8.5px;font-weight:800;line-height:1;letter-spacing:.34em;text-indent:.34em;color:var(--gilt)}
+.brand-eighty i{width:50px;height:24.5px;background:var(--foil);-webkit-mask:var(--eighty) 50%/contain no-repeat;mask:var(--eighty) 50%/contain no-repeat}
+.gala .desktop-nav>a,.gala .header-more>button{color:#FFEFD0}
+.gala .desktop-nav>a:is(:hover,.active),.gala .header-more>button:is(:hover,.active),.gala .header-more[data-open="true"]>button{color:var(--gilt)}
+.gala .desktop-nav>a:after,.gala .header-more>button:after{background:var(--foil)}
+.gala .header :focus-visible{outline-color:var(--gilt)}
+.gala .cinema-picker-trigger{background:rgba(255,240,214,.1);border-color:var(--gilt-line);box-shadow:none;color:var(--ivory)}
+.gala .cinema-picker-pin{background:var(--foil);color:var(--on-gold)}
+.gala .cinema-picker .cinema-picker-chevron{color:var(--gilt)}
+.gala .header-book{--fill:#FFF6D6;--fill-text:#3A0610;background:var(--foil);color:var(--on-gold);box-shadow:0 12px 26px -12px rgba(0,0,0,.65)}
+.gala .header-book:before{background:#FFF9E6}
+.gala .header .menu-toggle{border-color:var(--gilt-line);background:rgba(255,240,214,.1);color:var(--ivory);box-shadow:none}
+
+/* Home: the stage ========================================================== */
+.gala .hero{--sun-x:calc(max(32px,50% - 620px) + 128px);--sun-y:172px;padding-top:62px;background:radial-gradient(78% 96% at var(--sun-x) var(--sun-y),#B3152C 0%,#7C0C1E 32%,#4A0812 64%,#2A0509 100%);color:rgba(255,240,214,.86)}
+/* "Udayan" means sunrise: its rays turn slowly behind the emblem. */
+.gala .hero-decor:before{content:'';position:absolute;left:var(--sun-x);top:var(--sun-y);width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,rgba(255,214,130,.15) 0 5deg,rgba(255,214,130,0) 6.5deg 13.5deg,rgba(255,214,130,.15) 15deg);-webkit-mask-image:radial-gradient(circle closest-side,#000,rgba(0,0,0,.5) 42%,transparent);mask-image:radial-gradient(circle closest-side,#000,rgba(0,0,0,.5) 42%,transparent)}
+.gala .hero-orb.one{left:3%;right:auto;top:-22%;background:radial-gradient(circle,rgba(255,206,110,.34),rgba(255,170,60,.1) 44%,transparent 68%)}
+.gala .hero-orb.two{left:auto;right:-10%;background:radial-gradient(circle,rgba(200,27,51,.5),transparent 66%)}
+.gala .hero-grid{background-image:radial-gradient(rgba(255,214,130,.22) 1px,transparent 1.4px)}
+.anniv-mark{display:block;width:100%;height:auto;overflow:visible}
+.anniv-hero-mark{width:clamp(196px,18.4vw,262px);margin:0 0 16px -4px;filter:drop-shadow(0 20px 22px rgba(18,0,3,.5))}
+.gala .hero-accent{color:var(--gilt)}
+.gala .hero-accent.bengali{margin-bottom:12px;background:var(--foil-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gala .hero h1{color:var(--ivory);font-size:clamp(42px,4.5vw,64px);line-height:1.04}
+.gala .hero h1 em{background:var(--foil-text);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.gala .hero-lede,.gala .hero-lede.bengali{color:rgba(255,240,214,.88);margin-top:16px}
+.gala .hero-steps{margin-top:26px}
+.gala .hero-steps li{color:rgba(255,240,214,.72)}
+.gala .hero-steps li>span{background:rgba(255,240,214,.06);border-color:rgba(243,204,114,.5);color:var(--gilt)}
+.gala .hero-steps li:is([data-state="current"],[data-state="done"]){color:var(--ivory)}
+.gala .hero-steps li[data-state="current"]>span{background:var(--foil);color:var(--on-gold);box-shadow:0 0 0 5px rgba(243,204,114,.18);animation-name:anniv-pulse}
+.gala .hero-steps li[data-state="done"]>span{background:rgba(243,204,114,.24);color:var(--gilt)}
+.gala .hero-chosen{background:rgba(255,240,214,.09);border-color:var(--gilt-line);box-shadow:inset 0 1px rgba(255,240,214,.16),0 22px 40px -28px rgba(0,0,0,.8)}
+.gala .hero-chosen:before{background:linear-gradient(180deg,#FFF6D6,#E7B24A 45%,#A66D18)}
+.gala .hero-chosen-label{color:rgba(255,240,214,.72)}
+.gala .hero-chosen strong{color:var(--ivory)}
+.gala .hero-chosen strong svg{color:var(--gilt)}
+.gala .hero-chosen button{background:transparent;box-shadow:inset 0 0 0 1px rgba(243,204,114,.6);color:var(--gilt)}
+.gala .hero-chosen button:hover{background:var(--foil);color:var(--on-gold)}
+.gala .hero-copy :focus-visible{outline-color:var(--gilt)}
+/* The emblem says it all, and the strip of film below tells the years; the booking card stays in reach. */
+.gala :is(.hero-films,.hero-stats){display:none}
+.gala .hero-card{box-shadow:0 50px 90px -34px rgba(10,0,2,.85),0 0 60px -10px rgba(255,206,110,.22)}
+.gala .hero-card:before{inset:-6px;padding:6px;border-radius:calc(var(--r-xl) + 6px);background:var(--foil)}
+.gala .hero-sheet{border-top-color:var(--gold)}
+.gala .hero-dates button[aria-pressed="true"]{box-shadow:0 10px 22px -12px rgba(110,9,23,.9)}
+.gala .ribbons{box-shadow:0 26px 50px -26px rgba(42,5,9,.9)}
+.gala .ribbon-gold{background:var(--foil);background-size:200% 100%;color:var(--on-gold)}
+.gala .ribbon-gold li:after{color:#A30E23}
+.gala .ticker{background:linear-gradient(90deg,#4A0812,#8E0E20 50%,#4A0812)}
+
+/* Eighty years on one strip of film ======================================== */
+.anniv-story{position:relative;margin-top:-40px;padding:128px 0 calc(64px + clamp(44px,6.5vw,96px));background:radial-gradient(56% 70% at 50% 0,#5C0A17,#2A0509 58%,#170205);color:rgba(255,240,214,.8)}
+.anniv-story-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:34px}
+.anniv-story h2{color:var(--ivory)}
+.anniv-story h2 em{background:var(--foil-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.anniv-film{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;width:min(1360px,calc(100% - 32px));margin:0 auto;padding:44px 18px;list-style:none;border-radius:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='14'%3E%3Crect x='8' width='18' height='14' rx='4' fill='%23FFEFC9' fill-opacity='.82'/%3E%3C/svg%3E") 0 14px/34px 14px repeat-x local,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='14'%3E%3Crect x='8' width='18' height='14' rx='4' fill='%23FFEFC9' fill-opacity='.82'/%3E%3C/svg%3E") 0 calc(100% - 14px)/34px 14px repeat-x local,#0B0102;box-shadow:0 40px 80px -40px #000,inset 0 0 0 1px rgba(243,204,114,.2)}
+.anniv-film:focus-visible{outline:2px solid var(--gilt)}
+.anniv-frame{position:relative;overflow:hidden;aspect-ratio:4/3;margin-bottom:16px;border-radius:8px;background:linear-gradient(140deg,#6E0917,#2A0509);box-shadow:0 0 0 1px rgba(243,204,114,.38)}
+.anniv-frame>img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.anniv-film>li:hover .anniv-frame>img{transform:scale(1.05)}
+.anniv-frame:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(20,0,4,.82))}
+.anniv-frame>b{position:absolute;z-index:1;left:14px;bottom:9px;font:800 clamp(38px,3.5vw,52px)/1 var(--display);letter-spacing:-.05em;padding-right:.08em;background:var(--foil-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.anniv-film h3{color:var(--ivory);font-size:17px;font-weight:800}
+.anniv-film p{margin-top:5px;font-size:14px;line-height:1.55}
+.gala .anniv-story+.movies-band{margin-top:0}
+
+/* Bands, page headings and footer in the same velvet ======================= */
+.gala .band-red{--shape-top:#8E0E20;--shape-bottom:#1B0306;background:linear-gradient(180deg,#8E0E20 0%,#6E0917 34%,#3A0610 76%,#1B0306 100%)}
+.gala .band-red .section-head h2,.gala .footer-cta h2 span{background:var(--foil-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gala .band-rings:before{border-color:rgba(243,204,114,.26)}
+.gala .feature-photo:after{background:linear-gradient(180deg,#FFF6D6,#E7B24A 50%,#A66D18)}
+.gala .show-dates button.selected{background:var(--red-grad);border-color:transparent}
+.gala .heritage-year{background:linear-gradient(135deg,#E7B24A 0%,#C98C28 28%,#A93A1B 54%,#8E0E20 74%,#4A0812 100%);-webkit-background-clip:text;background-clip:text}
+.gala .page-heading{padding-top:74px;background:radial-gradient(54% 130% at 80% 16%,#A8112A 0%,#6E0917 42%,#3A0610 76%,#2A0509 100%);color:rgba(255,240,214,.86)}
+.gala .page-heading .shape-divider{--shape-bottom:#FFFCF4}
+/* The numerals keep to their own column, so a long title wraps before it reaches them. */
+.gala .page-heading h1{color:var(--ivory);max-width:min(900px,calc(100% - 26vw + 24px))}
+.gala .page-heading>div>p{color:rgba(255,240,214,.86)}
+.gala .page-heading-decor:before{content:'';position:absolute;left:calc(100% - max(32px,50% - 620px) - clamp(75px,11vw,155px));top:44%;width:1500px;height:1500px;margin:-750px 0 0 -750px;background:repeating-conic-gradient(from 0deg,rgba(255,214,130,.13) 0 5deg,rgba(255,214,130,0) 6.5deg 13.5deg,rgba(255,214,130,.13) 15deg);-webkit-mask-image:radial-gradient(circle closest-side,#000,transparent);mask-image:radial-gradient(circle closest-side,#000,transparent)}
+.gala .page-heading-decor:after{content:'';position:absolute;right:max(32px,calc(50% - 620px));top:44%;width:clamp(150px,22vw,310px);aspect-ratio:408/200;transform:translateY(-50%);background:var(--foil);opacity:.92;-webkit-mask:var(--eighty) 50%/contain no-repeat;mask:var(--eighty) 50%/contain no-repeat}
+.gala .page-heading-decor>i{display:none}
+.gala footer{--shape-top:#6E0917;background:linear-gradient(180deg,#6E0917 0%,#4A0812 28%,#2A0509 60%,#120205 90%)}
+.gala footer:before{background:radial-gradient(44% 40% at 88% 6%,rgba(243,204,114,.26),transparent 70%),radial-gradient(30% 50% at 0% 70%,rgba(163,14,35,.32),transparent 70%)}
+
+/* The curtain and the welcome ============================================== */
+.cinema-loader.gala{color:#fff}
+.gala .loader-curtain{background-color:#6E0917;background-image:
+  linear-gradient(180deg,rgba(18,0,3,.42),transparent 22%,transparent 62%,rgba(18,0,3,.62)),
+  repeating-linear-gradient(90deg,rgba(18,0,3,.52) 0,rgba(18,0,3,.1) 1.7%,rgba(255,170,150,.14) 3.5%,rgba(255,110,110,.12) 4.3%,rgba(18,0,3,.14) 5.7%,rgba(18,0,3,.52) 7.4%),
+  linear-gradient(180deg,#A30E23,#7C0C1E 50%,#3A0610)}
+/* The braid shows on the edges as the curtains part; while they are closed it would run behind the words. */
+.gala .loader-curtain:before{content:'';position:absolute;z-index:1;top:0;bottom:0;width:10px;opacity:0;transition:opacity .18s ease;background:repeating-linear-gradient(180deg,rgba(90,50,0,.55) 0 1px,transparent 1px 5px),linear-gradient(90deg,#A66D18,#FCE6A4 45%,#C08423)}
+.gala .loader-curtain-left:before{right:0}.gala .loader-curtain-right:before{left:0}
+.gala .loader-valance{background:var(--folds),linear-gradient(180deg,#4A0812,#8E0E20)}
+.gala .loader-valance:after{height:5px;background:var(--foil)}
+.cinema-loader[data-phase="opening"] .loader-curtain:before{opacity:1}
+.anniv-stage{position:absolute;inset:0;display:grid;align-content:center;align-content:safe center;justify-items:center;gap:clamp(14px,2.6vh,26px);padding:clamp(66px,12vh,112px) 24px 28px;overflow:hidden auto;text-align:center;outline:0;transition:opacity .34s ease,transform .7s var(--ease);scrollbar-width:none}
+.anniv-stage-mark{width:clamp(164px,min(66vw,36vh),384px);filter:drop-shadow(0 26px 30px rgba(10,0,2,.6))}
+/* Two searchlights cross behind the emblem, as outside a premiere. */
+.anniv-beam{position:absolute;z-index:-1;left:4%;bottom:-14%;width:48vh;height:128vh;margin-left:-24vh;transform-origin:50% 100%;transform:rotate(21deg);background:conic-gradient(from -10deg at 50% 100%,transparent 0deg,rgba(255,236,180,.4) 10deg,transparent 20deg);-webkit-mask-image:linear-gradient(0deg,#000,rgba(0,0,0,.4) 55%,transparent 92%);mask-image:linear-gradient(0deg,#000,rgba(0,0,0,.4) 55%,transparent 92%);pointer-events:none}
+.anniv-beam.right{left:auto;right:4%;margin:0 -24vh 0 0;transform:rotate(-21deg)}
+.anniv-below{display:grid;justify-items:center;width:100%}
+.anniv-below>*{grid-area:1/1}
+.anniv-wait{align-self:start;display:flex;flex-direction:column;align-items:center;padding-top:6px;transition:opacity .2s ease}
+.gala .anniv-wait .loader-track>span{background:var(--foil)}
+.anniv-words{display:flex;flex-direction:column;align-items:center;max-width:620px}
+.anniv-bengali{font:700 clamp(17px,min(6.3vw,3.5vh),32px)/1.35 var(--bengali);padding:.06em .1em;background:var(--foil-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.anniv-words h2{margin-top:4px;color:var(--ivory);font-size:clamp(31px,min(9.2vw,6.2vh),58px);line-height:1.05}
+.anniv-words h2 em{background:var(--foil-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.anniv-text{max-width:460px;margin-top:clamp(10px,1.8vh,16px);font-size:clamp(14.5px,2vh,17px);line-height:1.55;color:rgba(255,240,214,.9);text-wrap:balance}
+.anniv-button{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:12px;min-height:56px;margin-top:clamp(16px,3vh,28px);padding:0 30px;border:0;border-radius:999px;background:var(--foil);color:var(--on-gold);font-size:16px;font-weight:800;letter-spacing:-.01em;box-shadow:0 0 0 1px rgba(255,246,214,.5),0 0 0 6px rgba(243,204,114,.16),0 22px 40px -16px rgba(0,0,0,.8);transition:transform .25s var(--ease),box-shadow .3s ease}
+.anniv-button:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,246,214,.7),0 0 0 8px rgba(243,204,114,.24),0 28px 46px -16px rgba(0,0,0,.85)}
+.anniv-button:active{transform:scale(.97)}
+.anniv-button:focus-visible{outline:3px solid #FFF6D6}
+.anniv-button svg{transition:transform .25s var(--ease)}
+.anniv-button:hover svg{transform:translateX(4px)}
+/* The first load may turn out to be the welcome, so its room is kept and the emblem never jumps. */
+.anniv-stage:not([data-scene="welcome"]) .anniv-words{visibility:hidden}
+.cinema-loader[data-intro="false"] .anniv-stage:is([data-scene="wait"],[data-scene="farewell"]) .anniv-words{display:none}
+.anniv-stage:is([data-scene="welcome"],[data-scene="soon"]) .anniv-wait{opacity:0;visibility:hidden}
+.cinema-loader[data-phase="opening"] .anniv-stage{opacity:0;transform:scale(1.07)}
+.gala .loader-skip{border-color:var(--gilt-line);background:rgba(18,0,3,.34);color:var(--ivory)}
+.gala .loader-skip:hover{background:var(--foil);color:var(--on-gold)}
+@media(max-height:540px) and (min-width:560px){
+ .anniv-stage{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:30px;padding:58px 34px 16px;text-align:left}
+ .anniv-stage-mark{width:min(34vw,62vh)}
+ .anniv-below,.anniv-words{justify-items:start;align-items:flex-start}
+ .anniv-wait{align-self:center;align-items:flex-start}
+}
+
+/* Gold leaf, the midnight note and an admin's preview bar. These also show over the usual look. */
+.anniv-leaf{position:fixed;inset:0;z-index:1001;width:100%;height:100%;pointer-events:none}
+.anniv-note{position:fixed;z-index:70;left:50%;top:118px;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);padding:10px 10px 10px 12px;border-radius:20px;border:1px solid rgba(243,204,114,.55);background:linear-gradient(135deg,#7C0C1E,#3A0610);color:#FFF6E0;box-shadow:0 30px 60px -24px rgba(20,0,4,.8);transform:translateX(-50%)}
+.anniv-note .anniv-mark{width:66px;flex-shrink:0}
+.anniv-note b{display:block;font:700 17px/1.4 var(--bengali);color:#F3CC72}
+.anniv-note p span{font-size:14px;font-weight:600}
+.anniv-note button{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border:0;border-radius:50%;background:rgba(255,240,214,.1);color:inherit}
+.anniv-preview{position:fixed;z-index:1100;left:50%;bottom:18px;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 20px);padding:5px 6px 5px 16px;border-radius:999px;border:1px solid rgba(243,204,114,.5);background:#120205;color:#FFF0D2;font-size:13px;white-space:nowrap;box-shadow:0 18px 40px -16px rgba(0,0,0,.7);transform:translateX(-50%)}
+.anniv-preview svg{color:#F3CC72;flex-shrink:0}
+.anniv-preview time{font-weight:800;font-variant-numeric:tabular-nums;color:#F3CC72}
+.anniv-preview a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(255,240,214,.14);font-weight:700}
+.anniv-preview a:hover{background:#F3CC72;color:#3A0610}
+
+/* Smaller screens ========================================================== */
+@media(max-width:1180px) and (min-width:1101px){.gala .brand-eighty{display:none}}
+@media(max-width:1100px){
+ .gala .mobile-nav{border-color:rgba(196,134,40,.4)}
+ .gala .hero{--sun-x:50%;--sun-y:150px;background:radial-gradient(120% 620px at 50% 170px,#B3152C 0%,#7C0C1E 36%,#4A0812 70%,#2A0509 100%)}
+ .gala .hero-orb.one{left:50%;margin-left:-35vw;top:-160px}
+ .anniv-hero-mark{align-self:center;width:min(64vw,270px);margin:0 0 14px}
+ .gala .hero-accent{justify-content:center;text-align:center}
+ .gala .hero-accent>span{display:none}
+ .gala :is(.hero h1,.hero-lede){align-self:center;text-align:center}
+ .gala .hero-steps{justify-content:center}
+ .gala .hero-chosen{max-width:none}
+}
+@media(max-width:650px){
+ .gala .brand{gap:9px}
+ .brand-eighty{gap:4px;padding-left:9px;font-size:7px}
+ .brand-eighty i{width:38px;height:18.6px}
+ .gala .header-bar:after{height:19px;background-size:39px 19px;background-image:radial-gradient(22px 18px at 50% 0,#5C0A17 0 78%,#E7B24A 83% 96%,transparent 98%)}
+ .gala .hero{padding:36px 0 48px}
+ .gala .hero h1{font-size:clamp(34px,11.4vw,58px)}
+ .gala .hero-accent.bengali{font-size:clamp(20px,6.6vw,32px);margin-bottom:6px}
+ .gala .hero-steps{margin-top:20px}
+ .gala .hero-card:before{inset:-4px;padding:4px;border-radius:32px}
+ .anniv-story{padding-top:92px;padding-bottom:calc(40px + clamp(44px,6.5vw,96px))}
+ .anniv-story-head{flex-direction:column;align-items:flex-start;gap:14px;margin-bottom:24px}
+ .anniv-film{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(74vw,300px);width:100%;padding:44px 16px;border-radius:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}
+ .anniv-film::-webkit-scrollbar{display:none}
+ .anniv-film>li{scroll-snap-align:start}
+ .anniv-frame>b{font-size:44px}
+ .gala .page-heading{padding-top:50px}
+ .gala .page-heading h1{max-width:none}
+ .gala .page-heading-decor:after{right:-26px;top:32%;width:190px;opacity:.26}
+ .gala .page-heading-decor:before{width:900px;height:900px;margin:-450px 0 0 -450px}
+ .gala .bottom-nav{background:var(--folds),linear-gradient(180deg,#7C0C1E,#4A0812);border-color:var(--gilt-line);-webkit-backdrop-filter:none;backdrop-filter:none}
+ .gala .bottom-nav :is(a,button){color:rgba(255,240,214,.84)}
+ .gala .bottom-nav :is(a[aria-current="page"],button[aria-expanded="true"]){color:var(--gilt);background:rgba(243,204,114,.14)}
+ .gala .bottom-nav .bottom-book{color:var(--gilt)}
+ .gala .bottom-book-ring{background:var(--foil);color:var(--on-gold);border-color:#5C0A17;box-shadow:0 0 0 2px rgba(243,204,114,.55),0 12px 24px -8px rgba(18,0,3,.8)}
+ .anniv-stage{padding-inline:20px}
+ .anniv-note{top:96px}
+ .anniv-note b{font-size:15px}
+}
+@media(max-width:650px){.anniv-preview{bottom:calc(86px + env(safe-area-inset-bottom));font-size:12px;padding-left:12px}.anniv-preview .wide{display:none}}
+/* Over a closed curtain on a small screen it moves up, clear of the welcome's button. */
+@media(max-width:650px),(max-height:540px){.cinema-loader~.anniv-preview{top:calc(6px + env(safe-area-inset-top));bottom:auto}}
+
+/* Movement. Without it every piece above is already complete and still. */
+@media(prefers-reduced-motion:no-preference){
+ .anniv-mark-bulbs{animation:anniv-bulb 1.3s steps(1) infinite}
+ .anniv-mark-bulbs.late{animation-delay:-.65s}
+ .anniv-mark-rays{transform-origin:220px 286px;animation:ring-turn 70s linear infinite}
+ .anniv-mark[data-draw] :is(.anniv-mark-face,.anniv-mark-shade){animation:cinema-backdrop-enter .8s ease 1.35s both}
+ .anniv-mark[data-draw] .anniv-mark-thread path{stroke-dasharray:1;animation:anniv-thread 1.5s cubic-bezier(.5,0,.3,1) .2s both,anniv-gone .7s ease 1.9s forwards}
+ .anniv-mark[data-draw] .anniv-mark-thread path+path{animation-delay:.42s,1.9s}
+ .anniv-beam{animation:anniv-sweep 6.5s ease-in-out infinite alternate}
+ .anniv-beam.right{animation-name:anniv-sweep-back}
+ .cinema-loader[data-intro="false"] .anniv-stage{animation:cinema-backdrop-enter 260ms ease 240ms both}
+ .cinema-loader[data-intro="false"] .anniv-stage:is([data-scene="soon"],[data-scene="welcome"],[data-scene="farewell"]){animation-delay:390ms}
+ .cinema-loader[data-phase="opening"] .anniv-stage{animation:none}
+ .anniv-stage[data-scene="welcome"] .anniv-words>*{animation:anniv-rise .8s var(--ease) .35s both}
+ .anniv-stage[data-scene="welcome"] .anniv-words>:nth-child(2){animation-delay:.48s}
+ .anniv-stage[data-scene="welcome"] .anniv-words>:nth-child(3){animation-delay:.62s}
+ .anniv-stage[data-scene="welcome"] .anniv-words>:nth-child(4){animation-delay:.78s}
+ .anniv-button:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%);transform:translateX(-110%);animation:anniv-shine 4.6s ease-in-out 1.8s infinite;pointer-events:none}
+ .anniv-note{animation:anniv-note .5s var(--ease)}
+ .gala .ribbon-gold{animation:sun-shift 9s ease-in-out infinite alternate}
+}
+@media(prefers-reduced-motion:no-preference) and (min-width:1101px){.gala .hero-decor:before{animation:ring-turn 260s linear infinite}}
+@keyframes anniv-bulb{0%,100%{opacity:1}50%{opacity:.28}}
+@keyframes anniv-thread{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes anniv-gone{to{opacity:0}}
+@keyframes anniv-sweep{from{transform:rotate(27deg)}to{transform:rotate(9deg)}}
+@keyframes anniv-sweep-back{from{transform:rotate(-9deg)}to{transform:rotate(-27deg)}}
+@keyframes anniv-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes anniv-shine{0%,58%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+@keyframes anniv-pulse{0%{box-shadow:0 0 0 0 rgba(243,204,114,.5)}70%,100%{box-shadow:0 0 0 11px rgba(243,204,114,0)}}
+@keyframes anniv-note{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translateX(-50%)}}

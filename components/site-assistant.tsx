@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import DistrictLink from './district-link';
+import {useAnniversary} from './anniversary';
 import {cinemaPreferenceKey} from '@/lib/cinema-location';
 const LOGO_DARK='/images/udayancinema-logo.png';
 
@@ -40,9 +41,10 @@ type VLang='en'|'bn'|'hi';
 type Live={films:string[];example:{film:string;town:string}|null;en:string[];bn:string[];hi?:string[]};
 // Universal examples (no film named), so no title is singled out.
 const example=(lang:VLang,_live?:Live|null)=>lang==='bn'?'“কাল সন্ধ্যায় আমার কাছে কী শো আছে”':lang==='hi'?'“कल शाम मेरे पास कौन-से शो हैं”':'“tomorrow evening shows near me”';
-const welcomeOf=(lang:VLang,live:Live|null=null):Message=>{const ex=example(lang,live);
+const welcomeOf=(lang:VLang,live:Live|null=null,party=false):Message=>{const ex=example(lang,live);
+ const eighty=!party?'':lang==='bn'?'উদয়নের ৮০ বছরে স্বাগতম! ':lang==='hi'?'उदयन की 80वीं सालगिरह पर आपका स्वागत है! ':'Welcome to Udayan’s 80th anniversary! ';
  const content=lang==='bn'?'নমস্কার! কোন ছবি দেখতে চান? শো, পার্কিং বা ডিপিডি ক্যাফে সম্পর্কে জিজ্ঞেস করুন।':lang==='hi'?'नमस्ते! कौन-सी फ़िल्म देखना चाहेंगे? शो, पार्किंग या डीपीडी कैफ़े के बारे में पूछिए।':'What would you like to see? Find a show at either Udayan cinema, or ask about parking, DPD Café and your visit.';
- return {id:0,role:'assistant',content,related:live?(lang==='hi'?live.hi||live.en:lang==='bn'?live.bn:live.en):T[lang==='bn'?'bn':'en'].starters.slice(1)}};
+ return {id:0,role:'assistant',content:eighty+content,related:live?(lang==='hi'?live.hi||live.en:lang==='bn'?live.bn:live.en):T[lang==='bn'?'bn':'en'].starters.slice(1)}};
 /** The voice language: what the microphone listens for and the language replies come in. */
 const VOICE:Record<VLang,{rec:string;tag:string;name:string;label:string;listening:string;thinking:string;speaking:string;tryLead:string;place:(film?:string)=>string;picked:string}>={
  en:{rec:'en-IN',tag:'EN',name:'English',label:'Language',listening:'Listening… speak now',thinking:'Finding your show…',speaking:'Speaking…',tryLead:'Try:',place:()=>'Ask Udayan…',picked:'Voice set to English. Hindi and Bengali typed in English letters work too.'},
@@ -86,6 +88,7 @@ function ShowResult({s,bn,onLeave}:{s:ShowCard;bn:boolean;onLeave:()=>void}){
 }
 
 export default function SiteAssistant(){
+ const {on:party}=useAnniversary();
  const [open,setOpen]=useState(false),[bn,setBn]=useState(false),[vlang,setVlang]=useState<VLang>('en'),[messages,setMessages]=useState<Message[]>([welcomeOf('en')]),[draft,setDraft]=useState(''),[typing,setTyping]=useState(false),[revealed,setRevealed]=useState<Set<number>>(new Set([0]));
  const [voice,setVoice]=useState<'idle'|'listening'|'thinking'|'speaking'>('idle'),[notice,setNotice]=useState(''),[perm,setPerm]=useState<null|'ask'|'denied'|'insecure'|'unsupported'|'dictation'>(null);
  const listening=voice==='listening';const orb=useRef<HTMLButtonElement>(null);const meter=useRef<{stream:MediaStream;ctx:AudioContext;raf:number}|null>(null);const fake=useRef<{level:number;raf:number}|null>(null);const [live,setLive]=useState<Live|null>(null);
@@ -99,7 +102,7 @@ export default function SiteAssistant(){
   if(matchMedia('(pointer: fine)').matches)inputRef.current?.focus();const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(false);launcherRef.current?.focus()}};document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key)},[open]);
  useEffect(()=>{const toggle=()=>setOpen(o=>!o),close=()=>setOpen(false);window.addEventListener('udayan:assistant',toggle);window.addEventListener('udayan:assistant-close',close);return()=>{window.removeEventListener('udayan:assistant',toggle);window.removeEventListener('udayan:assistant-close',close)}},[]);
  useEffect(()=>{if(!open||live)return;fetch('/api/assistant').then(r=>r.ok?r.json():null).then((d:Live|null)=>{if(d&&Array.isArray(d.films))setLive(d)}).catch(()=>{})},[open,live]);
- useEffect(()=>{setMessages(m=>m.map(x=>x.id===0?welcomeOf(vlang,live):x))},[live,vlang]);
+ useEffect(()=>{setMessages(m=>m.map(x=>x.id===0?welcomeOf(vlang,live,party):x))},[live,vlang,party]);
  const pathname=usePathname();
  useEffect(()=>{setOpen(false)},[pathname]);
  useEffect(()=>{window.dispatchEvent(new CustomEvent('udayan:assistant-state',{detail:open}));document.documentElement.classList.toggle('assistant-open',open);if(!open){dropNow.current();stopMeter();setVoice('idle')}},[open]);// eslint-disable-line react-hooks/exhaustive-deps
@@ -197,7 +200,7 @@ export default function SiteAssistant(){
  }
  const cancelVoice=()=>{dropNow.current();stopMeter();setVoice('idle');setDraft('');inputRef.current?.focus()};
  const platform:'desktop'|'safari'|'ios'|'android'=typeof navigator==='undefined'?'desktop':/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios':/Android/.test(navigator.userAgent)?'android':/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg/.test(navigator.userAgent)?'safari':'desktop';
- function reset(){dropNow.current();stopMeter();setVoice('idle');setPerm(null);agentState.current={};coords.current=null;setMessages([welcomeOf(vlang)]);setRevealed(new Set([0]));try{sessionStorage.removeItem(storageKey)}catch{}inputRef.current?.focus()}
+ function reset(){dropNow.current();stopMeter();setVoice('idle');setPerm(null);agentState.current={};coords.current=null;setMessages([welcomeOf(vlang,live,party)]);setRevealed(new Set([0]));try{sessionStorage.removeItem(storageKey)}catch{}inputRef.current?.focus()}
  /** Voice language: what the mic listens for and the reply language. Remembered on this device. */
  function pickLang(l:VLang){if(l===vlang)return;dropNow.current();stopMeter();setVoice('idle');setVlang(l);setNotice(VOICE[l].picked);try{localStorage.setItem('udayan-assistant-lang',l)}catch{}}
  const leave=()=>{if(matchMedia('(max-width: 650px)').matches)setOpen(false)};

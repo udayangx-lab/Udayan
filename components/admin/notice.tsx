@@ -7,6 +7,9 @@ const messages: Record<string, string> = {
   duplicated: 'Copy created as a draft. Give it its own title and focus keyword.', 'redirect-added': 'Redirect saved. It works straight away.',
   'redirect-deleted': 'Redirect removed.', 'log-cleared': '404 log cleared.', 'seo-saved': 'SEO settings saved. Google sees them on its next visit.',
   'app-saved': 'App changes saved. Phones pick them up the next time the app opens.', 'app-sent': 'Notification sent.', 'app-user': 'Account updated.', 'app-password': 'Password changed. They need to sign in again.',
+  'anniversary-off': 'The anniversary theme is off. New visitors see the usual website now, and pages already open change within a minute.',
+  'anniversary-schedule': 'The timer is set. The theme will start and end by itself.', 'anniversary-on': 'The anniversary is on for everyone. Pages already open change within a minute.',
+  'anniversary-words': 'Words saved. They show wherever the theme is on.', 'anniversary-testers': 'Saved. Close and reopen the app on those phones to see the anniversary.', 'anniversary-no-testers': 'The app test has ended.', 'anniversary-rehearsal': 'The rehearsal is set. Open the app on that phone now and keep it open.',
   mailer: 'Gmail accepted the address and app password. Enquiries will be emailed from it.', sarvam: 'Sarvam accepted the key. The blog now uses a Sarvam voice, and every post is being re-recorded (a few minutes in all). Listen to the samples to pick another.', 'sarvam-removed': 'Sarvam key removed.', 'mailer-removed': 'Gmail sending removed. Enquiries are still saved here.',
 };
 

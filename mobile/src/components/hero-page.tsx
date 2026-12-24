@@ -5,14 +5,15 @@ import type {ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
 import Animated, {Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {gutter, rubyGrad} from '@/lib/theme';
+import {useDye} from '@/lib/party';
+import {gutter} from '@/lib/theme';
 import {StageEdge} from './stage';
 import {Photo, RoundButton, T} from './ui';
 
 /** Over a tall photo there is only a back button; once the photo has scrolled away it becomes a ruby bar with the page's name. */
 export function PhotoBar({y, height, title}: {y: SharedValue<number>; height: number; title: string}) {
-  const {top} = useSafeAreaInsets(), end = height - top - 90, shown = useAnimatedStyle(() => ({opacity: interpolate(y.value, [end - 40, end], [0, 1], Extrapolation.CLAMP)}));
-  return <><Animated.View style={[{position: 'absolute', top: 0, left: 0, right: 0, height: top + 62, pointerEvents: 'none'}, shown]}><LinearGradient colors={rubyGrad} start={{x: 0, y: 0}} end={{x: .9, y: 1}} style={StyleSheet.absoluteFill}/></Animated.View>
+  const {top} = useSafeAreaInsets(), {bar} = useDye(), end = height - top - 90, shown = useAnimatedStyle(() => ({opacity: interpolate(y.value, [end - 40, end], [0, 1], Extrapolation.CLAMP)}));
+  return <><Animated.View style={[{position: 'absolute', top: 0, left: 0, right: 0, height: top + 62, pointerEvents: 'none'}, shown]}><LinearGradient colors={bar} start={{x: 0, y: 0}} end={{x: .9, y: 1}} style={StyleSheet.absoluteFill}/></Animated.View>
     <View style={{position: 'absolute', top: top + 8, left: gutter, right: gutter, flexDirection: 'row', alignItems: 'center', gap: 12, pointerEvents: 'box-none'}}><RoundButton icon={ArrowLeft} label="Back" glass onPress={() => router.canGoBack() ? router.back() : router.replace('/')}/><Animated.View style={[{flex: 1, pointerEvents: 'none'}, shown]}><T as="h3" color="#fff" numberOfLines={1}>{title}</T></Animated.View></View></>;
 }
 export function usePhotoScroll() {const y = useSharedValue(0), onScroll = useAnimatedScrollHandler(event => {y.value = event.contentOffset.y;}); return {y, onScroll};}

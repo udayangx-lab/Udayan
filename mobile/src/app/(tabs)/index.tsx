@@ -7,9 +7,12 @@ import {useCallback, useEffect, useMemo, useState} from 'react';
 import {RefreshControl, StyleSheet, Text, View} from 'react-native';
 import Animated, {Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue} from 'react-native-reanimated';
 import {Valance} from '@/art/curtains';
+import {Badge} from '@/art/eighty';
 import {StageBackdrop} from '@/art/stage-light';
 import {NextUp, openFilm, SoonCard, TimeTicket} from '@/components/films';
 import {useBooking} from '@/components/booking';
+import {EightyStory} from '@/components/eighty-story';
+import {fitted, gilt, Greeting} from '@/components/gala';
 import {LegacyCard, legacyText} from '@/components/legacy-card';
 import {ExitDialog, NowShowingPopup} from '@/components/popups';
 import {SnapCarousel} from '@/components/snap-carousel';
@@ -20,6 +23,7 @@ import {Button, Empty, Photo, Press, SectionHead, Skeleton, SunText, T} from '@/
 import {api, asset, type Film, type PostCard} from '@/lib/api';
 import {filmsAt, soonFilms, useApp} from '@/lib/app-state';
 import {useBack, useFromTop} from '@/lib/back';
+import {useParty} from '@/lib/party';
 import {dayName, greeting, runtime} from '@/lib/dates';
 import {follow} from '@/lib/links';
 import {load, save} from '@/lib/storage';
@@ -43,7 +47,7 @@ const Tool = ({label, onPress, children, badge}: {label: string; onPress: () => 
 /** The popup belongs to opening the app, not to coming back to this tab. */
 let greeted = false;
 export default function Home() {
-  const app = useApp(), {start, listings, cinema, offline, user, chooseCinema, opened} = app, {width} = useScreen(), {top} = useInsets(), book = useBooking(), focused = useIsFocused();
+  const app = useApp(), {start, listings, cinema, offline, user, chooseCinema, opened} = app, {on, due, words, act, welcomed} = useParty(), {width} = useScreen(), {top} = useInsets(), book = useBooking(), focused = useIsFocused();
   const [posts, setPosts] = useState<PostCard[]>([]), [pulling, setPulling] = useState(false), [page, setPage] = useState(0), [stage, setStage] = useState(0), [popup, setPopup] = useState(false), [exit, setExit] = useState(false), page_ = useFromTop(), top_ = useGlide(page_), x = useSharedValue(0), y = useSharedValue(0);
   const films = useMemo(() => filmsAt(listings, cinema?.id), [cinema?.id, listings]), soon = useMemo(() => soonFilms(listings), [listings]);
   const getPosts = useCallback(async () => {try {const result = await api<{posts: PostCard[]}>('/posts'); setPosts(result.posts); void save('posts', result.posts);} catch {const kept = await load<PostCard[]>('posts'); if (kept) setPosts(kept);}}, []);
@@ -57,14 +61,20 @@ export default function Home() {
   // Back on this screen: to the top first, then a question before leaving. Every other tab comes back here by itself.
   useBack(() => {if (popup) {setPopup(false); return true;} if (exit) {setExit(false); return true;} if (y.value > 60) top_.go(y.value, 0); else setExit(true); return true;});
   // The films now showing, once each time the app is opened.
-  useEffect(() => {if (!greeted && opened && focused && films.length && start?.settings.home.popup !== false) {const wait = setTimeout(() => {greeted = true; setPopup(true);}, 500); return () => clearTimeout(wait);}}, [films.length, focused, opened, start]);
+  useEffect(() => {
+    if (greeted || !opened || act || !focused || !films.length || start?.settings.home.popup === false) return;
+    // Someone who has just had the anniversary's welcome isn't stopped a second time.
+    if (welcomed) {greeted = true; return;}
+    const wait = setTimeout(() => {greeted = true; setPopup(true);}, 500); return () => clearTimeout(wait);
+  }, [act, films.length, focused, opened, start, welcomed]);
   if (!start || !cinema) return null;
+  const eighty = words.heroHeading.replace(/\n/g, ' '), large = fitted(eighty, 23, width - gutter * 2);
   const {home} = start.settings, legacy = home.legacy || legacyText, day = film?.shows[0]?.date, shows = film?.shows.filter(show => show.date === day).slice(0, 3) || [], other = start.cinemas.find(item => item.id !== cinema.id), rating = film?.ratings?.[0];
-  return <View style={{flex: 1, backgroundColor: '#fff'}}><View style={{position: 'absolute', top: 0, left: 0, right: 0, height: 420, backgroundColor: '#7D0A1B'}}/>
-    {popup && films.length > 0 && <NowShowingPopup films={films} cinema={cinema} onClose={() => setPopup(false)}/>}{exit && <ExitDialog onStay={() => setExit(false)}/>}
+  return <View style={{flex: 1, backgroundColor: '#fff'}}><View style={{position: 'absolute', top: 0, left: 0, right: 0, height: 420, backgroundColor: on ? '#3A0610' : '#7D0A1B'}}/>
+    {popup && films.length > 0 && <NowShowingPopup films={films} cinema={cinema} away={due !== on} onClose={() => setPopup(false)}/>}{exit && <ExitDialog onStay={() => setExit(false)}/>}
     <Animated.ScrollView ref={page_ as never} onScroll={scroll} onScrollBeginDrag={top_.stop} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: tabBarSpace, backgroundColor: '#fff'}} refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} tintColor={c.sun} colors={[c.red]} progressViewOffset={bar + 40}/>}>
       <View onLayout={event => setStage(event.nativeEvent.layout.height)}>{stage > 0 && <StageBackdrop width={width} height={stage} focus={bar + 106 + poster * .73} mood={film?.cover || film?.poster}/>}
-        <View style={{paddingTop: bar + 42, paddingHorizontal: gutter, alignItems: 'center'}}><Text maxFontSizeMultiplier={1.2} style={{fontFamily: font.bengali, fontSize: 25, lineHeight: 36, color: '#FFE08A'}}>{greeting()}{user ? `, ${user.name.split(' ')[0]}` : ''}</Text><T as="small" color="rgba(255,255,255,.88)">What are we watching?</T></View>
+        <View style={{paddingTop: bar + 42, paddingHorizontal: gutter, alignItems: 'center'}}>{on ? <><Greeting text={words.bengali} size={fitted(words.bengali, 22, width - gutter * 2)}/><T as="h2" color="#fff" center maxFontSizeMultiplier={1.15} style={{fontSize: large, lineHeight: large * 1.3}}>{gilt(eighty)}</T></> : <><Text maxFontSizeMultiplier={1.2} style={{fontFamily: font.bengali, fontSize: 25, lineHeight: 36, color: '#FFE08A'}}>{greeting()}{user ? `, ${user.name.split(' ')[0]}` : ''}</Text><T as="small" color="rgba(255,255,255,.88)">What are we watching?</T></>}</View>
         <View style={{paddingTop: 12, minHeight: 200}}>
           {films.length ? <>
             <SnapCarousel key={cinema.id} items={films} step={step} width={width} x={x} onPage={setPage} keyOf={item => item.id} render={(item, index) => <Poster film={item} index={index} x={x} step={step} width={poster}/>}/>
@@ -76,12 +86,13 @@ export default function Home() {
               <View style={{flexDirection: 'row', gap: 10, marginTop: 14, alignSelf: 'stretch', paddingHorizontal: 6}}><Button label="Book tickets" kind="gold" icon={Ticket} onPress={() => openFilm(film.id)} style={{flex: 1}}/>{film.trailer ? <Press onPress={() => follow(film.trailer!, film.title)} accessibilityLabel={`Watch the trailer of ${film.title}`} scale={.92} style={s.play}><Play size={20} color="#fff" fill="#fff"/></Press> : null}</View></View></>
           : listings ? <View style={{paddingHorizontal: gutter + 10, paddingVertical: 60, alignItems: 'center', gap: 10}}><T as="h1" color="#fff" center>The screens are resting.</T><T color={c.onDarkSoft} center>No shows are listed at {cinema.name} right now.</T>{other && filmsAt(listings, other.id).length > 0 && <Button label={`See ${other.name}`} kind="gold" onPress={() => chooseCinema(other.id)} style={{marginTop: 12}}/>}</View>
           : <View style={{alignItems: 'center', gap: 20}}><Skeleton style={{width: poster, height: poster * 1.46, borderRadius: 30, backgroundColor: '#5A2830'}}/><Skeleton style={{width: 200, height: 28, backgroundColor: '#5A2830'}}/></View>}
-        </View><View style={{height: 30}}/><StageEdge/></View>
-      <View style={{gap: 52, paddingTop: 22}}>
+        </View><View style={{height: on ? 18 : 30}}/>{!on && <StageEdge/>}</View>
+      <View style={{gap: 52, paddingTop: on ? 0 : 22}}>
+        {on && <EightyStory timeline={start.about.timeline}/>}
         {(home.announcement || offline) && <View style={{paddingHorizontal: gutter, gap: 10}}>{offline && <View style={s.note}><WifiOff size={18} color={c.text}/><T as="small" color={c.text} style={{flex: 1}}>You’re offline. These are the last showtimes we saved.</T></View>}{home.announcement ? <View style={s.note}><Megaphone size={18} color={c.redDeep}/><T as="small" style={{flex: 1}}>{home.announcement}</T></View> : null}</View>}
         {films.length > 0 && <View style={{marginBottom: -14}}><SectionHead title="Up next" action="See all" onPress={() => router.push('/movies')}/><NextUp films={films} cinema={cinema}/></View>}
         {home.sections.experience && <Usp experience={start.experience} link/>}
-        {legacy.enabled && <LegacyCard {...legacy}/>}
+        {legacy.enabled && !on && <LegacyCard {...legacy}/>}
         {home.banner.enabled && <View style={{paddingHorizontal: gutter}}><Press onPress={() => follow(home.banner.link)} scale={.985} style={{borderRadius: radius.lg, overflow: 'hidden', minHeight: 190, justifyContent: 'flex-end'}}>{home.banner.image ? <Photo src={home.banner.image} style={StyleSheet.absoluteFill}/> : <LinearGradient colors={['#FF2D46', '#B00C22']} style={StyleSheet.absoluteFill}/>}<LinearGradient colors={['rgba(18,4,7,0)', 'rgba(18,4,7,.82)']} style={StyleSheet.absoluteFill}/><View style={{padding: 20, gap: 4}}><T as="h2" color="#fff">{home.banner.title}</T>{home.banner.text ? <T color="rgba(255,255,255,.9)">{home.banner.text}</T> : null}</View></Press></View>}
         {home.sections.comingSoon && soon.length > 0 && <View><SectionHead title="Coming soon" action="See all" onPress={() => router.push('/movies?tab=soon')}/><Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: gutter, gap: 16}}>{soon.slice(0, 10).map(item => <SoonCard key={item.id} film={item} width={158}/>)}</Animated.ScrollView></View>}
         {home.sections.cafe && <View><SectionHead title="DPD Lounge & Café" action="Visit" onPress={() => router.push('/cafe')}/><View style={{paddingHorizontal: gutter}}><Press onPress={() => router.push('/cafe')} scale={.985} accessibilityLabel="DPD Lounge and Café" style={{borderRadius: radius.lg, overflow: 'hidden', height: 232, justifyContent: 'flex-end'}}><Photo src={start.cafe.photos[0]?.src || start.cafe.image} alt="DPD Lounge & Café" style={StyleSheet.absoluteFill}/><LinearGradient colors={['rgba(18,4,7,0)', 'rgba(18,4,7,.86)']} locations={[.3, 1]} style={StyleSheet.absoluteFill}/><T as="h3" color="#fff" style={{padding: 20}}>A catch-up over coffee, a bite before the show.</T></Press></View></View>}
@@ -91,7 +102,7 @@ export default function Home() {
       </View>
     </Animated.ScrollView>
     <View style={{position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'box-none'}}><Animated.View style={[{position: 'absolute', top: 0, left: 0, transformOrigin: 'top', pointerEvents: 'none'}, drape]}><Valance solid={bar}/></Animated.View>
-      <View style={{paddingTop: top + 8, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10}}><Image source={require('../../../assets/logo.png')} style={{width: 60, height: 50}} contentFit="contain" accessibilityLabel="Udayan Cinema"/>
+      <View style={{paddingTop: top + 8, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10}}>{on ? <Badge width={62}/> : <Image source={require('../../../assets/logo.png')} style={{width: 60, height: 50}} contentFit="contain" accessibilityLabel="Udayan Cinema"/>}
         <Press onPress={() => router.push('/cinemas')} accessibilityLabel={`Your cinema is Udayan ${cinema.name}. Change cinema`} style={{flex: 1, paddingLeft: 4}}><T as="small" color="#FFE08A" style={{fontSize: 12, lineHeight: 16}}>Your cinema</T><View style={{flexDirection: 'row', alignItems: 'center', gap: 5}}><T as="h3" color="#fff" numberOfLines={1} maxFontSizeMultiplier={width < 380 ? 1 : 1.15} style={{fontSize: width < 380 ? 15.5 : 18.5}}>{cinema.name}</T><ChevronDown size={18} color="#FFE08A" strokeWidth={2.8}/></View></Press>
         <Tool label="Ask Udayan" onPress={() => router.push('/chat')}><MessageCircleMore size={21} color="#fff" strokeWidth={2.1}/></Tool>
         <Tool label="Your profile" badge onPress={() => router.push('/you')}>{user?.avatar ? <Image source={{uri: asset(user.avatar)}} style={{width: 42, height: 42, borderRadius: 21}} contentFit="cover"/> : <LinearGradient colors={goldGrad} style={{width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center'}}><T as="h3">{user?.name[0]?.toUpperCase() || 'U'}</T></LinearGradient>}</Tool></View></View></View>;

@@ -16,6 +16,7 @@ import HeaderMore from './header-more';
 import ShapeDivider from './shape-divider';
 import SiteAnalytics from './site-analytics';
 import CinemaScene from './cinema-scene';
+import {useAnniversary} from './anniversary';
 
 type CinemaState = {index: number; setIndex: (index: number) => void; status: LocationStatus; locate: () => void; position: Position | null};
 const CinemaContext = createContext<CinemaState>({index: 0, setIndex: () => {}, status: 'idle', locate: () => {}, position: null});
@@ -63,6 +64,7 @@ export default function SiteShell({content, children, extra = {more: [], footer:
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const {floating, showBackToTop} = useScrollControls();
+  const {on: anniversary, words} = useAnniversary();
   useEffect(() => setOpen(false), [pathname]);
   // The menu is a sheet over the page: lock scrolling behind it and let Escape close it.
   useEffect(() => {
@@ -75,11 +77,11 @@ export default function SiteShell({content, children, extra = {more: [], footer:
   return <SiteContentProvider content={content}><CinemaContext.Provider value={{index, setIndex, status, locate, position}}><LiveListingsProvider><MotionProvider>
     <SiteAnalytics/>
     <a className="skip-link" href="#main">Skip to content</a>
-    <div className="topbar"><div className="container"><span>{content.announcement}</span><span>{cinemas.map((c, i) => <span key={c.id}>{i > 0 && <i/>}{c.name}</span>)}</span></div></div>
+    <div className="topbar"><div className="container"><span>{anniversary && words.strip ? words.strip : content.announcement}</span><span>{cinemas.map((c, i) => <span key={c.id}>{i > 0 && <i/>}{c.name}</span>)}</span></div></div>
     <header className="header" data-floating={floating}>
       <div className="header-bar">
         <div className="container header-inner">
-          <Link href="/" aria-label="Udayan Cinema home" className="brand"><img src="/images/udayancinema-logo.png" alt="Udayan Cinema — entertaining since 1946" width="92" height="76"/></Link>
+          <Link href="/" aria-label="Udayan Cinema home" className="brand"><img src={anniversary ? '/images/udayan-logo-on-dark.webp' : '/images/udayancinema-logo.png'} alt="Udayan Cinema — entertaining since 1946" width="92" height="76"/>{anniversary && <span className="brand-eighty" aria-hidden="true"><i/>YEARS</span>}</Link>
           <nav className="desktop-nav" aria-label="Main navigation">{nav.map(n => <Link className={pathname === n.href ? 'active' : ''} key={n.href} href={n.href}>{n.label}</Link>)}<HeaderMore key={pathname} pathname={pathname} items={[...moreNav, ...extra.more]}/></nav>
           <div className="header-actions">
             <CinemaPicker key={pathname} index={index} onChange={setIndex} locationStatus={status} onLocate={locate}/>
@@ -93,7 +95,8 @@ export default function SiteShell({content, children, extra = {more: [], footer:
     <footer>
       <ShapeDivider shape="wave" side="top"/>
       <div className="container footer-cta">
-        <div><span className="eyebrow light">{content.footer.eyebrow}</span><h2>{content.footer.heading} <span>{content.footer.highlight}</span></h2><p>{content.footer.text}</p></div>
+        {anniversary ? <div><span className="eyebrow light">1946 – 2026</span><h2>Here’s to <span>the next eighty.</span></h2><p>Thank you for every first day, first show, and every Sunday in between.</p></div>
+          : <div><span className="eyebrow light">{content.footer.eyebrow}</span><h2>{content.footer.heading} <span>{content.footer.highlight}</span></h2><p>{content.footer.text}</p></div>}
         <div className="footer-cta-actions"><BookingLink className="button white"><Ticket size={17}/>Book tickets</BookingLink><Link className="button outline-light" href="/movies">Now showing<ArrowUpRight size={17}/></Link></div>
       </div>
       <div className="container footer-main">

@@ -5,6 +5,7 @@ import Animated, {Easing, FadeIn, FadeOut, SlideInDown, SlideOutDown} from 'reac
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import type {Cinema, Film, Show} from '@/lib/api';
 import {reminderLead, useApp} from '@/lib/app-state';
+import {useCovering} from '@/lib/cover';
 import {dayName, runtime} from '@/lib/dates';
 import {askExact, exactAllowed} from '@/lib/notify';
 import {c, font, gutter, lift, radius} from '@/lib/theme';
@@ -33,6 +34,7 @@ function Ticket({film, show, cinema, onClose}: Picked & {onClose: () => void}) {
   const [note, setNote] = useState<{text: string; tone: 'good' | 'bad' | 'plain'} | null>(null), [busy, setBusy] = useState(false), closing = useRef(false), [shown, setShown] = useState(true);
   const mine = reminders.find(item => item.key === `show:${show.id}`), set = !!mine, sent = !!mine?.alert && Date.parse(mine.alert.when) <= Date.now(); // sent: it has already gone off
   const [lead, setLead] = useState(() => reminderLead(show.at)), words = (minutes: number) => minutes === 60 ? 'an hour' : '15 minutes', [fix, setFix] = useState<{label: string; go: () => void} | null>(null);
+  useCovering();
   const close = () => {if (closing.current) return; closing.current = true; setShown(false); setTimeout(onClose, 220);};
   const book = async () => {setBusy(true); track('book', film.title); try {await openShow(show);} catch {setNote({text: 'District could not be opened. Please try again.', tone: 'bad'});} setBusy(false);};
   const remind = async () => {

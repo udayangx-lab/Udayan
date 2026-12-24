@@ -10,6 +10,11 @@ export const c = {
 export const redGrad = ['#FF2D46', '#E3122D', '#B00C22'] as const;
 /** The deep red of the nav bar, page headers and curtain. */
 export const rubyGrad = ['#D9132D', '#B00C22', '#8F0A1C'] as const;
+/** The top of a tab, under its curtain. */
+export const redTop = ['#7D0A1B', '#B00C22', '#D9132D'] as const;
+/** The 80th anniversary's own: deep velvet in place of ruby and red, and gold leaf. */
+export const velvetGrad = ['#5E0A18', '#3A0610', '#2A0509'] as const, galaTop = ['#2A0509', '#6E0A1A', '#8E1024'] as const;
+export const foilGrad = ['#A66D18', '#F3CC72', '#FFF6D6', '#E7B24A', '#C08423', '#FCE6A4', '#C48628'] as const;
 /** For the one most important button on a red background. */
 export const goldGrad = ['#FFE78F', '#FFC81E', '#F7A21B'] as const;
 export const sunGrad = ['#FFD23F', '#FFA41B', '#F4511E', '#E3122D'] as const;

@@ -3,7 +3,7 @@
     "name": "Udayan Cinema",
     "slug": "udayan-cinema",
     "scheme": "udayancinema",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
@@ -29,7 +29,7 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "predictiveBackGestureEnabled": false,
-      "versionCode": 6,
+      "versionCode": 7,
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM"
       ]

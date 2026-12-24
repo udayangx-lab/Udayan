@@ -16,10 +16,11 @@ import {filmsAt, findFilm, soonFilms, useApp} from '@/lib/app-state';
 import {daysUntil, runtime, shortDate} from '@/lib/dates';
 import {follow, restart} from '@/lib/links';
 import {useInsets, useScreen} from '@/lib/screen';
-import {c, gutter, lift, rubyGrad} from '@/lib/theme';
+import {c, gutter, lift} from '@/lib/theme';
+import {useDye} from '@/lib/party';
 
 export default function FilmScreen() {
-  const {id} = useLocalSearchParams<{id: string}>(), {listings, start, cinema: home, saved, toggleSaved, track} = useApp(), {top, bottom} = useInsets(), {width} = useScreen();
+  const {id} = useLocalSearchParams<{id: string}>(), {listings, start, cinema: home, saved, toggleSaved, track} = useApp(), {top, bottom} = useInsets(), {width} = useScreen(), dye = useDye();
   const {film: found, soon} = findFilm(listings, id), info = found || soon, y = useSharedValue(0), [titleEnd, setTitleEnd] = useState(420);
   const venues = useMemo(() => (start?.cinemas || []).map(cinema => ({cinema, film: filmsAt(listings, cinema.id).find(item => item.id === id)})).filter((item): item is {cinema: typeof item.cinema; film: Film} => Boolean(item.film)), [id, listings, start]);
   const [venue, setVenue] = useState(home?.id || ''), here = venues.find(item => item.cinema.id === venue) || venues[0], dates = [...new Set(here?.film.shows.map(show => show.date) || [])].sort();
@@ -69,7 +70,7 @@ export default function FilmScreen() {
         <MoreFilms films={others}/>
       </View>
     </Animated.ScrollView>
-    <Animated.View style={[{position: 'absolute', top: 0, left: 0, right: 0, height: top + 62, backgroundColor: c.redDeep, pointerEvents: 'none'}, barBack]}><LinearGradient colors={rubyGrad} start={{x: 0, y: 0}} end={{x: .9, y: 1}} style={StyleSheet.absoluteFill}/></Animated.View>
+    <Animated.View style={[{position: 'absolute', top: 0, left: 0, right: 0, height: top + 62, backgroundColor: c.redDeep, pointerEvents: 'none'}, barBack]}><LinearGradient colors={dye.bar} start={{x: 0, y: 0}} end={{x: .9, y: 1}} style={StyleSheet.absoluteFill}/></Animated.View>
     <View style={{position: 'absolute', top: top + 8, left: gutter, right: gutter, flexDirection: 'row', alignItems: 'center', gap: 10, pointerEvents: 'box-none'}}><RoundButton icon={ArrowLeft} label="Back" glass onPress={() => router.canGoBack() ? router.back() : router.replace('/')}/><Animated.View style={[{flex: 1, pointerEvents: 'none'}, bar]}><T as="h3" color="#fff" numberOfLines={1}>{info.title}</T></Animated.View>
       <RoundButton icon={Share2} label={`Share ${info.title}`} glass onPress={() => void Share.share({message: `${info.title} at Udayan Cinema: ${siteUrl}/movies`}).catch(() => {})}/><RoundButton icon={Heart} label={on ? 'Remove from saved' : 'Save film'} glass active={on} onPress={() => void store()}/></View>
   </View>;

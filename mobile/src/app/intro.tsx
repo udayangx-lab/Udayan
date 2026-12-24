@@ -24,7 +24,7 @@ const look = (index: number) => looks[index % looks.length];
 /** One full-screen colour with soft rings spreading from behind the picture. It fades into the next as you swipe. */
 function Backdrop({index, x, width, height, focus}: {index: number; x: SharedValue<number>; width: number; height: number; focus: number}) {
   const {glow, ring, ringOpacity} = look(index), style = useAnimatedStyle(() => ({opacity: index === 0 ? 1 : interpolate(x.value / width, [index - 1, index], [0, 1], Extrapolation.CLAMP)}));
-  return <Animated.View style={[StyleSheet.absoluteFill, style]}><Svg width={width} height={height}><Defs><RadialGradient id={`bg${index}`} gradientUnits="userSpaceOnUse" cx={width / 2} cy={focus} r={height * .78}><Stop offset="0" stopColor={glow[0]}/><Stop offset=".5" stopColor={glow[1]}/><Stop offset="1" stopColor={glow[2]}/></RadialGradient></Defs><Rect width={width} height={height} fill={`url(#bg${index})`}/>
+  return <Animated.View style={[StyleSheet.absoluteFill, style]}><Svg width={width} height={height}><Defs><RadialGradient id={`bg${index}`} gradientUnits="userSpaceOnUse" cx={width / 2} cy={focus} r={height * .78}><Stop offset="0" stopColor={glow[0]}/><Stop offset="0.5" stopColor={glow[1]}/><Stop offset="1" stopColor={glow[2]}/></RadialGradient></Defs><Rect width={width} height={height} fill={`url(#bg${index})`}/>
     {[[.52, 1], [.74, .7], [.98, .38], [1.24, .2]].map(([r, fade]) => <Circle key={r} cx={width / 2} cy={focus} r={width * r} fill="none" stroke={ring} strokeOpacity={ringOpacity * fade} strokeWidth={width * .055}/>)}</Svg></Animated.View>;
 }
 function Copy({index, x, width, title, text}: {index: number; x: SharedValue<number>; width: number; title: string; text: string}) {

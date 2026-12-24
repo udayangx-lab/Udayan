@@ -16,7 +16,7 @@ export function LegacyCard({number, heading, text, english}: typeof legacyText) 
     <LinearGradient colors={['#C40F27', '#8F0A1C', '#4A040F']} start={{x: 0, y: 0}} end={{x: 1, y: 1}} style={StyleSheet.absoluteFill}/><DoodleField items={scatter.card} color="#FFD34D" opacity={.2}/>
     <View style={s.frame}/><Corner at={{top: 10, left: 10}}/><Corner at={{top: 10, right: 10, transform: [{rotate: '90deg'}]}}/><Corner at={{bottom: 10, right: 10, transform: [{rotate: '180deg'}]}}/><Corner at={{bottom: 10, left: 10, transform: [{rotate: '270deg'}]}}/>
     <View style={{paddingHorizontal: 32, paddingTop: 30, paddingBottom: 32}}>
-      {number ? <Svg width={190} height={104} style={{marginLeft: -4}}><Defs><Fill id="eighty" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FFF3C4"/><Stop offset=".5" stopColor="#FFC81E"/><Stop offset="1" stopColor="#FF9A1A"/></Fill></Defs><SvgText x={0} y={86} fontFamily={font.bengali} fontSize={118} fill="url(#eighty)">{number}</SvgText></Svg> : null}
+      {number ? <Svg width={190} height={104} style={{marginLeft: -4}}><Defs><Fill id="eighty" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FFF3C4"/><Stop offset="0.5" stopColor="#FFC81E"/><Stop offset="1" stopColor="#FF9A1A"/></Fill></Defs><SvgText x={0} y={86} fontFamily={font.bengali} fontSize={118} fill="url(#eighty)">{number}</SvgText></Svg> : null}
       <Text maxFontSizeMultiplier={1.25} style={{fontFamily: font.bengali, fontSize: 30, lineHeight: 44, color: '#fff'}}>{heading}</Text>
       {text ? <Text maxFontSizeMultiplier={1.25} style={{fontFamily: font.bengaliText, fontSize: 17.5, lineHeight: 28, color: '#FFE9B0', marginTop: 2}}>{text}</Text> : null}
       <View style={{marginVertical: 14}}><Underline color="#FFC81E" width={86}/></View>

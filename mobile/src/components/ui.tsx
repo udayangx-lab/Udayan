@@ -9,8 +9,10 @@ import Animated, {cancelAnimation, Easing, FadeIn, useAnimatedStyle, useSharedVa
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg, {Circle, Defs, LinearGradient as SvgGradient, Stop, Text as SvgText} from 'react-native-svg';
 import {asset} from '@/lib/api';
+import {Numerals} from '@/art/eighty';
 import {useCalm} from '@/lib/motion';
-import {c, font, gutter, goldGrad, lift, radius, redGrad, rubyGrad, sunGrad, type, type TypeName} from '@/lib/theme';
+import {useDye} from '@/lib/party';
+import {c, foilGrad, font, gutter, goldGrad, lift, radius, redGrad, sunGrad, type, type TypeName} from '@/lib/theme';
 
 export const tap = () => {if (Platform.OS !== 'web') void Haptics.selectionAsync();};
 export const thud = () => {if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);};
@@ -72,7 +74,7 @@ export function Photo({src, alt = '', style, fit = 'cover', tint = '#EBE6E8'}: {
 /** Big years in the brand's sunrise colours, yellow into red. */
 export function SunText({children, size}: {children: string; size: number}) {
   const id = useId().replace(/\W/g, '');
-  return <View accessible accessibilityLabel={children} style={{marginLeft: -size * .04}}><Svg width={size * children.length * .64} height={size * .86}><Defs><SvgGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FFB700"/><Stop offset=".45" stopColor="#F4511E"/><Stop offset="1" stopColor="#C20D25"/></SvgGradient></Defs>
+  return <View accessible accessibilityLabel={children} style={{marginLeft: -size * .04}}><Svg width={size * children.length * .64} height={size * .86}><Defs><SvgGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FFB700"/><Stop offset="0.45" stopColor="#F4511E"/><Stop offset="1" stopColor="#C20D25"/></SvgGradient></Defs>
     <SvgText x={0} y={size * .78} fontFamily={font.heavy} fontSize={size} letterSpacing={-size * .055} fill={`url(#${id})`}>{children}</SvgText></Svg></View>;
 }
 export const SunLine = ({width = 44}: {width?: number}) => <LinearGradient colors={sunGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width, height: 5, borderRadius: 5}}/>;
@@ -86,9 +88,9 @@ export function SectionHead({title, action, onPress, dark}: {title: string; acti
 
 /** Inner pages: a ruby bar with a gold hem, a back button and the title. */
 export function Header({title, right}: {title: string; right?: ReactNode}) {
-  const {top} = useSafeAreaInsets();
-  return <View style={{zIndex: 2}}><LinearGradient colors={rubyGrad} start={{x: 0, y: 0}} end={{x: .9, y: 1}} style={{paddingTop: top + 8, paddingHorizontal: gutter, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 12}}>
-    <RoundButton icon={ArrowLeft} label="Back" glass onPress={() => router.canGoBack() ? router.back() : router.replace('/')}/><T as="h3" color="#fff" numberOfLines={1} style={{flex: 1}}>{title}</T>{right}</LinearGradient><LinearGradient colors={sunGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{height: 4}}/></View>;
+  const {top} = useSafeAreaInsets(), {on, bar} = useDye();
+  return <View style={{zIndex: 2}}><LinearGradient colors={bar} start={{x: 0, y: 0}} end={{x: .9, y: 1}} style={{paddingTop: top + 8, paddingHorizontal: gutter, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 12}}>
+    <RoundButton icon={ArrowLeft} label="Back" glass onPress={() => router.canGoBack() ? router.back() : router.replace('/')}/><T as="h3" color="#fff" numberOfLines={1} style={{flex: 1}}>{title}</T>{right ?? (on ? <View accessible accessibilityLabel="80 years"><Numerals width={50}/></View> : null)}</LinearGradient><LinearGradient colors={on ? foilGrad : sunGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{height: 4}}/></View>;
 }
 export function Field({label, error, hint, style, ...input}: {label: string; error?: string; hint?: string} & TextInputProps) {
   const [focus, setFocus] = useState(false);

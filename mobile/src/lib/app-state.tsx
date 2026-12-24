@@ -12,7 +12,7 @@ export function reminderLead(at: string, now = Date.now()) {const minutes = (Dat
 type Prefs = {introSeen: boolean; /** The permission screen has been shown. */ asked: boolean; welcomed: boolean; cinema: string; news: boolean; /** Animations, once someone has chosen; until then the usual. */ motion?: boolean};
 const firstPrefs: Prefs = {introSeen: false, asked: false, welcomed: false, cinema: '', news: false};
 type Value = {
-  ready: boolean; /** The opening animation has finished. */ opened: boolean; setOpened: (opened: boolean) => void; start: Start | null; listings: Listings | null; offline: boolean; refresh: () => Promise<void>;
+  /** What the phone had saved has been read. */ booted: boolean; ready: boolean; /** The opening animation has finished. */ opened: boolean; setOpened: (opened: boolean) => void; start: Start | null; listings: Listings | null; offline: boolean; refresh: () => Promise<void>;
   prefs: Prefs; setPrefs: (changes: Partial<Prefs>) => void; cinema: Cinema | null; chooseCinema: (id: string) => void;
   user: User | null; signIn: (result: {token: string; user: User}) => Promise<void>; signOut: () => Promise<void>; setUser: (user: User) => void;
   saved: SavedFilm[]; toggleSaved: (film: SavedFilm) => Promise<boolean>;
@@ -24,7 +24,7 @@ export const useApp = () => {const value = use(Context); if (!value) throw new E
 const randomId = () => Array.from({length: 24}, () => Math.floor(Math.random() * 36).toString(36)).join('');
 
 export function AppProvider({children}: {children: ReactNode}) {
-  const [ready, setReady] = useState(false), [opened, setOpened] = useState(false), [start, setStart] = useState<Start | null>(null), [listings, setListings] = useState<Listings | null>(null), [offline, setOffline] = useState(false);
+  const [booted, setBooted] = useState(false), [ready, setReady] = useState(false), [opened, setOpened] = useState(false), [start, setStart] = useState<Start | null>(null), [listings, setListings] = useState<Listings | null>(null), [offline, setOffline] = useState(false);
   const [prefs, putPrefs] = useState(firstPrefs), [user, putUser] = useState<User | null>(null), [saved, setSaved] = useState<SavedFilm[]>([]), [reminders, setReminders] = useState<Reminder[]>([]);
   const install = useRef(''), device = useRef(''), lastLoad = useRef(0);
 
@@ -49,7 +49,7 @@ export function AppProvider({children}: {children: ReactNode}) {
     if (p) {putPrefs({...firstPrefs, ...p}); setMotion(p.motion ?? null);} if (s) setStart(s); if (l) setListings(l); if (films) setSaved(films);
     setReminders((list || []).filter(item => Date.parse(item.at) > Date.now()));
     if (token && u) {setToken(token); putUser(u); void api<{user: User}>('/me').then(result => {setUser(result.user); setSaved(result.user.saved);}).catch(error => {if (error instanceof ApiError && error.status === 401) endSession();});}
-    track('open');
+    setBooted(true); track('open');
     // With nothing saved yet the first screens wait for the first answer; afterwards it loads behind them.
     if (s && l) void refresh(); else await refresh();
     setReady(true);
@@ -155,8 +155,8 @@ export function AppProvider({children}: {children: ReactNode}) {
   }, [setPrefs]);
 
   const cinema = useMemo(() => start?.cinemas.find(item => item.id === prefs.cinema) || start?.cinemas[0] || null, [prefs.cinema, start]);
-  const value = useMemo<Value>(() => ({ready, opened, setOpened, start, listings, offline, refresh, prefs, setPrefs, cinema, chooseCinema, user, signIn, signOut, setUser, saved, toggleSaved, reminders, remindShow, dropReminder, setNews, track}),
-    [ready, opened, start, listings, offline, refresh, prefs, setPrefs, cinema, chooseCinema, user, signIn, signOut, setUser, saved, toggleSaved, reminders, remindShow, dropReminder, setNews, track]);
+  const value = useMemo<Value>(() => ({booted, ready, opened, setOpened, start, listings, offline, refresh, prefs, setPrefs, cinema, chooseCinema, user, signIn, signOut, setUser, saved, toggleSaved, reminders, remindShow, dropReminder, setNews, track}),
+    [booted, ready, opened, start, listings, offline, refresh, prefs, setPrefs, cinema, chooseCinema, user, signIn, signOut, setUser, saved, toggleSaved, reminders, remindShow, dropReminder, setNews, track]);
   return <Context value={value}>{children}</Context>;
 }
 
