@@ -8,6 +8,7 @@ import {readSeo} from '@/lib/server/seo';
 import {categoryPath, postPath} from '@/lib/blog';
 import {absoluteUrl, siteName} from '@/lib/seo';
 import {breadcrumbs} from '@/lib/structured-data';
+import {HeadingBalloons} from '@/components/anniversary-balloons';
 
 /** The blog home, a category archive, or a tag listing. */
 export default async function BlogIndex({page, category, tag}: {page: number; category?: string; tag?: string}) {
@@ -24,7 +25,7 @@ export default async function BlogIndex({page, category, tag}: {page: number; ca
   return <>
     <JsonLd data={breadcrumbs(category ? [{name: 'Blog', path: '/blog'}, {name: category, path: base}] : [{name: 'Blog', path: '/blog'}])}/>
     <JsonLd data={list}/>
-    <section className="page-heading"><span className="page-heading-decor" aria-hidden="true"><i/><i/><i/></span><div className="container">
+    <section className="page-heading"><span className="page-heading-decor" aria-hidden="true"><i/><i/><i/><HeadingBalloons/></span><div className="container">
       <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span>{category || tag ? <><Link href="/blog">Blog</Link><span>/</span><span aria-current="page">{heading}</span></> : <span aria-current="page">Blog</span>}</nav>
       <span className="eyebrow">{category ? 'CATEGORY' : tag ? 'TAG' : 'THE UDAYAN BLOG'}</span>
       <h1>{heading}</h1>

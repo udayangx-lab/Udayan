@@ -141,8 +141,10 @@ body:has(.site-root.gala){background:#FFFCF4}
 .cinema-loader[data-phase="opening"] .loader-curtain:before{opacity:1}
 .anniv-stage{position:absolute;inset:0;display:grid;align-content:center;align-content:safe center;justify-items:center;gap:clamp(14px,2.6vh,26px);padding:clamp(66px,12vh,112px) 24px 28px;overflow:hidden auto;text-align:center;outline:0;transition:opacity .34s ease,transform .7s var(--ease);scrollbar-width:none}
 .anniv-stage-mark{width:clamp(164px,min(66vw,36vh),384px);filter:drop-shadow(0 26px 30px rgba(10,0,2,.6))}
-/* Two searchlights cross behind the emblem, as outside a premiere. */
-.anniv-beam{position:absolute;z-index:-1;left:4%;bottom:-14%;width:48vh;height:128vh;margin-left:-24vh;transform-origin:50% 100%;transform:rotate(21deg);background:conic-gradient(from -10deg at 50% 100%,transparent 0deg,rgba(255,236,180,.4) 10deg,transparent 20deg);-webkit-mask-image:linear-gradient(0deg,#000,rgba(0,0,0,.4) 55%,transparent 92%);mask-image:linear-gradient(0deg,#000,rgba(0,0,0,.4) 55%,transparent 92%);pointer-events:none}
+/* Two searchlights cross behind the emblem, as outside a premiere. They reach past the window, so they stay out of the part that can scroll. */
+.anniv-beams{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;transition:opacity .34s ease}
+.cinema-loader[data-phase="opening"] .anniv-beams{opacity:0}
+.anniv-beam{position:absolute;left:4%;bottom:-14%;width:48vh;height:128vh;margin-left:-24vh;transform-origin:50% 100%;transform:rotate(21deg);background:conic-gradient(from -10deg at 50% 100%,transparent 0deg,rgba(255,236,180,.4) 10deg,transparent 20deg);-webkit-mask-image:linear-gradient(0deg,#000,rgba(0,0,0,.4) 55%,transparent 92%);mask-image:linear-gradient(0deg,#000,rgba(0,0,0,.4) 55%,transparent 92%);pointer-events:none}
 .anniv-beam.right{left:auto;right:4%;margin:0 -24vh 0 0;transform:rotate(-21deg)}
 .anniv-below{display:grid;justify-items:center;width:100%}
 .anniv-below>*{grid-area:1/1}
@@ -159,6 +161,25 @@ body:has(.site-root.gala){background:#FFFCF4}
 .anniv-button:focus-visible{outline:3px solid #FFF6D6}
 .anniv-button svg{transition:transform .25s var(--ease)}
 .anniv-button:hover svg{transform:translateX(4px)}
+/* It opens with a scroll or a swipe too, and says so in a quiet line. */
+.anniv-hint{height:24px;margin-top:clamp(14px,2.2vh,20px);font-size:13px;font-weight:600;color:rgba(255,240,214,.78)}
+.anniv-hint>span{display:none;align-items:center;gap:9px}
+.anniv-hint i{position:relative;width:15px;height:23px;border:1.5px solid rgba(243,204,114,.9);border-radius:9px}
+.anniv-hint i:after{content:'';position:absolute;left:50%;top:4px;width:2.5px;height:5px;margin-left:-1.25px;border-radius:2px;background:var(--gilt)}
+.anniv-hint svg{color:var(--gilt)}
+@media(hover:hover) and (pointer:fine){.anniv-hint>.with-mouse{display:inline-flex}}
+@media(hover:none),(pointer:coarse){.anniv-hint>.with-finger{display:inline-flex}}
+/* The curtain in someone's hand: --pull runs from 0, closed, to 1, open. See components/use-curtain-pull.ts. */
+.cinema-loader[data-phase="loading"][data-pull] :is(.loader-curtain,.loader-valance,.anniv-stage,.anniv-beams){animation:none;transition:none;will-change:transform,opacity}
+.cinema-loader[data-phase="loading"][data-pull] .loader-curtain:before{opacity:1}
+.cinema-loader[data-phase="loading"][data-pull] .loader-curtain-left{transform:translateX(calc(var(--pull)*-100%)) scaleX(calc(1 - var(--pull)*.45))}
+.cinema-loader[data-phase="loading"][data-pull] .loader-curtain-right{transform:translateX(calc(var(--pull)*100%)) scaleX(calc(1 - var(--pull)*.45))}
+.cinema-loader[data-phase="loading"][data-pull] .loader-valance{transform:translateY(calc(var(--pull)*-110%))}
+.cinema-loader[data-phase="loading"][data-pull] .anniv-stage{opacity:calc(1 - var(--pull)*4.6);transform:translateY(calc(var(--pull)*-130px)) scale(calc(1 + var(--pull)*.07))}
+.cinema-loader[data-phase="loading"][data-pull] .anniv-beams{opacity:calc(1 - var(--pull)*4.6)}
+/* Let go, it runs on from where the hand left it instead of starting again from rest. */
+.cinema-loader[data-phase="opening"][data-pull] :is(.loader-curtain,.loader-valance){transition:transform 840ms cubic-bezier(.22,.7,.2,1)}
+.cinema-loader[data-phase="opening"][data-pull] .anniv-stage{transform:translateY(-130px) scale(1.07);transition:opacity .22s ease,transform .5s ease-out}
 /* The first load may turn out to be the welcome, so its room is kept and the emblem never jumps. */
 .anniv-stage:not([data-scene="welcome"]) .anniv-words{visibility:hidden}
 .cinema-loader[data-intro="false"] .anniv-stage:is([data-scene="wait"],[data-scene="farewell"]) .anniv-words{display:none}
@@ -172,6 +193,34 @@ body:has(.site-root.gala){background:#FFFCF4}
  .anniv-below,.anniv-words{justify-items:start;align-items:flex-start}
  .anniv-wait{align-self:center;align-items:flex-start}
 }
+
+/* Balloons, lights and fireworks: components/anniversary-balloons.tsx ======= */
+.anniv-bunch{display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(30,2,6,.28))}
+.anniv-sway{transform-origin:120px 292px}
+.anniv-air{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;container-type:size}
+.anniv-air>canvas{position:absolute;left:0;top:0;width:100%;height:min(460px,100%)}
+.anniv-riser{position:absolute;bottom:0}
+.anniv-riser>svg{display:block;width:100%;height:auto}
+.anniv-release{position:fixed;z-index:1001}
+.anniv-hero-mark{position:relative}
+.anniv-hero-mark>.anniv-bunch{position:absolute;z-index:-1;bottom:-3%;height:112%;width:auto}
+.anniv-hero-mark>.anniv-bunch.left{display:none}
+.anniv-hero-mark>.anniv-bunch.right{left:calc(100% + 14px)}
+.anniv-lights{display:block;position:absolute;left:0;right:0;height:46px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='46'%3E%3Cpath d='M0 4Q90 40 180 4' fill='none' stroke='%238A5A22' stroke-width='1.6'/%3E%3Cpath d='M15 9.5v5' stroke='%23C08423' stroke-width='4'/%3E%3Ccircle cx='15' cy='18.5' r='4.4' fill='%238E5A12'/%3E%3Cpath d='M45 17.5v5' stroke='%23C08423' stroke-width='4'/%3E%3Ccircle cx='45' cy='26.5' r='4.4' fill='%238E5A12'/%3E%3Cpath d='M75 21.5v5' stroke='%23C08423' stroke-width='4'/%3E%3Ccircle cx='75' cy='30.5' r='4.4' fill='%238E5A12'/%3E%3Cpath d='M105 21.5v5' stroke='%23C08423' stroke-width='4'/%3E%3Ccircle cx='105' cy='30.5' r='4.4' fill='%238E5A12'/%3E%3Cpath d='M135 17.5v5' stroke='%23C08423' stroke-width='4'/%3E%3Ccircle cx='135' cy='26.5' r='4.4' fill='%238E5A12'/%3E%3Cpath d='M165 9.5v5' stroke='%23C08423' stroke-width='4'/%3E%3Ccircle cx='165' cy='18.5' r='4.4' fill='%238E5A12'/%3E%3C/svg%3E") 50% 0/180px 46px repeat-x;pointer-events:none}
+.anniv-lights:before,.anniv-lights:after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='46'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23FFD979' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23FFB43C' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='15' cy='18.5' r='15' fill='url(%23g)'/%3E%3Ccircle cx='15' cy='18.5' r='4.4' fill='%23FFF3C9'/%3E%3Ccircle cx='75' cy='30.5' r='15' fill='url(%23g)'/%3E%3Ccircle cx='75' cy='30.5' r='4.4' fill='%23FFF3C9'/%3E%3Ccircle cx='135' cy='26.5' r='15' fill='url(%23g)'/%3E%3Ccircle cx='135' cy='26.5' r='4.4' fill='%23FFF3C9'/%3E%3C/svg%3E") 50% 0/180px 46px repeat-x}
+.anniv-lights:after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='46'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23FFD979' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23FFB43C' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='45' cy='26.5' r='15' fill='url(%23g)'/%3E%3Ccircle cx='45' cy='26.5' r='4.4' fill='%23FFF3C9'/%3E%3Ccircle cx='105' cy='30.5' r='15' fill='url(%23g)'/%3E%3Ccircle cx='105' cy='30.5' r='4.4' fill='%23FFF3C9'/%3E%3Ccircle cx='165' cy='18.5' r='15' fill='url(%23g)'/%3E%3Ccircle cx='165' cy='18.5' r='4.4' fill='%23FFF3C9'/%3E%3C/svg%3E");opacity:.35}
+.anniv-story>.anniv-lights{top:46px}
+.gala .footer-cta{position:relative;border-bottom-color:transparent;padding-bottom:86px}
+.footer-cta>.anniv-lights{left:calc(50% - 50vw);right:calc(50% - 50vw);bottom:-14px}
+.gala .footer-cta h2,.gala .footer-cta p{position:relative}
+.anniv-footer-bunch{position:absolute;right:35%;bottom:34px;height:210px;width:auto}
+.gala .section-head{position:relative}
+.anniv-movies-bunch{position:absolute;right:150px;bottom:-22px;height:142px;width:auto}
+.gala .heritage{position:relative}
+.anniv-heritage-bunch{position:absolute;right:0;top:50%;height:230px;width:auto;translate:0 -50%}
+.gala .page-heading-decor .anniv-heading-bunch{position:absolute;z-index:1;right:calc(max(32px,50% - 620px) - clamp(44px,6.6vw,96px));top:max(30px,calc(44% - clamp(150px,17vw,226px)));height:clamp(168px,18.6vw,250px);width:auto}
+/* A little gold leaf has settled on the paper. */
+.gala :is(.band-soft,.band-blush){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cg opacity='.34'%3E%3Ccircle cx='53' cy='182' r='2' fill='%23E7B24A'/%3E%3Crect x='188' y='357' width='7' height='13' rx='1' fill='%23C81B33' transform='rotate(44 188 357)'/%3E%3Crect x='134' y='187' width='7' height='11' rx='1' fill='%23F3CC72' transform='rotate(20 134 187)'/%3E%3Ccircle cx='194' cy='20' r='3' fill='%23D99A2B'/%3E%3Crect x='95' y='61' width='5' height='10' rx='1' fill='%23E7B24A' transform='rotate(135 95 61)'/%3E%3Crect x='32' y='353' width='7' height='13' rx='1' fill='%23C81B33' transform='rotate(148 32 353)'/%3E%3Ccircle cx='15' cy='114' r='2.6' fill='%23F3CC72'/%3E%3Crect x='301' y='100' width='6' height='12' rx='1' fill='%23D99A2B' transform='rotate(139 301 100)'/%3E%3Crect x='357' y='126' width='5' height='12' rx='1' fill='%23E7B24A' transform='rotate(51 357 126)'/%3E%3Ccircle cx='271' cy='34' r='2.6' fill='%23C81B33'/%3E%3Crect x='143' y='376' width='7' height='9' rx='1' fill='%23F3CC72' transform='rotate(128 143 376)'/%3E%3Crect x='16' y='278' width='6' height='9' rx='1' fill='%23D99A2B' transform='rotate(168 16 278)'/%3E%3Ccircle cx='100' cy='94' r='2' fill='%23E7B24A'/%3E%3Crect x='256' y='292' width='7' height='11' rx='1' fill='%23C81B33' transform='rotate(123 256 292)'/%3E%3Crect x='378' y='334' width='5' height='11' rx='1' fill='%23F3CC72' transform='rotate(117 378 334)'/%3E%3C/g%3E%3C/svg%3E");background-size:400px 400px}
 
 /* Gold leaf, the midnight note and an admin's preview bar. These also show over the usual look. */
 .anniv-leaf{position:fixed;inset:0;z-index:1001;width:100%;height:100%;pointer-events:none}
@@ -198,6 +247,11 @@ body:has(.site-root.gala){background:#FFFCF4}
  .gala :is(.hero h1,.hero-lede){align-self:center;text-align:center}
  .gala .hero-steps{justify-content:center}
  .gala .hero-chosen{max-width:none}
+ .anniv-hero-mark>.anniv-bunch{height:92%;bottom:2%}
+ .anniv-hero-mark>.anniv-bunch.left{display:block;right:calc(100% - 34px)}
+ .anniv-hero-mark>.anniv-bunch.right{left:calc(100% - 34px)}
+ .anniv-footer-bunch{right:0;bottom:120px}
+ .anniv-heritage-bunch{display:none}
 }
 @media(max-width:650px){
  .gala .brand{gap:9px}
@@ -225,12 +279,20 @@ body:has(.site-root.gala){background:#FFFCF4}
  .gala .bottom-nav .bottom-book{color:var(--gilt)}
  .gala .bottom-book-ring{background:var(--foil);color:var(--on-gold);border-color:#5C0A17;box-shadow:0 0 0 2px rgba(243,204,114,.55),0 12px 24px -8px rgba(18,0,3,.8)}
  .anniv-stage{padding-inline:20px}
+ .anniv-movies-bunch{right:-4px;bottom:auto;top:-46px;height:104px}
+ .anniv-footer-bunch{right:-6px;bottom:auto;top:-34px;height:138px}
+ .gala .footer-cta{padding-bottom:70px}
+ .gala .page-heading-decor .anniv-heading-bunch{right:-14px;top:6px;height:150px}
+ .anniv-story>.anniv-lights{top:34px}
+ .in-hero .anniv-riser:nth-of-type(2),.in-footer .anniv-riser:nth-of-type(2),.in-heading .anniv-riser:not(:nth-of-type(2)){display:none}
  .anniv-note{top:96px}
  .anniv-note b{font-size:15px}
 }
 @media(max-width:650px){.anniv-preview{bottom:calc(86px + env(safe-area-inset-bottom));font-size:12px;padding-left:12px}.anniv-preview .wide{display:none}}
 /* Over a closed curtain on a small screen it moves up, clear of the welcome's button. */
 @media(max-width:650px),(max-height:540px){.cinema-loader~.anniv-preview{top:calc(6px + env(safe-area-inset-top));bottom:auto}}
+
+@media(prefers-reduced-motion:reduce){.anniv-riser{display:none}}
 
 /* Movement. Without it every piece above is already complete and still. */
 @media(prefers-reduced-motion:no-preference){
@@ -249,11 +311,26 @@ body:has(.site-root.gala){background:#FFFCF4}
  .anniv-stage[data-scene="welcome"] .anniv-words>:nth-child(2){animation-delay:.48s}
  .anniv-stage[data-scene="welcome"] .anniv-words>:nth-child(3){animation-delay:.62s}
  .anniv-stage[data-scene="welcome"] .anniv-words>:nth-child(4){animation-delay:.78s}
+ .anniv-stage[data-scene="welcome"] .anniv-words>:nth-child(5){animation-delay:1.1s}
  .anniv-button:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%);transform:translateX(-110%);animation:anniv-shine 4.6s ease-in-out 1.8s infinite;pointer-events:none}
+ .anniv-sway{animation:anniv-sway 5.4s ease-in-out infinite alternate}
+ .anniv-riser{transform:translateY(100%);animation:anniv-float var(--time) linear var(--wait) infinite both}
+ .anniv-riser>svg{animation:anniv-drift 3.6s ease-in-out infinite alternate}
+ .anniv-air[data-seen="false"] :is(.anniv-riser,.anniv-riser>svg){animation-play-state:paused}
+ .anniv-release .anniv-riser{animation:anniv-float var(--time) cubic-bezier(.3,.1,.5,1) var(--wait) both}
+ .anniv-lights:before{animation:anniv-bulb 1.6s ease-in-out infinite}
+ .anniv-lights:after{opacity:1;animation:anniv-bulb 1.6s ease-in-out -.8s infinite}
+ .anniv-hint i:after{animation:anniv-wheel 1.7s ease-in-out infinite}
+ .anniv-hint svg{animation:anniv-nudge 1.7s ease-in-out infinite}
  .anniv-note{animation:anniv-note .5s var(--ease)}
  .gala .ribbon-gold{animation:sun-shift 9s ease-in-out infinite alternate}
 }
 @media(prefers-reduced-motion:no-preference) and (min-width:1101px){.gala .hero-decor:before{animation:ring-turn 260s linear infinite}}
+@keyframes anniv-sway{from{transform:rotate(calc(var(--turn)*-1))}to{transform:rotate(var(--turn))}}
+@keyframes anniv-float{from{transform:translateY(100%)}to{transform:translateY(calc(-100cqh - 10%))}}
+@keyframes anniv-drift{from{transform:translateX(-12px) rotate(-5deg)}to{transform:translateX(12px) rotate(5deg)}}
+@keyframes anniv-wheel{0%{transform:none;opacity:1}55%,100%{transform:translateY(7px);opacity:0}}
+@keyframes anniv-nudge{0%,100%{transform:translateY(3px);opacity:.55}50%{transform:translateY(-3px);opacity:1}}
 @keyframes anniv-bulb{0%,100%{opacity:1}50%{opacity:.28}}
 @keyframes anniv-thread{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes anniv-gone{to{opacity:0}}

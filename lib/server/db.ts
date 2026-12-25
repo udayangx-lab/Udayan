@@ -27,6 +27,7 @@ const schema = [
     session_version INTEGER NOT NULL DEFAULT 1, active BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_login_at TIMESTAMPTZ)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users (lower(email))`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT NOT NULL DEFAULT ''`,
   `CREATE TABLE IF NOT EXISTS activity (
     id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL, user_name TEXT NOT NULL, action TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   `CREATE INDEX IF NOT EXISTS activity_created ON activity (created_at DESC)`,

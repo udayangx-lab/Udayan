@@ -10,6 +10,7 @@ const messages: Record<string, string> = {
   'anniversary-off': 'The anniversary theme is off. New visitors see the usual website now, and pages already open change within a minute.',
   'anniversary-schedule': 'The timer is set. The theme will start and end by itself.', 'anniversary-on': 'The anniversary is on for everyone. Pages already open change within a minute.',
   'anniversary-words': 'Words saved. They show wherever the theme is on.', 'anniversary-testers': 'Saved. Close and reopen the app on those phones to see the anniversary.', 'anniversary-no-testers': 'The app test has ended.', 'anniversary-rehearsal': 'The rehearsal is set. Open the app on that phone now and keep it open.',
+  'own-name': 'Name saved.', 'own-email': 'Sign-in email saved. Use it the next time you sign in.', 'own-email-off': 'Email removed. Sign in as “admin” from now on.', 'own-password': 'Password changed. Your other devices have been signed out.', 'own-devices': 'Every other device has been signed out.',
   mailer: 'Gmail accepted the address and app password. Enquiries will be emailed from it.', sarvam: 'Sarvam accepted the key. The blog now uses a Sarvam voice, and every post is being re-recorded (a few minutes in all). Listen to the samples to pick another.', 'sarvam-removed': 'Sarvam key removed.', 'mailer-removed': 'Gmail sending removed. Enquiries are still saved here.',
 };
 

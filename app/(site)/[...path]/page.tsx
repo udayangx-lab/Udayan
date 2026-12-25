@@ -19,6 +19,7 @@ import {postMetadata, visiblePost} from '@/lib/server/post-seo';
 import {missing} from '@/lib/server/not-found';
 import {assistantData} from '@/lib/assistant/data';
 import {breadcrumbs,faqPage,screenings} from '@/lib/structured-data';
+import {HeadingBalloons} from '@/components/anniversary-balloons';
 const isPage=(slug:string):slug is PageSlug=>(pageSlugs as readonly string[]).includes(slug);
 type Params={params:Promise<{path:string[]}>};
 const decode=(parts:string[])=>parts.map(part=>{try{return decodeURIComponent(part)}catch{return part}});
@@ -41,7 +42,7 @@ function Collection({document:d,id,cornerTurn}:{document:DocumentContent;id?:str
 function ContactCards({cinemas}:{cinemas:Cinema[]}){return <div className="contact-grid">{cinemas.map((c,i)=><article className="contact-card" key={c.id}><span className="eyebrow">ENTERTAINING SINCE <YearCounter year={Number(c.since)}/></span><h2>{c.name}</h2><p><MapPin size={20}/>{c.address}</p><a href={'tel:+91'+c.phone}><Phone size={18}/>+91 {c.phone}</a><span className="parking-note"><Car size={18}/>{c.parking}</span><div className="contact-actions"><BookingLink cinemaIndex={i}/><a className="text-link" href={c.maps} target="_blank" rel="noreferrer">Directions<ArrowUpRight size={17}/></a></div></article>)}</div>}
 async function BuiltinPage({slug}:{slug:PageSlug}){const content=await getSiteContent();const page=content.pages[slug];const {experience,about,cafe}=content;
 const shows=slug==='movies'?screenings(await assistantData(),content,40):null;
-return <><JsonLd data={breadcrumbs([{name:page.title,path:'/'+slug}])}/><JsonLd data={slug==='contact'?faqPage(content.contact.faq):null}/><JsonLd data={shows}/><section className="page-heading"><span className="page-heading-decor" aria-hidden="true"><i/><i/><i/></span><div className="container"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><span>{page.title}</span></div><span className="eyebrow">{page.eyebrow}</span><h1>{page.heading}</h1><p>{page.description}</p></div><ShapeDivider shape="wave" side="bottom"/></section><div className="container page-content">
+return <><JsonLd data={breadcrumbs([{name:page.title,path:'/'+slug}])}/><JsonLd data={slug==='contact'?faqPage(content.contact.faq):null}/><JsonLd data={shows}/><section className="page-heading"><span className="page-heading-decor" aria-hidden="true"><i/><i/><i/><HeadingBalloons/></span><div className="container"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><span>{page.title}</span></div><span className="eyebrow">{page.eyebrow}</span><h1>{page.heading}</h1><p>{page.description}</p></div><ShapeDivider shape="wave" side="bottom"/></section><div className="container page-content">
 {slug==='movies'&&<MovieBrowser/>}
 {slug==='gallery'&&<Gallery photos={content.gallery.photos}/>}
 {slug==='experience'&&<><img className="wide-photo" src={experience.image} alt={experience.imageAlt}/><div className="amenity-grid">{experience.features.map(f=><article key={f.id}><ContentIcon name={f.icon} size={30}/><span className="eyebrow">{f.label}</span><h3>{f.title}</h3><p>{f.text}</p></article>)}</div><div className="inline-cta"><div><h2>{experience.ctaHeading}</h2><p>{experience.ctaText}</p></div><BookingLink/></div></>}

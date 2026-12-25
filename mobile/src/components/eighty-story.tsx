@@ -5,6 +5,7 @@ import {StyleSheet, View} from 'react-native';
 import Animated from 'react-native-reanimated';
 import type {Start} from '@/lib/api';
 import {c, gutter} from '@/lib/theme';
+import {Bunch} from '@/art/balloons';
 import {gilt} from './gala';
 import {StageEdge} from './stage';
 import {Photo, Press, T} from './ui';
@@ -23,6 +24,7 @@ const Holes = () => <View style={{flexDirection: 'row', justifyContent: 'space-a
 export function EightyStory({timeline}: {timeline: Start['about']['timeline']}) {
   const frames = [...timeline.filter(item => item.year !== '2026').slice(0, 5), {id: 'today', year: '2026', title: 'Eighty today.', text: 'And every seat you ever filled is part of the story.'}];
   return <View><LinearGradient colors={['#2A0509', '#6E0A1A', '#3A0610']} start={{x: 0, y: 0}} end={{x: 0, y: 1}} style={StyleSheet.absoluteFill}/>
+    <Bunch height={132} style={{right: 6, top: -6}}/>
     <View style={{paddingTop: 22, paddingBottom: 18, gap: 20}}>
       <View style={{paddingHorizontal: gutter, gap: 4}}><T as="small" color="#F3CC72">27 December 1946 – 27 December 2026</T><T as="h1" color="#fff">{gilt('Eighty years,\n*frame by frame.*')}</T></View>
       <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={frame} decelerationRate="fast" contentContainerStyle={{paddingHorizontal: gutter}}>{frames.map(({id, year, title, text}, i) => {const photo = photos[year]; return <View key={id} style={{width: frame}}>

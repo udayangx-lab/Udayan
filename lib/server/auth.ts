@@ -5,11 +5,13 @@ import {redirect} from 'next/navigation';
 import {findUserByEmail, getUser, recordLogin, type Role} from './users';
 import {verifyPassword} from './passwords';
 import {readSetting} from './content';
+import {readOwner, updateOwner} from './owner';
+import {opensOwner, ownerKey, ownerVersion, type OwnerProfile} from './owner-password';
 import {query} from './db';
 
 export const sessionCookie = 'udayan_admin';
 const lifetime = 12 * 60 * 60;
-/** The server-password account. It always exists as an owner, so access can never be lost. */
+/** The main owner's sign-in name, beside their email if they set one. The account always exists, so access can never be lost. */
 export const serverOwnerLogin = 'admin';
 
 export type Permission = 'submissions' | 'submissions.delete' | 'content' | 'settings';
@@ -18,10 +20,10 @@ const grants: Record<Role, Permission[]> = {
   editor: ['submissions', 'submissions.delete', 'content'],
   staff: ['submissions'],
 };
-export type Admin = {id: number; name: string; email: string; role: Role};
+export type Admin = {id: number; name: string; email: string; role: Role; avatar: string};
 export const can = (admin: Admin, permission: Permission) => grants[admin.role].includes(permission);
 
-export const adminConfigured = () => (process.env.ADMIN_PASSWORD?.length ?? 0) >= 8;
+export const adminConfigured = async () => ownerKey(await readOwner()) !== null;
 
 // ADMIN_SESSION_SECRET if set, otherwise a random key generated once and kept in the database.
 let cachedSecret: Promise<string> | null = null;
@@ -40,25 +42,26 @@ function secret() {
 /** A 32-byte key for one purpose (such as encrypting a saved password), derived from the session secret. */
 export const derivedKey = async (purpose: string) => createHash('sha256').update(`udayan-${purpose}:` + await secret()).digest();
 const sign = async (value: string) => createHmac('sha256', await secret()).update(value).digest('base64url');
-const digest = (value: string) => createHash('sha256').update(value).digest();
-// The server owner's session is bound to the current ADMIN_PASSWORD; changing it signs them out.
-const serverVersion = () => 'p' + createHash('sha256').update('udayan-owner:' + process.env.ADMIN_PASSWORD).digest('base64url').slice(0, 12);
-const serverOwner: Admin = {id: 0, name: 'Owner (server password)', email: serverOwnerLogin, role: 'owner'};
+const mainOwner = (profile: OwnerProfile): Admin => ({id: 0, name: profile.name, email: profile.email || serverOwnerLogin, role: 'owner', avatar: profile.avatar});
 
-/** Checks credentials. Staff sign in with their email; the server owner signs in as “admin”. */
+/** Checks credentials. Staff sign in with their email; the main owner as “admin” or with their email. */
 export async function authenticate(login: string, password: string): Promise<Admin | null> {
   const identifier = login.trim().toLowerCase();
-  if (identifier === serverOwnerLogin) return adminConfigured() && timingSafeEqual(digest(password), digest(process.env.ADMIN_PASSWORD!)) ? serverOwner : null;
+  const owner = await readOwner();
+  if (identifier === serverOwnerLogin || (owner.email && identifier === owner.email)) {
+    if (!opensOwner(owner, password)) return null;
+    return mainOwner(await updateOwner({lastLoginAt: new Date().toISOString()}));
+  }
   const user = await findUserByEmail(identifier);
   // Hash anyway for unknown users so response time does not reveal which emails exist.
   const valid = verifyPassword(password, user?.passwordHash || 'scrypt$16384$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
   if (!user || !user.active || !valid) return null;
   await recordLogin(user.id);
-  return {id: user.id, name: user.name, email: user.email, role: user.role};
+  return {id: user.id, name: user.name, email: user.email, role: user.role, avatar: user.avatar};
 }
 
 export async function startSession(admin: Admin) {
-  const version = admin.id === 0 ? serverVersion() : (await getUser(admin.id))!.sessionVersion;
+  const version = admin.id === 0 ? ownerVersion(await readOwner()) : (await getUser(admin.id))!.sessionVersion;
   const payload = `${admin.id}.${version}.${Date.now() + lifetime * 1000}`;
   const list = await headers();
   const host = list.get('host') || '';
@@ -76,10 +79,10 @@ export const getAdmin = cache(async (): Promise<Admin | null> => {
   const expected = Buffer.from(await sign(`${id}.${version}.${expires}`));
   const received = Buffer.from(signature);
   if (expected.length !== received.length || !timingSafeEqual(expected, received) || Number(expires) < Date.now()) return null;
-  if (id === '0') return adminConfigured() && version === serverVersion() ? serverOwner : null;
+  if (id === '0') {const owner = await readOwner(); return version === ownerVersion(owner) ? mainOwner(owner) : null;}
   const user = await getUser(Number(id));
   if (!user || !user.active || String(user.sessionVersion) !== version) return null;
-  return {id: user.id, name: user.name, email: user.email, role: user.role};
+  return {id: user.id, name: user.name, email: user.email, role: user.role, avatar: user.avatar};
 });
 
 /** Call at the start of every admin page and action. Signed-out visitors go to login; others need the permission. */

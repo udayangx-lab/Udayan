@@ -16,6 +16,7 @@ import {postImage} from '@/lib/post-cover';
 import {after} from 'next/server';
 import ListenPlayer from './listen-player';
 import {playerFor, queueNarration} from '@/lib/server/narration';
+import {HeadingBalloons} from '@/components/anniversary-balloons';
 
 export const postDate = (value: string) => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric'}).format(new Date(value));
 
@@ -48,7 +49,7 @@ export default async function PostView({post, preview = false}: {post: Post; pre
     <JsonLd data={faqPage(post.seo.faq)}/>
     {preview && <div className="post-preview-bar" role="status"><span>Preview · this {isPost ? 'post' : 'page'} is {isScheduled(post) ? `scheduled for ${postDate(post.publishedAt!)}` : post.deletedAt ? 'in the Trash' : 'a draft'} and hidden from visitors and Google.</span>
       <a href={`/admin/${isPost ? 'blog' : 'pages'}/${post.id}`}><Pencil size={15}/>Back to the editor</a></div>}
-    <section className="page-heading post-heading"><span className="page-heading-decor" aria-hidden="true"><i/><i/><i/></span><div className="container">
+    <section className="page-heading post-heading"><span className="page-heading-decor" aria-hidden="true"><i/><i/><i/><HeadingBalloons/></span><div className="container">
       <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link>{trail.map((item, index) => <span key={item.path} className="crumb"><span>/</span>{index < trail.length - 1 ? <Link href={item.path}>{item.name}</Link> : <span aria-current="page">{item.name}</span>}</span>)}</nav>
       {isPost && post.category && <Link className="post-category" href={categoryPath(post.category)}>{post.category}</Link>}
       <h1>{post.title}</h1>

@@ -12,7 +12,8 @@ import {StageBackdrop} from '@/art/stage-light';
 import {NextUp, openFilm, SoonCard, TimeTicket} from '@/components/films';
 import {useBooking} from '@/components/booking';
 import {EightyStory} from '@/components/eighty-story';
-import {fitted, gilt, Greeting} from '@/components/gala';
+import {Bunch} from '@/art/balloons';
+import {fitted, gilt, Greeting, NextEighty} from '@/components/gala';
 import {LegacyCard, legacyText} from '@/components/legacy-card';
 import {ExitDialog, NowShowingPopup} from '@/components/popups';
 import {SnapCarousel} from '@/components/snap-carousel';
@@ -73,7 +74,7 @@ export default function Home() {
   return <View style={{flex: 1, backgroundColor: '#fff'}}><View style={{position: 'absolute', top: 0, left: 0, right: 0, height: 420, backgroundColor: on ? '#3A0610' : '#7D0A1B'}}/>
     {popup && films.length > 0 && <NowShowingPopup films={films} cinema={cinema} away={due !== on} onClose={() => setPopup(false)}/>}{exit && <ExitDialog onStay={() => setExit(false)}/>}
     <Animated.ScrollView ref={page_ as never} onScroll={scroll} onScrollBeginDrag={top_.stop} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: tabBarSpace, backgroundColor: '#fff'}} refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} tintColor={c.sun} colors={[c.red]} progressViewOffset={bar + 40}/>}>
-      <View onLayout={event => setStage(event.nativeEvent.layout.height)}>{stage > 0 && <StageBackdrop width={width} height={stage} focus={bar + 106 + poster * .73} mood={film?.cover || film?.poster}/>}
+      <View onLayout={event => setStage(event.nativeEvent.layout.height)}>{stage > 0 && <StageBackdrop width={width} height={stage} focus={bar + 106 + poster * .73} mood={film?.cover || film?.poster}/>}{on && <><Bunch height={120} style={{left: -55, top: bar + 26}}/><Bunch height={120} style={{right: -55, top: bar + 26}}/></>}
         <View style={{paddingTop: bar + 42, paddingHorizontal: gutter, alignItems: 'center'}}>{on ? <><Greeting text={words.bengali} size={fitted(words.bengali, 22, width - gutter * 2)}/><T as="h2" color="#fff" center maxFontSizeMultiplier={1.15} style={{fontSize: large, lineHeight: large * 1.3}}>{gilt(eighty)}</T></> : <><Text maxFontSizeMultiplier={1.2} style={{fontFamily: font.bengali, fontSize: 25, lineHeight: 36, color: '#FFE08A'}}>{greeting()}{user ? `, ${user.name.split(' ')[0]}` : ''}</Text><T as="small" color="rgba(255,255,255,.88)">What are we watching?</T></>}</View>
         <View style={{paddingTop: 12, minHeight: 200}}>
           {films.length ? <>
@@ -97,6 +98,7 @@ export default function Home() {
         {home.sections.comingSoon && soon.length > 0 && <View><SectionHead title="Coming soon" action="See all" onPress={() => router.push('/movies?tab=soon')}/><Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: gutter, gap: 16}}>{soon.slice(0, 10).map(item => <SoonCard key={item.id} film={item} width={158}/>)}</Animated.ScrollView></View>}
         {home.sections.cafe && <View><SectionHead title="DPD Lounge & Café" action="Visit" onPress={() => router.push('/cafe')}/><View style={{paddingHorizontal: gutter}}><Press onPress={() => router.push('/cafe')} scale={.985} accessibilityLabel="DPD Lounge and Café" style={{borderRadius: radius.lg, overflow: 'hidden', height: 232, justifyContent: 'flex-end'}}><Photo src={start.cafe.photos[0]?.src || start.cafe.image} alt="DPD Lounge & Café" style={StyleSheet.absoluteFill}/><LinearGradient colors={['rgba(18,4,7,0)', 'rgba(18,4,7,.86)']} locations={[.3, 1]} style={StyleSheet.absoluteFill}/><T as="h3" color="#fff" style={{padding: 20}}>A catch-up over coffee, a bite before the show.</T></Press></View></View>}
         {home.sections.blog && posts.length > 0 && <View><SectionHead title="Film stories" action="Read all" onPress={() => router.push('/blog')}/><T color={c.muted} style={{paddingHorizontal: gutter, marginTop: -8, marginBottom: 16}}>News, guides and what to watch at Udayan.</T><View style={{paddingHorizontal: gutter, gap: 12}}><LeadStory post={posts[0]}/>{posts.slice(1, 4).map(post => <StoryRow key={post.slug} post={post}/>)}</View></View>}
+        {on && <NextEighty/>}
         {home.sections.heritage && <Press onPress={() => router.push('/story')} scale={.99} style={{paddingHorizontal: gutter, paddingBottom: 26}}><SunText size={112}>{start.heritage.year}</SunText><View style={{marginTop: 10}}><T as="h1">{start.heritage.heading.replace(/\n/g, ' ')}</T></View><T color={c.muted} style={{marginTop: 8}}>{start.heritage.text}</T></Press>}
         {!listings && !offline && <Empty title="Fetching the shows" text="One moment while we get today’s listings."/>}
       </View>

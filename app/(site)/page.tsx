@@ -10,6 +10,7 @@ import ShapeDivider from '@/components/shape-divider';
 import {Lines} from '@/components/rich-text';
 import JsonLd from '@/components/json-ld';
 import {OnAnniversary} from '@/components/anniversary';
+import {Air, SectionBalloons} from '@/components/anniversary-balloons';
 import {AnniversaryIntro, AnniversaryStory} from '@/components/anniversary-home';
 import {anniversaryAhead} from '@/lib/anniversary';
 import {siteAnniversary} from '@/lib/server/anniversary';
@@ -49,7 +50,7 @@ export default async function Home() {
   return <>
     <JsonLd data={shows}/>
     <section className="hero">
-      <div className="hero-decor" aria-hidden="true"><span className="hero-orb one"/><span className="hero-orb two"/><span className="hero-grid"/></div>
+      <div className="hero-decor" aria-hidden="true"><span className="hero-orb one"/><span className="hero-orb two"/><span className="hero-grid"/><Air where="hero"/></div>
       <div className="container"><HeroBooking intro={intro} stats={stats}/></div>
     </section>
 
@@ -65,7 +66,7 @@ export default async function Home() {
     <section className="band band-soft movies-band">
       <ShapeDivider shape="wave" side="top"/>
       <div className="container section movies-section">
-        <div className="section-head"><div><span className="eyebrow">{h.moviesEyebrow}</span><h2>{h.moviesHeading}</h2></div>
+        <div className="section-head"><div><span className="eyebrow">{h.moviesEyebrow}</span><h2>{h.moviesHeading}</h2></div><SectionBalloons className="anniv-movies-bunch"/>
           <Link className="text-link" href="/movies">All movies<ArrowUpRight size={18}/></Link></div>
         <MovieBrowser compact/>
       </div>
@@ -103,7 +104,7 @@ export default async function Home() {
 
     <section className="band band-blush heritage-band">
       <ShapeDivider shape="tilt" side="top"/>
-      <div className="heritage container">
+      <div className="heritage container"><SectionBalloons className="anniv-heritage-bunch"/>
         <span className="heritage-year"><YearCounter year={Number(h.heritageYear)}/><span className="heritage-caption">{h.heritageCaption}</span></span>
         <div><span className="eyebrow">{h.heritageEyebrow}</span><h2><Lines text={h.heritageHeading}/></h2><p>{h.heritageText}</p>
           <Link className="text-link" href="/about">{h.heritageLink}<ArrowRight size={18}/></Link></div>

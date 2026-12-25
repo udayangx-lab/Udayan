@@ -17,6 +17,7 @@ import ShapeDivider from './shape-divider';
 import SiteAnalytics from './site-analytics';
 import CinemaScene from './cinema-scene';
 import {useAnniversary} from './anniversary';
+import {Air, Bunch} from './anniversary-balloons';
 
 type CinemaState = {index: number; setIndex: (index: number) => void; status: LocationStatus; locate: () => void; position: Position | null};
 const CinemaContext = createContext<CinemaState>({index: 0, setIndex: () => {}, status: 'idle', locate: () => {}, position: null});
@@ -93,11 +94,13 @@ export default function SiteShell({content, children, extra = {more: [], footer:
     </header>
     <main id="main" tabIndex={-1}>{children}</main>
     <footer>
+      <Air where="footer"/>
       <ShapeDivider shape="wave" side="top"/>
       <div className="container footer-cta">
         {anniversary ? <div><span className="eyebrow light">1946 – 2026</span><h2>Here’s to <span>the next eighty.</span></h2><p>Thank you for every first day, first show, and every Sunday in between.</p></div>
           : <div><span className="eyebrow light">{content.footer.eyebrow}</span><h2>{content.footer.heading} <span>{content.footer.highlight}</span></h2><p>{content.footer.text}</p></div>}
         <div className="footer-cta-actions"><BookingLink className="button white"><Ticket size={17}/>Book tickets</BookingLink><Link className="button outline-light" href="/movies">Now showing<ArrowUpRight size={17}/></Link></div>
+        {anniversary && <><Bunch className="anniv-footer-bunch"/><span className="anniv-lights" aria-hidden="true"/></>}
       </div>
       <div className="container footer-main">
         <div className="footer-brand"><Link href="/" className="footer-wordmark">UDAYAN<span>CINEMA</span></Link><p>{content.footer.tagline.split('\n').map((line, i) => <span key={i}>{i > 0 && <br/>}{line}</span>)}</p><a href={'mailto:' + content.contactEmail}><Mail size={16}/>{content.contactEmail}</a></div>

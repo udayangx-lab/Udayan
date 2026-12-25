@@ -1,8 +1,11 @@
 import type {Metadata} from 'next';
+import Link from 'next/link';
 import {requireAdmin} from '@/lib/server/auth';
 import {listUsers, roleDescriptions, roleLabels, roles} from '@/lib/server/users';
+import {readOwner} from '@/lib/server/owner';
 import {minPasswordLength} from '@/lib/server/passwords';
 import {formatDate} from '@/components/admin/submission-table';
+import Avatar from '@/components/admin/avatar';
 import Notice from '@/components/admin/notice';
 import {SubmitButton} from '@/components/admin/controls';
 import {addUser, removeUser, resetUserPassword, updateUserAccess} from '../../users-actions';
@@ -11,16 +14,16 @@ export const metadata: Metadata = {title: 'Staff accounts'};
 
 export default async function Users({searchParams}: {searchParams: Promise<Record<string, string | string[] | undefined>>}) {
   const admin = await requireAdmin('settings');
-  const users = await listUsers();
+  const [users, owner] = await Promise.all([listUsers(), readOwner()]);
   return <>
     <header className="admin-header"><div><span className="admin-eyebrow">SETTINGS</span><h1>Staff accounts</h1>
       <p className="admin-subtitle">Give each person their own sign-in. Everything they change is recorded under Activity.</p></div></header>
     <Notice searchParams={searchParams}/>
     <section className="admin-roles">{roles.map(role => <div key={role}><strong>{roleLabels[role]}</strong><span>{roleDescriptions[role]}</span></div>)}</section>
     <section className="admin-panel">
-      <div className="admin-panel-head"><h2>{users.length} {users.length === 1 ? 'account' : 'accounts'}</h2></div>
-      {!users.length && <p className="admin-empty">No staff accounts yet. You are signed in with the server owner password.</p>}
-      <div className="admin-users">{users.map(user => <article key={user.id} className={user.active ? undefined : 'inactive'}>
+      <div className="admin-panel-head"><h2>{users.length + 1} {users.length ? 'accounts' : 'account'}</h2></div>
+      <div className="admin-users"><article className="admin-user-main"><Avatar name={owner.name} photo={owner.avatar}/><div><strong>{owner.name}</strong><p className="admin-user-meta">Main owner · {owner.email || 'signs in as “admin”'}{owner.lastLoginAt ? ` · last signed in ${formatDate(owner.lastLoginAt)}` : ''}{admin.id === 0 ? ' · you' : ''}</p></div>
+        {admin.id === 0 && <Link className="admin-button small" href="/admin/account">Edit my account</Link>}</article>{users.map(user => <article key={user.id} className={user.active ? undefined : 'inactive'}>
         <form action={updateUserAccess} className="admin-user-access">
           <input type="hidden" name="id" value={user.id}/>
           <label>Name<input name="name" defaultValue={user.name} maxLength={80} required/></label>
@@ -29,7 +32,7 @@ export default async function Users({searchParams}: {searchParams: Promise<Recor
           <label className="admin-check"><input type="checkbox" name="active" defaultChecked={user.active} disabled={user.id === admin.id}/>Active
             {user.id === admin.id && <input type="hidden" name="active" value="on"/>}</label>
           <SubmitButton className="admin-button small">Save</SubmitButton>
-          <p className="admin-user-meta">{user.email} · {user.lastLoginAt ? `last signed in ${formatDate(user.lastLoginAt)}` : 'never signed in'}{user.id === admin.id ? ' · you' : ''}</p>
+          <p className="admin-user-meta">{user.avatar && <Avatar name={user.name} photo={user.avatar}/>}{user.email} · {user.lastLoginAt ? `last signed in ${formatDate(user.lastLoginAt)}` : 'never signed in'}{user.id === admin.id ? ' · you' : ''}</p>
         </form>
         <div className="admin-user-tools">
           <form action={resetUserPassword}><input type="hidden" name="id" value={user.id}/>

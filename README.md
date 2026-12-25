@@ -126,7 +126,7 @@ Email setup: under Admin → Email, enter a Gmail (or Google Workspace) address,
 
 ## Admin panel
 
-Visit `/admin`. The server owner signs in with the login **admin** and `ADMIN_PASSWORD`. That account always exists, so access can't be lost. Staff sign in with their own email and password. Sessions last 12 hours in a signed, httpOnly cookie. Deactivating an account, changing its role, or resetting its password signs that person out immediately. `proxy.ts` redirects signed-out visitors, and every admin page, action, and file route checks the session and role itself. Six failed sign-ins from one address lock sign-in for 15 minutes; successful sign-ins never count.
+Visit `/admin`. The main owner signs in as **admin** (or with the email they set) and `ADMIN_PASSWORD`, until they choose their own password under **My account**; `ADMIN_PASSWORD` then stops working. If that password is forgotten, put a different `ADMIN_PASSWORD` in the server environment and restart: it takes over again, so access can't be lost. Staff sign in with their own email and password. Sessions last 12 hours in a signed, httpOnly cookie. Deactivating an account, changing its role, or resetting its password signs that person out immediately. `proxy.ts` redirects signed-out visitors, and every admin page, action, and file route checks the session and role itself. Six failed sign-ins from one address lock sign-in for 15 minutes; successful sign-ins never count.
 
 | Role | Access |
 | --- | --- |
@@ -142,7 +142,7 @@ Visit `/admin`. The server owner signs in with the login **admin** and `ADMIN_PA
 - **Coming soon**: District's upcoming list status and **Refresh now**, the languages and how many days ahead to show, hiding individual District titles, and your own titles (title, optional poster, release date, and language).
 - **Cinemas** (including each cinema's home-page photo), and **Site details** as before.
 - **Email**: notification recipients (default and per form), test emails, and an **automatic reply** to visitors who leave an email address. The reply has `{name}`, `{reference}`, and `{form}` placeholders, can be turned on per form, and is sent with reply-to set to the public contact email.
-- **Staff accounts**: add people with a role and temporary password, rename them, change their role, deactivate, reset passwords, or delete. There must always be an active owner. Each person can change their own password under **My account**.
+- **Staff accounts**: add people with a role and temporary password, rename them, change their role, deactivate, reset passwords, or delete. There must always be an active owner. Under **My account** everyone, the main owner included, sets their own photo, name, sign-in email and password, and can sign out their other devices.
 - **Activity & backup**: a log of every sign-in and change (who, what, when), and a **Download backup** button that exports every record as JSON (a `pg_dump` on the server also covers files).
 
 Edits appear on the public site on the next page load. Anything not yet edited uses the defaults in `lib/data.ts`. Book pages must be uploaded as JPG, PNG, or WebP images (up to 3 MB each); convert a PDF to page images before uploading. Edited form choices apply immediately to new submissions, and past submissions keep the wording they were sent with.

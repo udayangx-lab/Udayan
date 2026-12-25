@@ -3,6 +3,7 @@ import {MotionLink as Link} from '@/components/site-motion';
 import ShapeDivider from '@/components/shape-divider';
 import {getSiteContent} from '@/lib/server/content';
 import {absoluteUrl, siteName} from '@/lib/seo';
+import {HeadingBalloons} from '@/components/anniversary-balloons';
 
 export const metadata: Metadata = {title: `Privacy policy | ${siteName}`, description: 'What the Udayan Cinema website and app collect, why, and how to delete your account.', alternates: {canonical: absoluteUrl('/privacy')}};
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {title: `Privacy policy | ${siteName}`, descri
 export default async function Privacy() {
   const {contactEmail, integrations} = await getSiteContent();
   const mail = <a href={`mailto:${contactEmail}`}>{contactEmail}</a>;
-  return <><section className="page-heading"><span className="page-heading-decor" aria-hidden="true"><i/><i/><i/></span><div className="container"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><span>Privacy policy</span></div>
+  return <><section className="page-heading"><span className="page-heading-decor" aria-hidden="true"><i/><i/><i/><HeadingBalloons/></span><div className="container"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><span>Privacy policy</span></div>
     <span className="eyebrow">WEBSITE AND APP</span><h1>Privacy policy</h1><p>What we collect, why, and how to have it removed. Last updated 22 December 2026.</p></div><ShapeDivider shape="wave" side="bottom"/></section>
   <div className="container page-content"><div className="prose privacy-prose">
     <h2>Your app account</h2>

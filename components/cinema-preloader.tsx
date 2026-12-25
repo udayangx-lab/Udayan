@@ -5,6 +5,8 @@ import {createContext, useCallback, useContext, useEffect, useLayoutEffect, useR
 import {lockScroll} from '@/lib/scroll-lock';
 import {useAnniversary} from './anniversary';
 import {AnniversaryCurtain, AnniversaryNote, GoldLeaf, PreviewBar} from './anniversary-welcome';
+import {Release} from './anniversary-balloons';
+import {useCurtainPull} from './use-curtain-pull';
 
 type Phase = 'loading' | 'opening' | 'idle';
 const LoaderContext = createContext({isLoading: false, canReveal: true, beginNavigation: () => {}});
@@ -67,6 +69,9 @@ export function CinemaLoaderProvider({children, title = 'The show is about to be
   const [leaf, setLeaf] = useState(0);
   const [note, setNote] = useState(false);
   const held = useRef(false);
+  // The curtain is being pulled by hand, so the page behind it has to be ready to be seen.
+  const [parting, setParting] = useState(false);
+  const loader = useRef<HTMLDivElement>(null);
 
   const dismiss = useCallback(() => {
     if (shownPhase.current !== 'loading' || held.current) return;
@@ -80,6 +85,7 @@ export function CinemaLoaderProvider({children, title = 'The show is about to be
       setPhase('idle');
       setGreeting(false);
       setTurn(null);
+      setParting(false);
     }, prefersReducedMotion() ? 0 : 900);
   }, []);
 
@@ -132,6 +138,7 @@ export function CinemaLoaderProvider({children, title = 'The show is about to be
     return () => clearTimeout(thanked);
   }, [celebrating, dismiss, phase, turn]);
 
+  useCurtainPull(greeting && phase === 'loading', loader, useCallback(() => setParting(true), []), enter);
   useEffect(() => {
     if (!greeting) return;
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape' || (event.key === 'Enter' && !(event.target instanceof HTMLButtonElement))) { event.preventDefault(); enter(); } };
@@ -196,9 +203,9 @@ export function CinemaLoaderProvider({children, title = 'The show is about to be
     if (!isLoading) return;
     return lockScroll();
   }, [isLoading]);
-  return <LoaderContext.Provider value={{isLoading, canReveal: phase !== 'loading', beginNavigation}}>
+  return <LoaderContext.Provider value={{isLoading, canReveal: phase !== 'loading' || parting, beginNavigation}}>
     <div className="cinema-page" inert={mounted && isLoading} aria-busy={isLoading} data-loader-phase={phase}>{children}</div>
-    {isLoading && <div key={sequence} className={turn ? 'cinema-loader gala' : 'cinema-loader'} data-phase={phase} data-intro={intro}>
+    {isLoading && <div key={sequence} ref={loader} className={turn ? 'cinema-loader gala' : 'cinema-loader'} data-phase={phase} data-intro={intro}>
       <div className="loader-curtain loader-curtain-left" aria-hidden="true"/>
       <div className="loader-curtain loader-curtain-right" aria-hidden="true"/>
       <div className="loader-valance" aria-hidden="true"/>
@@ -214,7 +221,7 @@ export function CinemaLoaderProvider({children, title = 'The show is about to be
       <div className="sr-only" role="status" aria-live="polite">{phase === 'opening' ? 'Your page is ready.' : 'Udayan Cinema. Preparing your page.'}</div>
       {intro && !greeting && phase === 'loading' && <button className="loader-skip" onClick={dismiss}>Skip intro <span aria-hidden="true">→</span></button>}
     </div>}
-    <GoldLeaf run={leaf}/>
+    <Release run={leaf}/><GoldLeaf run={leaf}/>
     {note && <AnniversaryNote onClose={() => setNote(false)}/>}
     {party.preview && <PreviewBar/>}
     <noscript><style>{'.cinema-loader{display:none!important}.cinema-page{visibility:visible!important}'}</style></noscript>

@@ -7,9 +7,8 @@ import {liveNow} from '@/lib/server/analytics';
 import {todaySummary} from '@/lib/server/listings';
 import AdminNav from '@/components/admin/admin-nav';
 import AdminTabBar from '@/components/admin/admin-tabbar';
+import Avatar from '@/components/admin/avatar';
 import {logout} from '../actions';
-
-const initials = (name: string) => name.split(/\s+/).filter(word => /^\p{L}/u.test(word)).slice(0, 2).map(word => word[0].toUpperCase()).join('');
 
 export default async function PanelLayout({children}: {children: React.ReactNode}) {
   const admin = await requireAdmin();
@@ -46,7 +45,7 @@ export default async function PanelLayout({children}: {children: React.ReactNode
         <div className="admin-topbar-tools">
           <a className="admin-round" href="/" target="_blank" rel="noreferrer" aria-label="Open the website"><ExternalLink size={19}/></a>
           <Link className="admin-round" href="/admin/submissions" aria-label={unread ? `Messages, ${unread} new` : 'Messages'}><Bell size={19}/>{unread > 0 && <i/>}</Link>
-          <Link className="admin-me" href="/admin/account"><span className="admin-avatar" aria-hidden="true">{initials(admin.name) || 'U'}</span>
+          <Link className="admin-me" href="/admin/account" aria-label={`My account: ${admin.name}`}><Avatar name={admin.name} photo={admin.avatar}/>
             <span><b>{admin.name}</b><small>{roleLabels[admin.role]}</small></span></Link>
         </div>
       </header>

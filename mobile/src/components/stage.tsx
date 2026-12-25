@@ -5,6 +5,7 @@ import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type Scrol
 import Animated, {cancelAnimation, Easing, FadeIn, FadeInDown, FadeOut, SlideInUp, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming, ZoomIn} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg, {Path} from 'react-native-svg';
+import {Bunch} from '@/art/balloons';
 import {Valance} from '@/art/curtains';
 import {Doodle, DoodleField, scatter, type Placed} from '@/art/doodles';
 import {Numerals} from '@/art/eighty';
@@ -31,7 +32,7 @@ export const Watermark = ({top}: {top: number}) => <View style={[StyleSheet.abso
 /** The top of a tab: curtain, title, anything that belongs with it, then the white floor. */
 export function TabTop({title, text, children}: {title: string; text?: string; children?: ReactNode}) {
   const {top} = useSafeAreaInsets(), {on, top: colors} = useDye();
-  return <LinearGradient colors={colors} start={{x: 0, y: 0}} end={{x: .7, y: 1}}>{on ? <Watermark top={top + 62}/> : <DoodleField items={scatter.top} color="#FFD34D" opacity={.14}/>}<View style={StyleSheet.absoluteFill}><Valance solid={top + 26}/></View><View style={{paddingTop: top + 78, paddingHorizontal: gutter, gap: 16, paddingBottom: 14}}><View style={{gap: 2}}><T as="hero" color="#fff">{title}</T>{text ? <T color="rgba(255,255,255,.92)">{text}</T> : null}</View>{children}</View><StageEdge height={26}/></LinearGradient>;
+  return <LinearGradient colors={colors} start={{x: 0, y: 0}} end={{x: .7, y: 1}}>{on ? <Watermark top={top + 62}/> : <DoodleField items={scatter.top} color="#FFD34D" opacity={.14}/>}{on && <Bunch height={122} style={{right: -6, top: top + 44}}/>}<View style={StyleSheet.absoluteFill}><Valance solid={top + 26}/></View><View style={{paddingTop: top + 78, paddingHorizontal: gutter, gap: 16, paddingBottom: 14}}><View style={{gap: 2}}><T as="hero" color="#fff">{title}</T>{text ? <T color="rgba(255,255,255,.92)">{text}</T> : null}</View>{children}</View><StageEdge height={26}/></LinearGradient>;
 }
 /** A full-width strip with curved edges, for the section that matters most on a page. */
 export function Band({tone, children}: {tone: 'red' | 'soft'; children: ReactNode}) {

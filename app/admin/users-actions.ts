@@ -1,11 +1,12 @@
 'use server';
 
-import {endSession, requireAdmin} from '@/lib/server/auth';
+import {requireAdmin} from '@/lib/server/auth';
 import {activeOwnerCount, createUser, deleteUser, findUserByEmail, getUser, isRole, roleLabels, updateUser} from '@/lib/server/users';
-import {passwordProblem, verifyPassword} from '@/lib/server/passwords';
+import {readOwner} from '@/lib/server/owner';
+import {dropAvatar} from '@/lib/server/app/accounts';
+import {passwordProblem} from '@/lib/server/passwords';
 import {logActivity} from '@/lib/server/activity';
 import {back, field, isEmail} from '@/lib/server/admin-helpers';
-import {redirect} from 'next/navigation';
 
 export async function addUser(formData: FormData) {
   const admin = await requireAdmin('settings');
@@ -18,7 +19,7 @@ export async function addUser(formData: FormData) {
   if (!isRole(role)) back('/admin/users', {error: 'Choose a role.'});
   const problem = passwordProblem(password);
   if (problem) back('/admin/users', {error: `Password: ${problem}`});
-  if (await findUserByEmail(email)) back('/admin/users', {error: 'An account with that email already exists.'});
+  if (await findUserByEmail(email) || email === (await readOwner()).email) back('/admin/users', {error: 'An account with that email already exists.'});
   await createUser({name, email, role, password});
   await logActivity(admin, `Added ${name} (${email}) as ${roleLabels[role]}`);
   back('/admin/users', {notice: 'user-added'});
@@ -29,7 +30,7 @@ async function userFrom(formData: FormData) {
   if (!user) back('/admin/users', {error: 'That account no longer exists.'});
   return user;
 }
-// There must always be an active owner account besides the server password.
+// There must always be an active owner account besides the main owner.
 async function keepsOwner(user: {role: string; active: boolean}, next: {role?: string; active?: boolean}) {
   const losesOwner = user.role === 'owner' && user.active && ((next.role && next.role !== 'owner') || next.active === false);
   return !losesOwner || await activeOwnerCount() > 1 || Boolean(process.env.ADMIN_PASSWORD);
@@ -66,22 +67,7 @@ export async function removeUser(formData: FormData) {
   if (user.id === admin.id) back('/admin/users', {error: 'You cannot delete your own account.'});
   if (!await keepsOwner(user, {active: false})) back('/admin/users', {error: 'Keep at least one active owner.'});
   await deleteUser(user.id);
+  if (user.avatar) await dropAvatar(user.avatar);
   await logActivity(admin, `Deleted the account for ${user.name} (${user.email})`);
   back('/admin/users', {notice: 'user-deleted'});
-}
-
-export async function changeOwnPassword(formData: FormData) {
-  const admin = await requireAdmin();
-  const user = await getUser(admin.id);
-  if (!user) back('/admin/account', {error: 'The server owner password is set in the server environment (ADMIN_PASSWORD).'});
-  if (!verifyPassword(String(formData.get('current') ?? ''), user.passwordHash)) back('/admin/account', {error: 'Your current password is not correct.'});
-  const password = String(formData.get('password') ?? '');
-  const problem = passwordProblem(password);
-  if (problem) back('/admin/account', {error: problem});
-  if (password !== formData.get('confirm')) back('/admin/account', {error: 'The new passwords do not match.'});
-  await updateUser(user.id, {password});
-  await logActivity(admin, 'Changed their password');
-  // The version bump signed this browser out too; sign in again with the new password.
-  await endSession();
-  redirect('/admin/login?notice=password');
 }

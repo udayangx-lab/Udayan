@@ -17,6 +17,7 @@ import {useFromTop} from '@/lib/back';
 import {confirm} from '@/lib/confirm';
 import {dayName, today} from '@/lib/dates';
 import {useCalm} from '@/lib/motion';
+import {NextEighty} from '@/components/gala';
 import {useDye} from '@/lib/party';
 import {c, font, gutter} from '@/lib/theme';
 
@@ -41,6 +42,7 @@ export default function You() {
       <View style={{paddingHorizontal: gutter}}><Rows>{user && <Row icon={UserRound} title="Account" text="Name, photo, password, delete account" onPress={() => router.push('/account')}/>}<Row icon={ShieldCheck} title="Privacy policy" onPress={() => void WebBrowser.openBrowserAsync(siteUrl + '/privacy')}/>
         <Row icon={Sparkles} title="Animations" text={calm ? 'Off. Udayan keeps still' : 'On'} right={<Switch value={!calm} onValueChange={motion => setPrefs({motion})} trackColor={{true: c.red, false: '#D8CDBE'}} thumbColor="#fff" accessibilityLabel="Animations"/>}/>
         {user && <Row icon={LogOut} title="Sign out" danger onPress={() => confirm('Sign out?', 'Your saved films stay with your account.', 'Sign out', () => void signOut())}/>}</Rows></View>
+      {on && <NextEighty/>}
       <T as="small" color={c.muted} center>Udayan Cinema {version}</T></View></TabScroll>;
 }
 const s = StyleSheet.create({part: {paddingHorizontal: gutter, gap: 12}, photo: {width: 88, height: 88, borderRadius: 44, borderWidth: 3, borderColor: c.sun, backgroundColor: c.sun, alignItems: 'center', justifyContent: 'center'}, empty: {marginHorizontal: gutter, padding: 18, flexDirection: 'row', gap: 14, alignItems: 'center'}});
