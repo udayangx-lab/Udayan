@@ -12,3 +12,10 @@ export function useCovering(active = true) {
 }
 /** Whether one of them is open now. */
 export const useCovered = () => useSyncExternalStore(listen, read, read);
+
+// Android keeps every drawing on the screen on the graphics chip, up to about twelve screens' worth, and draws in jerks beyond
+// that. So the stage of the page behind Udayan's closed curtain, which nobody can see, is put away until the curtain parts.
+let shut = false;
+const hung = () => shut;
+export function setCurtained(on: boolean) {if (on !== shut) {shut = on; say();}}
+export const useCurtained = () => useSyncExternalStore(listen, hung, hung);

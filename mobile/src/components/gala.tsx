@@ -1,16 +1,15 @@
 import {LinearGradient} from 'expo-linear-gradient';
 import {usePathname} from 'expo-router';
 import {ArrowRight} from 'lucide-react-native';
-import {useCallback, useEffect, useId, useRef, useState, type ReactNode} from 'react';
+import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
 import {BackHandler, Keyboard, PixelRatio, ScrollView, StyleSheet, Text, View} from 'react-native';
 import Animated, {cancelAnimation, Easing, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import Svg, {Defs, LinearGradient as Shade, Rect, Stop} from 'react-native-svg';
 import {Valance} from '@/art/curtains';
 import {box, Eighty} from '@/art/eighty';
-import {Spotlight} from '@/art/stage-light';
+import {pleats, Spotlight} from '@/art/stage-light';
 import {useApp} from '@/lib/app-state';
-import {useCovered} from '@/lib/cover';
+import {setCurtained, useCovered} from '@/lib/cover';
 import {useCalm} from '@/lib/motion';
 import {useParty, type Act} from '@/lib/party';
 import {font, foilGrad} from '@/lib/theme';
@@ -29,12 +28,9 @@ export function fitted(text: string, size: number, room: number) {
 export const Greeting = ({text, size = 24}: {text: string; size?: number}) => <Text maxFontSizeMultiplier={1.15} style={{fontFamily: bengali(text) ? font.bengali : font.heavy, fontSize: size, lineHeight: Math.round(size * 1.48), color: '#FFD979', textAlign: 'center'}}>{text}</Text>;
 
 /** Velvet in five folds, darker where it hangs from the rail and where it meets the floor. */
+const velvet = pleats(5, ['#33040D', '#7C0C1E', '#A8142B', '#6E0A1A', '#33040D'], [0, .28, .5, .7, 1]);
 function Cloth() {
-  const id = useId().replace(/\W/g, '');
-  return <><Svg width="100%" height="100%" viewBox="0 0 500 1000" preserveAspectRatio="none"><Defs>
-      <Shade id={`v${id}`} x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#33040D"/><Stop offset="0.28" stopColor="#7C0C1E"/><Stop offset="0.5" stopColor="#A8142B"/><Stop offset="0.7" stopColor="#6E0A1A"/><Stop offset="1" stopColor="#33040D"/></Shade>
-      <Shade id={`d${id}`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#1E0207" stopOpacity=".5"/><Stop offset="0.3" stopColor="#1E0207" stopOpacity=".12"/><Stop offset="0.62" stopColor="#1E0207" stopOpacity=".3"/><Stop offset="1" stopColor="#1E0207" stopOpacity=".78"/></Shade></Defs>
-      {[0, 1, 2, 3, 4].map(i => <Rect key={i} x={i * 100} y={0} width={101} height={1000} fill={`url(#v${id})`}/>)}<Rect width={500} height={1000} fill={`url(#d${id})`}/></Svg>
+  return <><LinearGradient {...velvet} style={StyleSheet.absoluteFill}/><LinearGradient colors={['rgba(30,2,7,.5)', 'rgba(30,2,7,.12)', 'rgba(30,2,7,.3)', 'rgba(30,2,7,.78)']} locations={[0, .3, .62, 1]} style={StyleSheet.absoluteFill}/>
     <LinearGradient colors={foilGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', left: 0, right: 0, bottom: 34, height: 5}}/><LinearGradient colors={foilGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', left: 0, right: 0, bottom: 27, height: 1.5}}/></>;
 }
 /** One line of the welcome, rising after the one above it. */
@@ -49,7 +45,7 @@ function Line({say, order, children}: {say: SharedValue<number>; order: number; 
  */
 function Curtain({act, onShut, onOpen}: {act: Act; onShut: () => void; onOpen: (greeted: boolean) => void}) {
   const {ready} = useApp(), {due, settle, greet, welcome, words} = useParty(), {top, bottom} = useSafeAreaInsets(), calm = useCalm(), [hello] = useState(act !== 'end' && greet);
-  const [size, setSize] = useState({width: 0, height: 0}), [below, setBelow] = useState(0), [shut, setShut] = useState(false), [scene, setScene] = useState<'mark' | 'welcome' | 'leaving'>('mark'), [entered, setEntered] = useState(false), [rested, setRested] = useState(false);
+  const [size, setSize] = useState({width: 0, height: 0}), [below, setBelow] = useState(0), [shut, setShut] = useState(false), [scene, setScene] = useState<'mark' | 'welcome' | 'leaving'>('mark'), [entered, setEntered] = useState(false), [rested, setRested] = useState(false), [dark, setDark] = useState(false), lit = (shut || act === 'open') && !dark;
   const cover = useSharedValue(act === 'open' || calm ? 0 : 1), cloth = useSharedValue(act === 'open' || calm ? 1 : 0), mark = useSharedValue(0), sun = useSharedValue(0), say = useSharedValue(0), gone = useSharedValue(0);
   const snug = size.height - top - bottom < 700, width = Math.min(size.width * (hello ? .7 : .76), 340, size.height * (hello && snug ? .36 : .44)), height = width * box.height / box.width, first = 148 / (width * 440 / box.width || 1);
 
@@ -65,6 +61,10 @@ function Curtain({act, onShut, onOpen}: {act: Act; onShut: () => void; onOpen: (
   useEffect(() => {if (shut) onShut();}, [onShut, shut]);
   // Behind the closed curtain the app follows the clock at once.
   useEffect(() => {if (shut) settle();}, [settle, shut]);
+  // The stage behind it is put away while it hangs closed, and is back before it parts.
+  const closedOver = shut && scene !== 'leaving';
+  useEffect(() => {setCurtained(closedOver);}, [closedOver]);
+  useEffect(() => () => setCurtained(false), []);
 
   const drawn = size.width > 0 && below > 0 && (shut || act === 'open');
   useEffect(() => {
@@ -88,7 +88,7 @@ function Curtain({act, onShut, onOpen}: {act: Act; onShut: () => void; onOpen: (
   useEffect(() => {
     if (scene !== 'leaving') return;
     const done = () => latest.current(entered), end = (over?: boolean) => {'worklet'; if (over) runOnJS(done)();};
-    gone.value = withTiming(1, {duration: 260, easing: Easing.in(Easing.quad)});
+    gone.value = withTiming(1, {duration: 260, easing: Easing.in(Easing.quad)}, over => {'worklet'; if (over) runOnJS(setDark)(true);});
     if (calm) cover.value = withDelay(160, withTiming(0, {duration: 260}, end)); else cloth.value = withDelay(170, withTiming(0, {duration: 980, easing: Easing.bezier(.6, 0, .2, 1)}, end));
   }, [calm, cloth, cover, entered, gone, scene]);
 
@@ -103,7 +103,7 @@ function Curtain({act, onShut, onOpen}: {act: Act; onShut: () => void; onOpen: (
   const emblem = useAnimatedStyle(() => ({opacity: act === 'open' ? 1 : Math.min(1, mark.value * 2), transform: [{translateY: from * (1 - mark.value)}, {scale: small + (1 - small) * mark.value}]})), content = useAnimatedStyle(() => ({opacity: 1 - gone.value, transform: [{scale: 1 + .07 * gone.value}]}));
   return <Animated.View accessibilityViewIsModal onLayout={event => {const {width: w, height: h} = event.nativeEvent.layout; setSize({width: w, height: h});}} style={[StyleSheet.absoluteFill, {zIndex: 60, overflow: 'hidden'}, whole]}>
     <Animated.View style={[{position: 'absolute', left: 0, top: 0, bottom: 0, width: '50.3%', transformOrigin: 'left'}, left]}><Cloth/></Animated.View><Animated.View style={[{position: 'absolute', right: 0, top: 0, bottom: 0, width: '50.3%', transformOrigin: 'right'}, right]}><Cloth/></Animated.View>
-    {size.width > 0 && <Animated.View style={[StyleSheet.absoluteFill, {pointerEvents: 'none'}, light]}><Spotlight left={0} width={size.width * .8} height={size.height * .74} side={1} delay={0}/><Spotlight left={size.width} width={size.width * .8} height={size.height * .74} side={-1} delay={1500}/></Animated.View>}
+    {lit && size.width > 0 && <Animated.View style={[StyleSheet.absoluteFill, {pointerEvents: 'none'}, light]}><Spotlight left={0} width={size.width * .8} height={size.height * .74} side={1} delay={0}/><Spotlight left={size.width} width={size.width * .8} height={size.height * .74} side={-1} delay={1500}/></Animated.View>}
     <Animated.View style={[{position: 'absolute', top: 0, left: 0, pointerEvents: 'none'}, rail]}><Valance solid={top + 16} gala/></Animated.View>
     <Animated.View style={[StyleSheet.absoluteFill, content]}><ScrollView showsVerticalScrollIndicator={false} bounces={false} contentContainerStyle={{flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingTop: head, paddingBottom: foot, paddingHorizontal: 26}}>
       <View style={{width, height}}>{drawn && <Animated.View style={emblem}><Eighty width={width} up={sun}/></Animated.View>}</View>
