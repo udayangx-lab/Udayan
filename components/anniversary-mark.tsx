@@ -21,7 +21,7 @@ export default function AnniversaryMark({className = '', draw = false, label}: {
         <radialGradient id={'glow' + id} gradientUnits="userSpaceOnUse" cx={sun.x} cy={sun.y - 60} r="260"><stop offset="0" stopColor="#E2402B"/><stop offset=".45" stopColor="#9E0E22"/><stop offset="1" stopColor="#4A0610"/></radialGradient>
         <clipPath id={'sky' + id} clipPathUnits="objectBoundingBox"><path transform={`scale(${1 / 452} ${1 / 350}) translate(6 4)`} d={arch(22, 32)}/></clipPath>
       </defs>
-      <path d={arch(30)} fill="#2A0509" stroke={url('foil')} strokeWidth="7"/><path d={arch(22, 32)} fill={url('glow')}/><rect x="82" y="278" width="276" height="62" rx="14" fill="#2A0509" stroke="#2A0509" strokeWidth="5"/>
+      <path d={arch(30)} fill="#2A0509" stroke={url('foil')} strokeWidth="7"/><path d={arch(22, 32)} fill={url('glow')}/><rect x="62" y="278" width="316" height="62" rx="14" fill="#2A0509" stroke="#2A0509" strokeWidth="5"/>
     </svg>
     <span className="anniv-mark-sky" style={{clipPath: url('sky')}}><svg className="anniv-mark-rays" viewBox={`${sun.x - 420} ${sun.y - 420} 840 840`}><defs><radialGradient id={'ray' + id} gradientUnits="userSpaceOnUse" cx={sun.x} cy={sun.y} r="330"><stop offset="0" stopColor="#FFE9A8" stopOpacity=".95"/><stop offset=".55" stopColor="#FFC850" stopOpacity=".5"/><stop offset="1" stopColor="#FFC850" stopOpacity=".12"/></radialGradient></defs><path d={rays} fill={url('ray')}/></svg></span>
     <svg viewBox={box}>
@@ -38,8 +38,8 @@ export default function AnniversaryMark({className = '', draw = false, label}: {
           <g clipPath={url('num')} fill="none"><g stroke="#8A5312" strokeOpacity=".7" strokeWidth="13">{numerals}</g><g stroke="#FFEFC0" strokeWidth="9">{numerals}</g></g></g>
         {draw && <g className="anniv-mark-thread" fill="none" stroke="#FFE9A8" strokeWidth="4" strokeLinejoin="round"><path d={eight} pathLength="1"/><path d={zero} pathLength="1"/></g>}
       </g>
-      <rect x="82" y="278" width="276" height="62" rx="14" fill="#2A0509" stroke={url('foil')} strokeWidth="5"/><rect x="90" y="286" width="260" height="46" rx="9" fill={url('foil')}/>
-      <path d={years} transform={`translate(${sun.x} 317.5)`} fill="#3A0610"/>
+      <rect x="62" y="278" width="316" height="62" rx="14" fill="#2A0509" stroke={url('foil')} strokeWidth="5"/><rect x="70" y="286" width="300" height="46" rx="9" fill={url('foil')}/>
+      <path d={years} transform={`translate(${sun.x} 316.2)`} fill="#3A0610"/>
     </svg>
     <svg className="anniv-mark-bulbs" viewBox={box} fill="#FFF3C9">{dots(0)}</svg><svg className="anniv-mark-bulbs late" viewBox={box} fill="#FFF3C9">{dots(1)}</svg>
   </span>;

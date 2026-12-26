@@ -42,7 +42,7 @@ export const sections: Section[] = [
   {id: 'home-hero', group: 'Home page', title: 'Hero', description: 'The welcome and booking flow at the top of the home page. The map, steps, and showtimes beside it update automatically.', path: ['home'], preview: '/', fields: [
     text('heroEyebrow', 'Greeting', {max: 80, hint: 'A word in Bengali (such as স্বাগতম) is shown large; English text is shown as a small heading.'}),
     heading('heroHeading', 'Main heading'), area('heroText', 'Introduction', {max: 300, rows: 2, hint: 'Start a new line for a line break.'}),
-    text('statValue', 'Third figure · value', {max: 12, hint: 'Beside “Since 1946 – 2026” and the number of cinemas, e.g. 7.1.'}), text('statLabel', 'Third figure · label', {max: 30}),
+    text('statValue', 'Third figure · value', {max: 12, hint: 'Beside “Entertaining since 1946” and the number of cinemas, e.g. 7.1.'}), text('statLabel', 'Third figure · label', {max: 30}),
   ]},
   {id: 'home-strip', group: 'Home page', title: 'Highlights ticker', description: 'The scrolling red ribbon below the hero. The yellow ribbon above it is filled in automatically.', path: ['home'], preview: '/', fields: [
     {name: 'strip', label: 'Highlights', kind: 'list', itemLabel: 'Highlight', min: 1, max: 6, fields: [{name: 'icon', label: 'Icon', kind: 'icon'}, text('text', 'Text', {max: 60})]},
@@ -54,7 +54,7 @@ export const sections: Section[] = [
     text('featureButton', 'Experience · button', {max: 40}),
     text('venuesEyebrow', 'Cinemas · small heading', {max: 80}), text('venuesHeading', 'Cinemas · heading', {max: 100}),
   ]},
-  {id: 'home-cafe', group: 'Home page', title: 'Café banner & heritage', description: 'The DPD Café banner and the “Since 1946 – 2026” section at the bottom of the home page.', path: ['home'], preview: '/', fields: [
+  {id: 'home-cafe', group: 'Home page', title: 'Café banner & heritage', description: 'The DPD Café banner and the “Entertaining since 1946” section at the bottom of the home page.', path: ['home'], preview: '/', fields: [
     text('cafeEyebrow', 'Café · small heading', {max: 80}), heading('cafeHeading', 'Café · heading'), area('cafeText', 'Café · text', {max: 300, rows: 2, hint: 'Start a new line for a line break.'}),
     image('cafeImage', 'Café · background photo'), text('cafeButton', 'Café · button', {max: 40}),
     {name: 'heritageYear', label: 'Heritage · year', kind: 'year'}, text('heritageCaption', 'Heritage · caption under the year', {max: 80}),

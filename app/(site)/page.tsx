@@ -1,6 +1,6 @@
 import type {Metadata} from 'next';
 import YearCounter, {SinceYear} from '@/components/year-counter';
-import {since, untilToday} from '@/lib/since';
+import {since, sinceWords} from '@/lib/since';
 import {MotionLink as Link} from '@/components/site-motion';
 import {ArrowUpRight, ArrowRight, MapPin} from 'lucide-react';
 import {BookingLink} from '@/components/site-shell';
@@ -37,7 +37,7 @@ export default async function Home() {
   </>;
   const intro = <OnAnniversary party={party && <AnniversaryIntro words={words}/>}>{usual}</OnAnniversary>;
   const stats = [
-    {value: <SinceYear year={Number(h.heritageYear) || 1946}/>, label: 'Entertaining Hooghly'},
+    {value: <SinceYear year={Number(h.heritageYear) || 1946}/>, label: 'In Hooghly'},
     {value: cinemas.length, label: cinemas.length === 1 ? 'Cinema' : 'Cinemas'},
     {value: h.statValue, label: h.statLabel},
   ];
@@ -87,7 +87,7 @@ export default async function Home() {
         <div className="section-head"><div><span className="eyebrow light">{h.venuesEyebrow}</span><h2>{h.venuesHeading}</h2></div>
           <Link className="text-link on-dark" href="/contact">Plan your visit<ArrowUpRight size={18}/></Link></div>
         <div className="venue-grid">{cinemas.map((c, i) => <article className="venue-card" key={c.id}>
-          <div className="venue-image"><img src={c.image} alt={'Udayan Cinema ' + c.name} loading="lazy"/><span className="venue-since glass">SINCE <YearCounter year={Number(c.since)}/>{untilToday(c.since)}</span></div>
+          <div className="venue-image"><img src={c.image} alt={'Udayan Cinema ' + c.name} loading="lazy"/><span className="venue-since glass">{sinceWords(c.since).toUpperCase()} <YearCounter year={Number(c.since)}/></span></div>
           <div className="venue-info glass">
             <div><span className="eyebrow">UDAYAN CINEMA</span><h3>{c.name}</h3><p><MapPin size={16}/>{c.address}</p></div>
             <BookingLink className="circle-link" cinemaIndex={i} aria-label={'Book tickets at ' + c.name + ' on District'}><span className="sr-only">Book tickets</span></BookingLink>

@@ -47,7 +47,7 @@ async function waitForFirstFrame(signal: AbortSignal) {
   ]);
 }
 
-export function CinemaLoaderProvider({children, title = 'The show is about to begin.', caption = 'UDAYAN CINEMA · SINCE 1946 – 2026'}: {children: ReactNode; title?: string; caption?: string}) {
+export function CinemaLoaderProvider({children, title = 'The show is about to begin.', caption = 'ENTERTAINING SINCE 1946'}: {children: ReactNode; title?: string; caption?: string}) {
   const pathname = usePathname();
   const [phase, setPhase] = useState<Phase>('loading');
   const [mounted, setMounted] = useState(false);

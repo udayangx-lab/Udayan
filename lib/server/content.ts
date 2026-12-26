@@ -9,7 +9,7 @@ export type Notifications = {recipients: string[]; overrides: Partial<Record<For
 export const defaultAutoReply: AutoReply = {
   enabled: false, forms: [...formTypes],
   subject: 'We’ve received your {form} · {reference}',
-  message: 'Dear {name},\n\nThank you for contacting Udayan Cinema. We have received your {form} (reference {reference}), and our team will get back to you soon.\n\nWarm regards,\nUdayan Cinema\nEntertaining since 1946 – 2026',
+  message: 'Dear {name},\n\nThank you for contacting Udayan Cinema. We have received your {form} (reference {reference}), and our team will get back to you soon.\n\nWarm regards,\nUdayan Cinema\nEntertaining since 1946',
 };
 
 export async function readSetting<T>(key: string): Promise<T | null> {

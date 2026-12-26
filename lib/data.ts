@@ -70,7 +70,7 @@ const page = (title: string, eyebrow: string, heading: string, description: stri
 // The hero's words before the 80th anniversary.
 const retiredHero = {heroEyebrow: 'স্বাগতম', heroHeading: 'Some stories\ndeserve a\n*bigger screen.*', heroText: 'Find your nearest Udayan, pick a show,\nand choose your seats on District.'};
 export const defaultContent: SiteContent = {
-  announcement: 'ENTERTAINING GENERATIONS. SINCE 1946 – 2026.',
+  announcement: 'ENTERTAINING SINCE 1946',
   contactEmail: 'contact@udayancinema.com',
   facebook: 'https://www.facebook.com/udayancinema',
   cinemas, upcoming,
@@ -97,7 +97,7 @@ export const defaultContent: SiteContent = {
   pages: {
     movies: page('Movies & showtimes', 'YOUR NEXT MOVIE STARTS HERE', 'Meet you at the movies.', 'Find a story you’ll love. Choose your cinema above, then browse the latest shows and book your seats on District.'),
     experience: page('The Udayan experience', 'BUILT AROUND THE BIG SCREEN', 'Cinema. With all the feels.', 'From the first frame to the final credits, settle into an experience made for movie lovers.'),
-    about: page('Our story', 'ENTERTAINING SINCE 1946 – 2026', 'Generations of movie magic.', 'A family’s vision. A neighbourhood landmark. A love for cinema that keeps growing.'),
+    about: page('Our story', 'ENTERTAINING SINCE 1946', 'Generations of movie magic.', 'A family’s vision. A neighbourhood landmark. A love for cinema that keeps growing.'),
     gallery: page('Gallery', 'TAKE A LOOK AROUND', 'Step inside Udayan.', 'The spaces, the seats, and the shared moments that make a trip to the movies special.'),
     'dpd-cafe': page('DPD Lounge & Café', 'THE DPD LOUNGE & CAFÉ', 'Good films. Great company.', 'Before the show, after the credits, or just because. There’s always a reason to stop by.'),
     contact: page('Contact & directions', 'WE’LL SAVE YOU A WARM WELCOME', 'Your next outing starts here.', 'Find your cinema, get directions, or talk to our team. We’re happy to help.'),
@@ -152,7 +152,7 @@ export const defaultContent: SiteContent = {
   gallery: {
     photos: withIds('gallery', [
       {src: '/images/venues/udayan-sheoraphuli-building.webp', alt: 'Udayan Cinema, Sheoraphuli'},
-      {src: '/images/venues/udayan-sheoraphuli-entrance.webp', alt: 'Entertaining Sheoraphuli since 1946 – 2026'},
+      {src: '/images/venues/udayan-sheoraphuli-entrance.webp', alt: 'Entertaining Sheoraphuli since 1946'},
       {src: '/images/venues/udayan-sheoraphuli-audi-1.webp', alt: 'Audi 1, Sheoraphuli'},
       {src: '/images/venues/udayan-sheoraphuli-audi-2.webp', alt: 'Recliners in Audi 2, Sheoraphuli'},
       {src: '/images/venues/udayan-sheoraphuli-housefull.webp', alt: 'A housefull show'},
@@ -209,8 +209,8 @@ export const defaultContent: SiteContent = {
     cafeEnquiry: choices('cafe-enquiry', ['Menu and offers', 'Plan a get-together', 'Celebrate an occasion', 'Something else']),
   },
   footer: {eyebrow: 'TONIGHT AT UDAYAN', heading: 'Your seat is', highlight: 'waiting.', text: 'Pick a show and choose your seats on District in under a minute.',
-    tagline: 'Great stories. Shared memories.\nYour cinema, since 1946 – 2026.'},
-  loader: {title: 'The show is about to begin.', caption: 'UDAYAN CINEMA · SINCE 1946 – 2026'},
+    tagline: 'Great stories. Shared memories.\nEntertaining since 1946.'},
+  loader: {title: 'The show is about to begin.', caption: 'ENTERTAINING SINCE 1946'},
   career: {
     image: '/images/venues/udayan-sheoraphuli-lobby.webp', imageAlt: 'Udayan Cinema’s welcoming lobby in Sheoraphuli', imageCaption: 'GREAT EXPERIENCES START WITH GREAT PEOPLE.',
     eyebrow: 'MAKE A CAREER WITH US', heading: 'Your next chapter.\nOur shared story.',

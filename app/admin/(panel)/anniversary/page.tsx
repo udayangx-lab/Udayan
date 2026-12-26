@@ -16,7 +16,7 @@ export default async function AnniversaryPage({searchParams}: {searchParams: Pro
   const usual = samePlan({mode, startsAt, endsAt}, defaultAnniversary), clock = (iso: string) => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit'}).format(new Date(iso));
   const tried = testers.length ? anniversaryState(testerPlan(settings, now), now).stage : null, rehearsing = Boolean(trial.startsAt) && now < Date.parse(trial.endsAt);
   return <>
-    <header className="admin-header"><div><span className="admin-eyebrow">Since 1946 – 2026</span><h1>80th anniversary</h1>
+    <header className="admin-header"><div><span className="admin-eyebrow">Entertaining since 1946</span><h1>80th anniversary</h1>
       <p className="admin-subtitle">A premiere look with a welcome, for the website and the app. It is temporary: when it ends, your usual design is back exactly as it was.</p></div></header>
     <Notice searchParams={searchParams}/>
     <AnniversaryPanel key={mode + startsAt + endsAt} plan={{mode, startsAt, endsAt}} now={now}/>

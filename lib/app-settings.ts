@@ -6,7 +6,7 @@ export const sceneLabels: Record<IntroScene, string> = {projector: 'Projector an
 export type IntroSlide = {scene: IntroScene; title: string; text: string};
 export const homeSections = ['comingSoon', 'experience', 'cafe', 'blog', 'heritage'] as const;
 export type HomeSection = typeof homeSections[number];
-export const sectionLabels: Record<HomeSection, string> = {comingSoon: 'Coming soon', experience: 'The Udayan experience', cafe: 'DPD Café', blog: 'From the blog', heritage: 'Since 1946 – 2026'};
+export const sectionLabels: Record<HomeSection, string> = {comingSoon: 'Coming soon', experience: 'The Udayan experience', cafe: 'DPD Café', blog: 'From the blog', heritage: 'Entertaining since 1946'};
 
 export type AppSettings = {
   intro: {enabled: boolean; slides: IntroSlide[]};

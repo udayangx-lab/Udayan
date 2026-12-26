@@ -93,7 +93,7 @@ export default function CinemaScene() {
         </g>
         <g className="cs-title">
           <text x="1090" y="140" className="cs-title-main">UDAYAN</text>
-          <text x="1090" y="164" className="cs-title-sub">CINEMA · SINCE 1946 – 2026</text>
+          <text x="1090" y="164" className="cs-title-sub">CINEMA · ENTERTAINING SINCE 1946</text>
           <text x="1090" y="198" className="cs-title-tag">SHEORAPHULI · TARAKESWAR</text>
           <rect x="880" y="66" width="90" height="152" fill="url(#cs-shine)" className="cs-shine"/>
         </g>
@@ -135,8 +135,8 @@ export default function CinemaScene() {
       {/* Clapperboard, snapping shut every few seconds */}
       <g className="cs-clapper">
         <rect x="1352" y="238" width="68" height="46" rx="4" className="cs-clapper-board"/>
-        <text x="1386" y="258" className="cs-clapper-text">UDAYAN</text>
-        <text x="1386" y="274" className="cs-clapper-text small">SINCE 1946 – 2026</text>
+        <text x="1386" y="256" className="cs-clapper-text">UDAYAN</text>
+        <text x="1386" y="267" className="cs-clapper-text small">ENTERTAINING</text><text x="1386" y="275" className="cs-clapper-text small">SINCE 1946</text>
         <rect x="1352" y="228" width="68" height="10" fill="url(#cs-stripes)"/>
         <g className="cs-clapper-stick"><rect x="1352" y="216" width="68" height="10" fill="url(#cs-stripes)"/></g>
       </g>

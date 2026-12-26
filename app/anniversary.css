@@ -110,7 +110,7 @@ body:has(.site-root.gala){background:#FFFCF4}
 .anniv-frame:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(20,0,4,.82))}
 .anniv-frame>b{position:absolute;z-index:1;left:14px;bottom:9px;font:800 clamp(38px,3.5vw,52px)/1 var(--display);letter-spacing:-.05em;padding-right:.08em;background:var(--foil-text);-webkit-background-clip:text;background-clip:text;color:transparent}
 .anniv-frame>b{filter:drop-shadow(0 1px 4px rgba(20,0,4,.85))}
-.anniv-frame>b>small{display:block;font:800 12px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+.anniv-frame>b>small{display:block;font:800 12px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px;-webkit-text-fill-color:#FFF6D6}
 .anniv-film h3{color:var(--ivory);font-size:17px;font-weight:800}
 .anniv-film p{margin-top:5px;font-size:14px;line-height:1.55}
 .gala .anniv-story+.movies-band{margin-top:0}

@@ -82,7 +82,7 @@ export default function SiteShell({content, children, extra = {more: [], footer:
     <header className="header" data-floating={floating}>
       <div className="header-bar">
         <div className="container header-inner">
-          <Link href="/" aria-label="Udayan Cinema home" className="brand"><img src={anniversary ? '/images/udayan-logo-on-dark.webp' : '/images/udayancinema-logo.png'} alt="Udayan Cinema — since 1946 – 2026" width="92" height="76"/>{anniversary && <span className="brand-eighty" aria-hidden="true"><i/>YEARS</span>}</Link>
+          <Link href="/" aria-label="Udayan Cinema home" className="brand"><img src={anniversary ? '/images/udayan-logo-on-dark.webp' : '/images/udayancinema-logo.png'} alt="Udayan Cinema — entertaining since 1946" width="92" height="76"/>{anniversary && <span className="brand-eighty" aria-hidden="true"><i/>YEARS</span>}</Link>
           <nav className="desktop-nav" aria-label="Main navigation">{nav.map(n => <Link className={pathname === n.href ? 'active' : ''} key={n.href} href={n.href}>{n.label}</Link>)}<HeaderMore key={pathname} pathname={pathname} items={[...moreNav, ...extra.more]}/></nav>
           <div className="header-actions">
             <CinemaPicker key={pathname} index={index} onChange={setIndex} locationStatus={status} onLocate={locate}/>
@@ -97,7 +97,7 @@ export default function SiteShell({content, children, extra = {more: [], footer:
       <Air where="footer"/>
       <ShapeDivider shape="wave" side="top"/>
       <div className="container footer-cta">
-        {anniversary ? <div><span className="eyebrow light">SINCE 1946 – 2026</span><h2>Here’s to <span>the next eighty.</span></h2><p>Thank you for every first day, first show, and every Sunday in between.</p></div>
+        {anniversary ? <div><span className="eyebrow light">ENTERTAINING SINCE 1946</span><h2>Here’s to <span>the next eighty.</span></h2><p>Thank you for every first day, first show, and every Sunday in between.</p></div>
           : <div><span className="eyebrow light">{content.footer.eyebrow}</span><h2>{content.footer.heading} <span>{content.footer.highlight}</span></h2><p>{content.footer.text}</p></div>}
         <div className="footer-cta-actions"><BookingLink className="button white"><Ticket size={17}/>Book tickets</BookingLink><Link className="button outline-light" href="/movies">Now showing<ArrowUpRight size={17}/></Link></div>
         {anniversary && <><Bunch className="anniv-footer-bunch"/><span className="anniv-lights" aria-hidden="true"/></>}
