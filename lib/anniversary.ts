@@ -1,4 +1,4 @@
-// Udayan's 80th anniversary: 27 December 1946 to 27 December 2026. One schedule and one set of words for the website and
+// Udayan's 80th anniversary: 27 December 1946 to 27 December 2026, celebrated for that day and the week after it. One schedule and one set of words for the website and
 // the app, managed under Admin → 80th anniversary. Only data and clock arithmetic here, so every part shares and tests it.
 export const anniversaryModes = ['schedule', 'on', 'off'] as const;
 export type AnniversaryMode = typeof anniversaryModes[number];
@@ -9,9 +9,9 @@ export type AnniversaryWords = {strip: string; bengali: string; welcomeHeading: 
 export type Anniversary = AnniversaryPlan & {words: AnniversaryWords; /** App accounts that see the theme before everyone else, for trying it on a phone. */ testers: string[]; /** Their own rehearsal of the clock. Empty: they simply see the theme. */ trial: {startsAt: string; endsAt: string}};
 
 export const defaultAnniversary: Anniversary = {
-  mode: 'schedule', startsAt: '2026-12-27T00:00:00+05:30', endsAt: '2026-12-28T00:00:00+05:30',
+  mode: 'schedule', startsAt: '2026-12-27T00:00:00+05:30', endsAt: '2027-01-04T00:00:00+05:30',
   words: {
-    strip: 'UDAYAN TURNS 80 TODAY. THANK YOU, HOOGHLY.',
+    strip: 'UDAYAN TURNS 80. THANK YOU, HOOGHLY.',
     bengali: 'আপনাদের ভালোবাসায় ৮০ বছর',
     welcomeHeading: 'Welcome to our\n*80th anniversary.*',
     welcomeText: 'On 27 December 1946, the first curtain rose at Udayan. Thank you for being part of every show since.',

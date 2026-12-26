@@ -678,7 +678,11 @@
 /* 80th anniversary ========================================================= */
 .party-panel{padding:0;overflow:hidden}
 .party-stage{display:flex;align-items:center;gap:clamp(18px,3vw,40px);padding:clamp(20px,3vw,34px);color:rgba(255,240,214,.88);background:repeating-linear-gradient(90deg,rgba(18,0,3,.34) 0,rgba(18,0,3,.04) 24px,rgba(255,150,140,.08) 42px,rgba(18,0,3,.06) 60px,rgba(18,0,3,.34) 86px),radial-gradient(80% 120% at 20% 20%,#A30E23,#4A0812 62%,#2A0509)}
-.party-mark{flex:none;width:clamp(130px,19vw,232px);height:auto;filter:drop-shadow(0 16px 20px rgba(10,0,2,.5))}
+.anniv-mark{position:relative;display:block;aspect-ratio:452/350}
+.anniv-mark>svg,.anniv-mark-sky{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.anniv-mark-sky>svg{position:absolute;left:-42.92%;top:-37.14%;width:185.84%;height:240%}
+.party-mark{flex:none;width:clamp(130px,19vw,232px)}
+.party-mark .anniv-mark-back{filter:drop-shadow(0 16px 20px rgba(10,0,2,.5))}
 .party-title{font:700 clamp(19px,2vw,25px)/1.2 var(--display);letter-spacing:-.02em;color:#FFF6E0;margin-bottom:12px}
 .party-digits{display:flex;gap:10px;margin-bottom:14px}
 .party-digits span{display:grid;justify-items:center;gap:4px;min-width:clamp(56px,7vw,82px);padding:12px 8px 9px;border-radius:14px;border:1px solid rgba(243,204,114,.4);background:rgba(18,0,3,.34);font-size:11px;font-weight:650;letter-spacing:.06em}

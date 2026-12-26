@@ -135,7 +135,7 @@ function Curtain({act, onShut, onOpen}: {act: Act; onShut: () => void; onOpen: (
           {words.welcomeText ? <Line say={say} order={2}><T color="rgba(255,240,214,.9)" center maxFontSizeMultiplier={1.2} style={[{marginTop: snug ? 8 : 12, maxWidth: 340}, snug && {fontSize: 14.5, lineHeight: 21}]}>{words.welcomeText}</T></Line> : null}
           <Line say={say} order={3}><Button label={words.welcomeButton} kind="gold" icon={ArrowRight} trailing busy={entered && !ready} onPress={enter} style={{marginTop: snug ? 16 : 24, minWidth: 236}}/></Line>
           <View style={{marginTop: snug ? 12 : 18, height: 22, opacity: tall ? 0 : 1}}><Line say={say} order={4}><SwipeHint/></Line></View></View>
-        : <View onLayout={event => setBelow(event.nativeEvent.layout.height)} style={{alignItems: 'center', paddingTop: 26}} accessibilityLiveRegion="polite"><Line say={say} order={0}><T as="h2" color="#fff" center maxFontSizeMultiplier={1.12}>{act === 'end' ? 'Thank you for\ncelebrating with us.' : 'Eighty years.\nThe show goes on.'}</T></Line><Line say={say} order={2}><T as="small" color="#F3CC72" center maxFontSizeMultiplier={1.12} style={{marginTop: 6}}>Since 27 December 1946</T></Line></View>}
+        : <View onLayout={event => setBelow(event.nativeEvent.layout.height)} style={{alignItems: 'center', paddingTop: 26}} accessibilityLiveRegion="polite"><Line say={say} order={0}><T as="h2" color="#fff" center maxFontSizeMultiplier={1.12}>{act === 'end' ? 'Thank you for\ncelebrating with us.' : 'Eighty years.\nThe show goes on.'}</T></Line><Line say={say} order={2}><T as="small" color="#F3CC72" center maxFontSizeMultiplier={1.12} style={{marginTop: 6}}>Since 1946 – 2026</T></Line></View>}
     </ScrollView></Animated.View></Animated.View></GestureDetector>
   </Animated.View>;
 }
@@ -156,7 +156,7 @@ function Riser({index, of, clock, width, height}: {index: number; of: number; cl
 /** The last words of a page on the anniversary. */
 export function NextEighty() {
   return <View style={{overflow: 'hidden', borderRadius: 28, marginHorizontal: 20, minHeight: 190, justifyContent: 'center'}}><LinearGradient colors={['#7C0C1E', '#4A0812', '#2A0509']} start={{x: 0, y: 0}} end={{x: 1, y: 1}} style={StyleSheet.absoluteFill}/><Bunch height={186} style={{right: -14, bottom: 6}}/>
-    <View style={{padding: 24, paddingRight: 132, gap: 8}}><T as="small" color="#F3CC72">1946 – 2026</T><T as="h1" color="#fff">{gilt('Here’s to\n*the next eighty.*')}</T><T as="small" color="rgba(255,240,214,.86)">{'Thank you for every\nfirst day, first show.'}</T></View><LinearGradient colors={foilGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 4}}/></View>;
+    <View style={{padding: 24, paddingRight: 132, gap: 8}}><T as="small" color="#F3CC72">Since 1946 – 2026</T><T as="h1" color="#fff">{gilt('Here’s to\n*the next eighty.*')}</T><T as="small" color="rgba(255,240,214,.86)">{'Thank you for every\nfirst day, first show.'}</T></View><LinearGradient colors={foilGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 4}}/></View>;
 }
 /** Balloons and gold leaf over the app for a few seconds after the welcome, then nothing. */
 function GoldLeaf({onDone}: {onDone: () => void}) {

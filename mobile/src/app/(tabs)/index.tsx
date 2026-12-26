@@ -20,7 +20,7 @@ import {SnapCarousel} from '@/components/snap-carousel';
 import {StageEdge} from '@/components/stage';
 import {LeadStory, StoryRow} from '@/components/stories';
 import {Usp} from '@/components/usp';
-import {Button, Empty, Photo, Press, SectionHead, Skeleton, SunText, T} from '@/components/ui';
+import {Button, Empty, Photo, Press, SectionHead, SinceYear, Skeleton, T} from '@/components/ui';
 import {api, asset, type Film, type PostCard} from '@/lib/api';
 import {filmsAt, soonFilms, useApp} from '@/lib/app-state';
 import {useBack, useFromTop} from '@/lib/back';
@@ -99,7 +99,7 @@ export default function Home() {
         {home.sections.cafe && <View><SectionHead title="DPD Lounge & Café" action="Visit" onPress={() => router.push('/cafe')}/><View style={{paddingHorizontal: gutter}}><Press onPress={() => router.push('/cafe')} scale={.985} accessibilityLabel="DPD Lounge and Café" style={{borderRadius: radius.lg, overflow: 'hidden', height: 232, justifyContent: 'flex-end'}}><Photo src={start.cafe.photos[0]?.src || start.cafe.image} alt="DPD Lounge & Café" style={StyleSheet.absoluteFill}/><LinearGradient colors={['rgba(18,4,7,0)', 'rgba(18,4,7,.86)']} locations={[.3, 1]} style={StyleSheet.absoluteFill}/><T as="h3" color="#fff" style={{padding: 20}}>A catch-up over coffee, a bite before the show.</T></Press></View></View>}
         {home.sections.blog && posts.length > 0 && <View><SectionHead title="Film stories" action="Read all" onPress={() => router.push('/blog')}/><T color={c.muted} style={{paddingHorizontal: gutter, marginTop: -8, marginBottom: 16}}>News, guides and what to watch at Udayan.</T><View style={{paddingHorizontal: gutter, gap: 12}}><LeadStory post={posts[0]}/>{posts.slice(1, 4).map(post => <StoryRow key={post.slug} post={post}/>)}</View></View>}
         {on && <NextEighty/>}
-        {home.sections.heritage && <Press onPress={() => router.push('/story')} scale={.99} style={{paddingHorizontal: gutter, paddingBottom: 26}}><SunText size={112}>{start.heritage.year}</SunText><View style={{marginTop: 10}}><T as="h1">{start.heritage.heading.replace(/\n/g, ' ')}</T></View><T color={c.muted} style={{marginTop: 8}}>{start.heritage.text}</T></Press>}
+        {home.sections.heritage && <Press onPress={() => router.push('/story')} scale={.99} style={{paddingHorizontal: gutter, paddingBottom: 26}}><SinceYear year={start.heritage.year} size={112}/><View style={{marginTop: 10}}><T as="h1">{start.heritage.heading.replace(/\n/g, ' ')}</T></View><T color={c.muted} style={{marginTop: 8}}>{start.heritage.text}</T></Press>}
         {!listings && !offline && <Empty title="Fetching the shows" text="One moment while we get today’s listings."/>}
       </View>
     </Animated.ScrollView>

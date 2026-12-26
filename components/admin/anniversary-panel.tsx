@@ -8,7 +8,7 @@ import {anniversaryState, indiaTime, type AnniversaryMode, type AnniversaryPlan}
 import AnniversaryMark from '@/components/anniversary-mark';
 
 const choices: {mode: AnniversaryMode; label: string; hint: string; icon: typeof Power}[] = [
-  {mode: 'off', label: 'Off', hint: 'Nobody sees it, not even on the day.', icon: Power},
+  {mode: 'off', label: 'Off', hint: 'Nobody sees it, even during the scheduled days.', icon: Power},
   {mode: 'schedule', label: 'On schedule', hint: 'Starts and ends by itself at the times below.', icon: CalendarClock},
   {mode: 'on', label: 'On now', hint: 'Everyone sees it until you change this.', icon: Sparkles},
 ];

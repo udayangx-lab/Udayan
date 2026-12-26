@@ -4,10 +4,11 @@ import {connection} from 'next/server';
 import {can, getAdmin} from './auth';
 import {merge, readSetting, writeSetting} from './content';
 import {anniversaryModes, defaultAnniversary, previewCookie, previewPlan, readPreview, samePlan, testerPlan, type Anniversary, type AnniversaryFeed, type AppAnniversary} from '@/lib/anniversary';
+import {currentYears} from '@/lib/since';
 import {readSession} from './app/accounts';
 
 export async function readAnniversary(): Promise<Anniversary> {
-  const saved = merge(defaultAnniversary, await readSetting<Partial<Anniversary>>('anniversary'));
+  const saved = currentYears(merge(defaultAnniversary, await readSetting<Partial<Anniversary>>('anniversary')));
   return {...saved, mode: anniversaryModes.includes(saved.mode) ? saved.mode : defaultAnniversary.mode, testers: saved.testers.filter(item => typeof item === 'string')};
 }
 export async function saveAnniversary(update: Partial<Anniversary>) {await writeSetting('anniversary', {...await readAnniversary(), ...update});}

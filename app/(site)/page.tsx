@@ -1,5 +1,6 @@
 import type {Metadata} from 'next';
-import YearCounter from '@/components/year-counter';
+import YearCounter, {SinceYear} from '@/components/year-counter';
+import {since, untilToday} from '@/lib/since';
 import {MotionLink as Link} from '@/components/site-motion';
 import {ArrowUpRight, ArrowRight, MapPin} from 'lucide-react';
 import {BookingLink} from '@/components/site-shell';
@@ -36,7 +37,7 @@ export default async function Home() {
   </>;
   const intro = <OnAnniversary party={party && <AnniversaryIntro words={words}/>}>{usual}</OnAnniversary>;
   const stats = [
-    {value: <YearCounter year={Number(h.heritageYear) || 1946}/>, label: 'Entertaining since'},
+    {value: <SinceYear year={Number(h.heritageYear) || 1946}/>, label: 'Entertaining Hooghly'},
     {value: cinemas.length, label: cinemas.length === 1 ? 'Cinema' : 'Cinemas'},
     {value: h.statValue, label: h.statLabel},
   ];
@@ -44,9 +45,9 @@ export default async function Home() {
   const ticker = (hidden: boolean) => <ul className="ticker-list" aria-hidden={hidden || undefined}>
     {[...h.strip, ...h.strip].map((item, i) => <li key={item.id + i}><ContentIcon name={item.icon} aria-hidden="true"/>{item.text}</li>)}
   </ul>;
-  const goldWords = ['Now showing', 'Book on District', ...cinemas.map(c => 'Udayan ' + c.name), 'Since ' + (h.heritageYear || '1946')];
+  const goldWords = ['Now showing', 'Book on District', ...cinemas.map(c => 'Udayan ' + c.name), since(h.heritageYear || '1946')];
   const ribbon = (list: string[]) => <ul className="ticker-list">{[...list, ...list].map((word, i) => <li key={i}>{word}</li>)}</ul>;
-  const gold = <OnAnniversary party={party && ribbon(['80 years of Udayan', '৮০ বছর পূর্তি', '27 December 1946', 'Thank you, Hooghly', ...cinemas.map(c => c.name)])}>{ribbon(goldWords)}</OnAnniversary>;
+  const gold = <OnAnniversary party={party && ribbon(['80 years of Udayan', '৮০ বছর পূর্তি', since(1946), 'Thank you, Hooghly', ...cinemas.map(c => c.name)])}>{ribbon(goldWords)}</OnAnniversary>;
   return <>
     <JsonLd data={shows}/>
     <section className="hero">
@@ -86,7 +87,7 @@ export default async function Home() {
         <div className="section-head"><div><span className="eyebrow light">{h.venuesEyebrow}</span><h2>{h.venuesHeading}</h2></div>
           <Link className="text-link on-dark" href="/contact">Plan your visit<ArrowUpRight size={18}/></Link></div>
         <div className="venue-grid">{cinemas.map((c, i) => <article className="venue-card" key={c.id}>
-          <div className="venue-image"><img src={c.image} alt={'Udayan Cinema ' + c.name} loading="lazy"/><span className="venue-since glass">SINCE <YearCounter year={Number(c.since)}/></span></div>
+          <div className="venue-image"><img src={c.image} alt={'Udayan Cinema ' + c.name} loading="lazy"/><span className="venue-since glass">SINCE <YearCounter year={Number(c.since)}/>{untilToday(c.since)}</span></div>
           <div className="venue-info glass">
             <div><span className="eyebrow">UDAYAN CINEMA</span><h3>{c.name}</h3><p><MapPin size={16}/>{c.address}</p></div>
             <BookingLink className="circle-link" cinemaIndex={i} aria-label={'Book tickets at ' + c.name + ' on District'}><span className="sr-only">Book tickets</span></BookingLink>
@@ -105,7 +106,7 @@ export default async function Home() {
     <section className="band band-blush heritage-band">
       <ShapeDivider shape="tilt" side="top"/>
       <div className="heritage container"><SectionBalloons className="anniv-heritage-bunch"/>
-        <span className="heritage-year"><YearCounter year={Number(h.heritageYear)}/><span className="heritage-caption">{h.heritageCaption}</span></span>
+        <span className="heritage-year"><SinceYear year={Number(h.heritageYear)}/><span className="heritage-caption">{h.heritageCaption}</span></span>
         <div><span className="eyebrow">{h.heritageEyebrow}</span><h2><Lines text={h.heritageHeading}/></h2><p>{h.heritageText}</p>
           <Link className="text-link" href="/about">{h.heritageLink}<ArrowRight size={18}/></Link></div>
       </div>

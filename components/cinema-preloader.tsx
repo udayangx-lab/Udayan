@@ -47,7 +47,7 @@ async function waitForFirstFrame(signal: AbortSignal) {
   ]);
 }
 
-export function CinemaLoaderProvider({children, title = 'The show is about to begin.', caption = 'ENTERTAINING SINCE 1946'}: {children: ReactNode; title?: string; caption?: string}) {
+export function CinemaLoaderProvider({children, title = 'The show is about to begin.', caption = 'UDAYAN CINEMA · SINCE 1946 – 2026'}: {children: ReactNode; title?: string; caption?: string}) {
   const pathname = usePathname();
   const [phase, setPhase] = useState<Phase>('loading');
   const [mounted, setMounted] = useState(false);
@@ -64,7 +64,7 @@ export function CinemaLoaderProvider({children, title = 'The show is about to be
   const party = useAnniversary();
   const {due, on: celebrating, settle} = party;
   const [greeting, setGreeting] = useState(false);
-  // While an open page changes over, the curtain already wears velvet: 'start' at midnight, 'end' when the day is done.
+  // While an open page changes over, the words say why: 'start' at midnight, 'end' when the day is done.
   const [turn, setTurn] = useState<'start' | 'end' | null>(null);
   const [leaf, setLeaf] = useState(0);
   const [note, setNote] = useState(false);
@@ -205,19 +205,12 @@ export function CinemaLoaderProvider({children, title = 'The show is about to be
   }, [isLoading]);
   return <LoaderContext.Provider value={{isLoading, canReveal: phase !== 'loading' || parting, beginNavigation}}>
     <div className="cinema-page" inert={mounted && isLoading} aria-busy={isLoading} data-loader-phase={phase}>{children}</div>
-    {isLoading && <div key={sequence} ref={loader} className={turn ? 'cinema-loader gala' : 'cinema-loader'} data-phase={phase} data-intro={intro}>
+    {isLoading && <div key={sequence} ref={loader} className="cinema-loader gala" data-phase={phase} data-intro={intro}>
       <div className="loader-curtain loader-curtain-left" aria-hidden="true"/>
       <div className="loader-curtain loader-curtain-right" aria-hidden="true"/>
       <div className="loader-valance" aria-hidden="true"/>
-      {celebrating || turn ? <AnniversaryCurtain scene={greeting ? 'welcome' : turn === 'start' ? 'soon' : turn === 'end' ? 'farewell' : 'wait'} draw={intro || turn === 'start'} onEnter={enter}/> : <div className="loader-content" aria-hidden="true">
-        <div className="loader-badge">
-          <span className="loader-ring"/>
-          <img src="/images/udayan-logo-loader.png" alt="" width="260" height="236" fetchPriority="high" decoding="sync"/>
-        </div>
-        <p className="loader-title">{title}</p>
-        <div className="loader-track"><span/></div>
-        <span className="loader-caption">{caption}</span>
-      </div>}
+      {/* The same velvet and ৮০ on ordinary days as on the anniversary; only the words under the emblem differ. */}
+      <AnniversaryCurtain scene={greeting ? 'welcome' : turn === 'start' ? 'soon' : turn === 'end' ? 'farewell' : celebrating ? 'wait' : 'usual'} draw={(intro && celebrating) || turn === 'start'} title={title} caption={caption} onEnter={enter}/>
       <div className="sr-only" role="status" aria-live="polite">{phase === 'opening' ? 'Your page is ready.' : 'Udayan Cinema. Preparing your page.'}</div>
       {intro && !greeting && phase === 'loading' && <button className="loader-skip" onClick={dismiss}>Skip intro <span aria-hidden="true">→</span></button>}
     </div>}

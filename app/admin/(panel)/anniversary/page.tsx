@@ -16,7 +16,7 @@ export default async function AnniversaryPage({searchParams}: {searchParams: Pro
   const usual = samePlan({mode, startsAt, endsAt}, defaultAnniversary), clock = (iso: string) => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit'}).format(new Date(iso));
   const tried = testers.length ? anniversaryState(testerPlan(settings, now), now).stage : null, rehearsing = Boolean(trial.startsAt) && now < Date.parse(trial.endsAt);
   return <>
-    <header className="admin-header"><div><span className="admin-eyebrow">1946 – 2026</span><h1>80th anniversary</h1>
+    <header className="admin-header"><div><span className="admin-eyebrow">Since 1946 – 2026</span><h1>80th anniversary</h1>
       <p className="admin-subtitle">A premiere look with a welcome, for the website and the app. It is temporary: when it ends, your usual design is back exactly as it was.</p></div></header>
     <Notice searchParams={searchParams}/>
     <AnniversaryPanel key={mode + startsAt + endsAt} plan={{mode, startsAt, endsAt}} now={now}/>
@@ -25,7 +25,7 @@ export default async function AnniversaryPage({searchParams}: {searchParams: Pro
       <h2>Test it first</h2>
       <p>Only you see these, in this browser. Visitors keep the usual website, and the timer above carries on.</p>
       <div className="party-tests">
-        <a href="/admin/anniversary/preview?show=look" target="_blank" rel="noreferrer"><Eye size={21} aria-hidden="true"/><span><b>See it now</b><small>Opens the website with the welcome, as it will be on the day.</small></span></a>
+        <a href="/admin/anniversary/preview?show=look" target="_blank" rel="noreferrer"><Eye size={21} aria-hidden="true"/><span><b>See it now</b><small>Opens the website with the welcome, as every visitor gets it.</small></span></a>
         <a href="/admin/anniversary/preview?show=rehearsal" target="_blank" rel="noreferrer"><Timer size={21} aria-hidden="true"/><span><b>Rehearse midnight</b><small>The usual website changes by itself after {rehearsal.wait} seconds, and changes back {rehearsal.length} seconds later.</small></span></a>
       </div>
       <form action={saveAnniversaryTesters} className="admin-form">
@@ -46,7 +46,7 @@ export default async function AnniversaryPage({searchParams}: {searchParams: Pro
         <label>Ends<input type="datetime-local" name="endsAt" defaultValue={toIndiaInput(endsAt)} required/><small>At this minute the usual design is back.</small></label></div>
       <div className="admin-actions"><SubmitButton>Save schedule</SubmitButton></div>
     </form>
-    {!usual && <form action={saveAnniversarySchedule} className="party-reset"><input type="hidden" name="original" value="yes"/><SubmitButton className="admin-button small">Back to all of 27 December 2026</SubmitButton></form>}
+    {!usual && <form action={saveAnniversarySchedule} className="party-reset"><input type="hidden" name="original" value="yes"/><SubmitButton className="admin-button small">Back to 27 December – 3 January</SubmitButton></form>}
 
     <form id="words" action={saveAnniversaryWords} className="admin-panel admin-form wide">
       <h2>Words</h2>

@@ -3,6 +3,7 @@
 import {useEffect, useId, useRef, useState, type CSSProperties} from 'react';
 import {eight, zero} from '@/lib/anniversary-art';
 import {useAnniversary} from './anniversary';
+import {useSight} from './use-sight';
 
 type Colour = 'gold' | 'ruby' | 'ivory' | 'wine';
 const foil: Record<Colour, [string, string, string, string]> = {
@@ -27,10 +28,14 @@ const bunches: Record<'five' | 'three', Place[]> = {
 /** Balloons tied together, swaying a little. Only on the anniversary. */
 export function Bunch({of = 'five', className = ''}: {of?: keyof typeof bunches; className?: string}) {
   const id = useId().replace(/\W/g, ''), places = bunches[of];
-  return <svg className={`anniv-bunch ${className}`} viewBox="0 0 240 304" aria-hidden="true"><Foils id={id} colours={['gold', 'ruby', 'ivory', 'wine']}/>
-    {places.map(([x, y, size, tilt, colour, eighty], i) => <g key={i} className="anniv-sway" style={{'--turn': `${i % 2 ? 1.6 : -1.6}deg`, animationDelay: `${-i * 1.3}s`} as CSSProperties}>
-      <path d={`M${x} ${y}Q${x + (120 - x) * .2} ${y + 60} 120 292`} fill="none" stroke="#E7B24A" strokeOpacity=".7" strokeWidth="1.3"/><g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${size})`}><Balloon id={id} colour={colour} eighty={eighty}/></g></g>)}
-    <path d="M120 291C108 280 98 284 102 291C105 297 114 295 120 291C132 280 142 284 138 291C135 297 126 295 120 291ZM119 292L109 304M121 292L131 303" fill="#C81B33" stroke="#F3CC72" strokeWidth="1.4" strokeLinejoin="round"/></svg>;
+  const ties = 'M120 291C108 280 98 284 102 291C105 297 114 295 120 291C132 280 142 284 138 291C135 297 126 295 120 291ZM119 292L109 304M121 292L131 303', bunch = useRef<HTMLSpanElement>(null);
+  useSight(bunch);
+  // Each balloon is a finished picture that only turns on its string. The shadow is a still picture of them all, underneath.
+  return <span className={`anniv-bunch ${className}`} ref={bunch} aria-hidden="true">
+    <svg className="anniv-bunch-shade" viewBox="0 0 240 304"><Foils id={id} colours={['gold', 'ruby', 'ivory', 'wine']}/>{places.map(([x, y, size, tilt], i) => <path key={i} d={body} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${size})`}/>)}</svg>
+    {places.map(([x, y, size, tilt, colour, eighty], i) => <svg key={i} viewBox="0 0 240 304" className="anniv-sway" style={{'--turn': `${i % 2 ? 1.6 : -1.6}deg`, animationDelay: `${-i * 1.3}s`} as CSSProperties}>
+      <path d={`M${x} ${y}Q${x + (120 - x) * .2} ${y + 60} 120 292`} fill="none" stroke="#E7B24A" strokeOpacity=".7" strokeWidth="1.3"/><g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${size})`}><Balloon id={id} colour={colour} eighty={eighty}/></g></svg>)}
+    <svg viewBox="0 0 240 304"><path d={ties} fill="#C81B33" stroke="#F3CC72" strokeWidth="1.4" strokeLinejoin="round"/></svg></span>;
 }
 
 type Riser = {left: string; size: number; time: number; wait: number; colour: Colour; eighty?: boolean};

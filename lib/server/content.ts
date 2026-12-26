@@ -2,13 +2,14 @@ import {connection} from 'next/server';
 import {query} from './db';
 import {currentHero, defaultContent, type Cinema, type SiteContent} from '@/lib/data';
 import {formTypes, type FormType} from '@/lib/forms';
+import {currentYears} from '@/lib/since';
 
 export type AutoReply = {enabled: boolean; forms: FormType[]; subject: string; message: string};
 export type Notifications = {recipients: string[]; overrides: Partial<Record<FormType, string[]>>; autoReply: AutoReply};
 export const defaultAutoReply: AutoReply = {
   enabled: false, forms: [...formTypes],
   subject: 'We’ve received your {form} · {reference}',
-  message: 'Dear {name},\n\nThank you for contacting Udayan Cinema. We have received your {form} (reference {reference}), and our team will get back to you soon.\n\nWarm regards,\nUdayan Cinema\nEntertaining since 1946',
+  message: 'Dear {name},\n\nThank you for contacting Udayan Cinema. We have received your {form} (reference {reference}), and our team will get back to you soon.\n\nWarm regards,\nUdayan Cinema\nEntertaining since 1946 – 2026',
 };
 
 export async function readSetting<T>(key: string): Promise<T | null> {
@@ -33,7 +34,7 @@ export function merge<T>(defaults: T, saved: unknown): T {
 
 export async function readContent(): Promise<SiteContent> {
   const saved = await readSetting<Partial<SiteContent>>('content') || {};
-  const content = merge(defaultContent, saved);
+  const content = currentYears(merge(defaultContent, saved));
   content.home = currentHero(content.home);
   // Cinema IDs are fixed: live listings and saved visitor preferences depend on them.
   const savedCinemas = Array.isArray(saved.cinemas) ? saved.cinemas : [];

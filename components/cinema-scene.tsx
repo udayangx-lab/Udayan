@@ -1,3 +1,8 @@
+'use client';
+
+import {useRef} from 'react';
+import {useSight} from './use-sight';
+
 /**
  * "The last show": a hand-built vector scene for the bottom of the footer. Pure SVG and CSS animation (no images,
  * no script): a projector with spinning reels throws a flickering beam over a full house onto a curtained screen that
@@ -32,7 +37,9 @@ function Person({x, y, r, front}: {x: number; y: number; r: number; front?: bool
 }
 
 export default function CinemaScene() {
-  return <div className="cinema-scene" aria-hidden="true">
+  const scene = useRef<HTMLDivElement>(null);
+  useSight(scene);
+  return <div className="cinema-scene" ref={scene} aria-hidden="true">
     <svg viewBox="0 0 1440 320" role="presentation" focusable="false">
       <defs>
         <linearGradient id="cs-beam" x1="0" y1="0" x2="1" y2="0">
@@ -46,6 +53,13 @@ export default function CinemaScene() {
         </radialGradient>
         <radialGradient id="cs-glow" cx=".5" cy=".5" r=".5">
           <stop offset="0" stopColor="#FFE7B0" stopOpacity=".45"/><stop offset="1" stopColor="#FFE7B0" stopOpacity="0"/>
+        </radialGradient>
+        {/* Drawn glows: a blur filter would be worked out again on every frame. */}
+        <radialGradient id="cs-halo">
+          <stop offset="0" stopColor="#FFC81E" stopOpacity=".32"/><stop offset=".3" stopColor="#FFC81E" stopOpacity=".24"/><stop offset=".6" stopColor="#FFC81E" stopOpacity=".09"/><stop offset="1" stopColor="#FFC81E" stopOpacity="0"/>
+        </radialGradient>
+        <radialGradient id="cs-lens">
+          <stop offset="0" stopColor="#FFE3A3" stopOpacity=".52"/><stop offset=".35" stopColor="#FFE3A3" stopOpacity=".33"/><stop offset=".65" stopColor="#FFE3A3" stopOpacity=".11"/><stop offset="1" stopColor="#FFE3A3" stopOpacity="0"/>
         </radialGradient>
         <linearGradient id="cs-drape" x1="0" y1="0" x2="1" y2="0" spreadMethod="repeat" gradientTransform="scale(.16 1)">
           <stop offset="0" stopColor="#6E0717"/><stop offset=".5" stopColor="#C8102E"/><stop offset="1" stopColor="#6E0717"/>
@@ -79,7 +93,7 @@ export default function CinemaScene() {
         </g>
         <g className="cs-title">
           <text x="1090" y="140" className="cs-title-main">UDAYAN</text>
-          <text x="1090" y="164" className="cs-title-sub">CINEMA · SINCE 1946</text>
+          <text x="1090" y="164" className="cs-title-sub">CINEMA · SINCE 1946 – 2026</text>
           <text x="1090" y="198" className="cs-title-tag">SHEORAPHULI · TARAKESWAR</text>
           <rect x="880" y="66" width="90" height="152" fill="url(#cs-shine)" className="cs-shine"/>
         </g>
@@ -88,7 +102,9 @@ export default function CinemaScene() {
       <path className="cs-drape" fill="url(#cs-drape)" d="M846 48 H906 C900 110 902 170 916 232 H846 Z"/>
       <path className="cs-drape" fill="url(#cs-drape)" d="M1334 48 H1274 C1280 110 1278 170 1264 232 H1334 Z"/>
       <path className="cs-valance" d="M840 40 H1340 V64 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-15 14 -30 0 q-10 9 -20 0 Z"/>
-      {bulbs.map((x, i) => <circle key={x} cx={x} cy="50" r="3.4" className="cs-bulb" style={{animationDelay: `${(i % 6) * .18}s`}}/>)}
+      {[0, 1, 2, 3, 4, 5].map(turn => <g key={turn} className="cs-bulb" style={{animationDelay: `${turn * .18}s`}}>
+        {bulbs.filter((_, i) => i % 6 === turn).map(x => <g key={x}><circle cx={x} cy="50" r="12" fill="url(#cs-halo)"/><circle cx={x} cy="50" r="3.4"/></g>)}
+      </g>)}
 
       {/* Projector, reels and the beam with dust in it */}
       <polygon points="314,192 314,214 880,222 880,64" fill="url(#cs-beam)" className="cs-beam"/>
@@ -100,7 +116,7 @@ export default function CinemaScene() {
         <path d="M136 178 h40 M136 188 h40 M136 198 h40" className="cs-vents"/>
         <circle cx="236" cy="193" r="9" className="cs-knob"/>
         <rect x="270" y="186" width="34" height="34" rx="6" className="cs-barrel"/>
-        <circle cx="306" cy="203" r="12" className="cs-lens"/>
+        <g className="cs-lens"><circle cx="306" cy="203" r="34" fill="url(#cs-lens)"/><circle cx="306" cy="203" r="12"/></g>
         <Reel x={150} y={104} r={36}/>
         <Reel x={236} y={96} r={44}/>
       </g>
@@ -120,7 +136,7 @@ export default function CinemaScene() {
       <g className="cs-clapper">
         <rect x="1352" y="238" width="68" height="46" rx="4" className="cs-clapper-board"/>
         <text x="1386" y="258" className="cs-clapper-text">UDAYAN</text>
-        <text x="1386" y="274" className="cs-clapper-text small">SCENE 1946 · TAKE 1</text>
+        <text x="1386" y="274" className="cs-clapper-text small">SINCE 1946 – 2026</text>
         <rect x="1352" y="228" width="68" height="10" fill="url(#cs-stripes)"/>
         <g className="cs-clapper-stick"><rect x="1352" y="216" width="68" height="10" fill="url(#cs-stripes)"/></g>
       </g>

@@ -7,9 +7,9 @@ import {useAnniversary} from './anniversary';
 import AnniversaryMark from './anniversary-mark';
 import {Lines} from './rich-text';
 
-/** Under the emblem: a loading line, the welcome (and `soon`, the moment before it, which keeps its room), or thanks when the day ends. */
-export type CurtainScene = 'wait' | 'soon' | 'welcome' | 'farewell';
-export function AnniversaryCurtain({scene, draw, onEnter}: {scene: CurtainScene; draw: boolean; onEnter: () => void}) {
+/** Under the emblem: the usual loading line on an ordinary day; on the anniversary its own loading line, the welcome (and `soon`, the moment before it, which keeps its room), or thanks when the day ends. */
+export type CurtainScene = 'usual' | 'wait' | 'soon' | 'welcome' | 'farewell';
+export function AnniversaryCurtain({scene, draw, title, caption, onEnter}: {scene: CurtainScene; draw: boolean; title: string; caption: string; onEnter: () => void}) {
   const {words} = useAnniversary(), stage = useRef<HTMLDivElement>(null), greeting = scene === 'welcome';
   // Focus goes to the welcome itself, so it is read out in full and Tab leads to its button.
   useEffect(() => {if (greeting) stage.current?.focus({preventScroll: true});}, [greeting]);
@@ -17,14 +17,14 @@ export function AnniversaryCurtain({scene, draw, onEnter}: {scene: CurtainScene;
   <div className="anniv-stage" ref={stage} data-scene={scene} {...(greeting ? {role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'anniv-welcome', 'aria-describedby': 'anniv-text', tabIndex: -1} : {'aria-hidden': true})}>
     <AnniversaryMark draw={draw} className="anniv-stage-mark"/>
     <div className="anniv-below">
-      <div className="anniv-wait" aria-hidden="true"><p className="loader-title">{scene === 'farewell' ? 'Thank you for celebrating with us.' : 'Eighty years. The show goes on.'}</p><div className="loader-track"><span/></div><span className="loader-caption">SINCE 27 DECEMBER 1946</span></div>
-      <div className="anniv-words" inert={!greeting}>
+      <div className="anniv-wait" aria-hidden="true"><p className="loader-title">{scene === 'usual' ? title : scene === 'farewell' ? 'Thank you for celebrating with us.' : 'Eighty years. The show goes on.'}</p><div className="loader-track"><span/></div><span className="loader-caption">{caption}</span></div>
+      {scene !== 'usual' && <div className="anniv-words" inert={!greeting}>
         <p className="anniv-bengali bengali" lang="bn">{words.bengali}</p>
         <h2 id="anniv-welcome"><Lines text={words.welcomeHeading}/></h2>
         <p id="anniv-text" className="anniv-text">{words.welcomeText}</p>
         <button type="button" className="anniv-button" onClick={onEnter}>{words.welcomeButton}<ArrowRight size={19} aria-hidden="true"/></button>
         <p className="anniv-hint" aria-hidden="true"><span className="with-mouse"><i/>or scroll to open</span><span className="with-finger"><ChevronsUp size={18}/>or swipe up to open</span></p>
-      </div>
+      </div>}
     </div>
   </div></>;
 }
@@ -38,7 +38,7 @@ export function GoldLeaf({run}: {run: number}) {
   useEffect(() => {
     const board = canvas.current, ink = board?.getContext('2d');
     if (!live || !board || !ink) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2), width = window.innerWidth, height = window.innerHeight, lasts = 7200, between = (a: number, b: number) => a + Math.random() * (b - a);
+    const width = window.innerWidth, height = window.innerHeight, ratio = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(3.4e6 / (width * height)))), lasts = 7200, between = (a: number, b: number) => a + Math.random() * (b - a);
     board.width = width * ratio; board.height = height * ratio; ink.scale(ratio, ratio);
     const pieces: Piece[] = Array.from({length: Math.round(Math.min(170, 70 + width / 11))}, (_, i) => {
       const burst = i % 5 < 2, left = i % 2 === 0, base = {w: between(6, 11), h: between(9, 17), turn: between(0, 6), spin: between(-.05, .05), flip: between(0, 6), flipping: between(.05, .13), sway: between(0, 6), color: leaf[i % leaf.length]};

@@ -5,11 +5,11 @@ import {anniversaryAhead, anniversaryState, defaultAnniversary, fromIndiaInput, 
 import {anniversaryState as appState, drift} from '../mobile/src/lib/anniversary.ts';
 
 const at = text => Date.parse(text), state = (changes, now) => anniversaryState({...defaultAnniversary, ...changes}, now);
-test('the theme covers 27 December in India, to the second', () => {
+test('the theme covers 27 December and the week after it in India, to the second', () => {
   assert.deepEqual(state({}, at('2026-12-26T23:59:59.999+05:30')), {on: false, stage: 'before', next: at('2026-12-27T00:00:00+05:30')});
-  assert.deepEqual(state({}, at('2026-12-27T00:00:00+05:30')), {on: true, stage: 'live', next: at('2026-12-28T00:00:00+05:30')});
-  assert.equal(state({}, at('2026-12-27T23:59:59.999+05:30')).on, true);
-  assert.deepEqual(state({}, at('2026-12-28T00:00:00+05:30')), {on: false, stage: 'after', next: null});
+  assert.deepEqual(state({}, at('2026-12-27T00:00:00+05:30')), {on: true, stage: 'live', next: at('2027-01-04T00:00:00+05:30')});
+  assert.equal(state({}, at('2027-01-03T23:59:59.999+05:30')).on, true);
+  assert.deepEqual(state({}, at('2027-01-04T00:00:00+05:30')), {on: false, stage: 'after', next: null});
   // Midnight in India is 18:30 the evening before in universal time, which is what the server's clock counts in.
   assert.equal(state({}, at('2026-12-26T18:29:59Z')).on, false); assert.equal(state({}, at('2026-12-26T18:30:00Z')).on, true);
 });
@@ -24,7 +24,7 @@ test('a broken schedule never shows the theme', () => {
 });
 test('pages leave the anniversary out once it is over or switched off', () => {
   assert.equal(anniversaryAhead(defaultAnniversary, at('2026-12-25T12:00:00+05:30')), true);
-  assert.equal(anniversaryAhead(defaultAnniversary, at('2026-12-28T00:00:00+05:30')), false);
+  assert.equal(anniversaryAhead(defaultAnniversary, at('2027-01-04T00:00:00+05:30')), false);
   assert.equal(anniversaryAhead({...defaultAnniversary, mode: 'off'}, at('2026-12-27T12:00:00+05:30')), false);
 });
 test('date fields always mean the clock in India', () => {
@@ -51,7 +51,7 @@ test('a test account sees the theme early, rehearses the clock, and joins everyo
   for (const changes of [{}, {trial}]) assert.ok(samePlan(testerPlan({...defaultAnniversary, ...changes}, day), defaultAnniversary));
 });
 test('the app keeps the same time and draws the same emblem as the website', () => {
-  const moments = ['2026-12-26T23:59:59.999+05:30', '2026-12-27T00:00:00+05:30', '2026-12-27T12:00:00+05:30', '2026-12-27T23:59:59.999+05:30', '2026-12-28T00:00:00+05:30', '2027-06-01T00:00:00+05:30'].map(at);
+  const moments = ['2026-12-26T23:59:59.999+05:30', '2026-12-27T00:00:00+05:30', '2026-12-27T12:00:00+05:30', '2027-01-03T23:59:59.999+05:30', '2027-01-04T00:00:00+05:30', '2027-06-01T00:00:00+05:30'].map(at);
   for (const mode of ['schedule', 'on', 'off']) for (const now of moments) for (const changes of [{}, {startsAt: ''}, {endsAt: defaultAnniversary.startsAt}]) {
     const plan = {...defaultAnniversary, mode, ...changes}, {on, next} = anniversaryState(plan, now);
     assert.deepEqual(appState(plan, now), {on, next});

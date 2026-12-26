@@ -1,5 +1,6 @@
 'use client';
 
+import {since} from '@/lib/since';
 import {useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
 import {Check, ChevronDown, LocateFixed, MapPin} from 'lucide-react';
 import {useSiteContent} from './site-content';
@@ -90,7 +91,7 @@ export function CinemaPicker({index, onChange, locationStatus, onLocate}: {
               onClick={() => {onChange(optionIndex); close();}}>
               <span className="cinema-option-pin"><MapPin size={18} aria-hidden="true"/></span>
               <span className="cinema-option-copy"><strong>{cinema.name}</strong>
-                <span>{[cinema.tagline, 'Since ' + cinema.since].filter(Boolean).join(' · ')}</span>
+                <span>{[cinema.tagline, since(cinema.since)].filter(Boolean).join(' · ')}</span>
               </span>
               {index === optionIndex && <Check className="cinema-option-check" size={17} aria-hidden="true"/>}
             </button>

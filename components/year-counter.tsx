@@ -2,6 +2,7 @@
 
 import {useCinemaLoader} from './cinema-preloader';
 import {useLayoutEffect, useRef} from 'react';
+import {untilToday} from '@/lib/since';
 
 /** Keep the accessible year stable, and prepare the visual count before paint. */
 export default function YearCounter({year}: {year: number}) {
@@ -44,4 +45,9 @@ export default function YearCounter({year}: {year: number}) {
     return () => { observer.disconnect(); finish(); preference.removeEventListener('change', onPreference); };
   }, [year, canReveal]);
   return <span className="year-counter" aria-label={String(year)}><span ref={number} aria-hidden="true">{year}</span></span>;
+}
+
+/** A large year with "Since" before it and, for the year Udayan began, "– 2026" after it. */
+export function SinceYear({year}: {year: number}) {
+  return <span className="since-year"><small>Since</small> <YearCounter year={year}/>{untilToday(year) && <span className="since-today">{untilToday(year)}</span>}</span>;
 }

@@ -57,12 +57,15 @@ body:has(.site-root.gala){background:#FFFCF4}
 /* Home: the stage ========================================================== */
 .gala .hero{--sun-x:calc(max(32px,50% - 620px) + 128px);--sun-y:172px;padding-top:62px;background:radial-gradient(78% 96% at var(--sun-x) var(--sun-y),#B3152C 0%,#7C0C1E 32%,#4A0812 64%,#2A0509 100%);color:rgba(255,240,214,.86)}
 /* "Udayan" means sunrise: its rays turn slowly behind the emblem. */
-.gala .hero-decor:before{content:'';position:absolute;left:var(--sun-x);top:var(--sun-y);width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,rgba(255,214,130,.15) 0 5deg,rgba(255,214,130,0) 6.5deg 13.5deg,rgba(255,214,130,.15) 15deg);-webkit-mask-image:radial-gradient(circle closest-side,#000,rgba(0,0,0,.5) 42%,transparent);mask-image:radial-gradient(circle closest-side,#000,rgba(0,0,0,.5) 42%,transparent)}
+.gala .hero-decor:before{content:'';position:absolute;left:var(--sun-x);top:var(--sun-y);width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:url(/images/anniversary/sunburst.webp) 50%/100% 100% no-repeat}
 .gala .hero-orb.one{left:3%;right:auto;top:-22%;background:radial-gradient(circle,rgba(255,206,110,.34),rgba(255,170,60,.1) 44%,transparent 68%)}
 .gala .hero-orb.two{left:auto;right:-10%;background:radial-gradient(circle,rgba(200,27,51,.5),transparent 66%)}
 .gala .hero-grid{background-image:radial-gradient(rgba(255,214,130,.22) 1px,transparent 1.4px)}
-.anniv-mark{display:block;width:100%;height:auto;overflow:visible}
-.anniv-hero-mark{width:clamp(196px,18.4vw,262px);margin:0 0 16px -4px;filter:drop-shadow(0 20px 22px rgba(18,0,3,.5))}
+.anniv-mark{position:relative;display:block;width:100%;aspect-ratio:452/350}
+.anniv-mark>svg,.anniv-mark-sky{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.anniv-mark-sky>svg{position:absolute;left:-42.92%;top:-37.14%;width:185.84%;height:240%}
+.anniv-hero-mark{width:clamp(196px,18.4vw,262px);margin:0 0 16px -4px}
+.anniv-hero-mark .anniv-mark-back{filter:drop-shadow(0 20px 22px rgba(18,0,3,.5))}
 .gala .hero-accent{color:var(--gilt)}
 .gala .hero-accent.bengali{margin-bottom:12px;background:var(--foil-text);-webkit-background-clip:text;background-clip:text;color:transparent}
 .gala .hero h1{color:var(--ivory);font-size:clamp(42px,4.5vw,64px);line-height:1.04}
@@ -72,7 +75,7 @@ body:has(.site-root.gala){background:#FFFCF4}
 .gala .hero-steps li{color:rgba(255,240,214,.72)}
 .gala .hero-steps li>span{background:rgba(255,240,214,.06);border-color:rgba(243,204,114,.5);color:var(--gilt)}
 .gala .hero-steps li:is([data-state="current"],[data-state="done"]){color:var(--ivory)}
-.gala .hero-steps li[data-state="current"]>span{background:var(--foil);color:var(--on-gold);box-shadow:0 0 0 5px rgba(243,204,114,.18);animation-name:anniv-pulse}
+.gala .hero-steps li[data-state="current"]>span{background:var(--foil);color:var(--on-gold);box-shadow:0 0 0 5px rgba(243,204,114,.18);animation:none}
 .gala .hero-steps li[data-state="done"]>span{background:rgba(243,204,114,.24);color:var(--gilt)}
 .gala .hero-chosen{background:rgba(255,240,214,.09);border-color:var(--gilt-line);box-shadow:inset 0 1px rgba(255,240,214,.16),0 22px 40px -28px rgba(0,0,0,.8)}
 .gala .hero-chosen:before{background:linear-gradient(180deg,#FFF6D6,#E7B24A 45%,#A66D18)}
@@ -89,7 +92,8 @@ body:has(.site-root.gala){background:#FFFCF4}
 .gala .hero-sheet{border-top-color:var(--gold)}
 .gala .hero-dates button[aria-pressed="true"]{box-shadow:0 10px 22px -12px rgba(110,9,23,.9)}
 .gala .ribbons{box-shadow:0 26px 50px -26px rgba(42,5,9,.9)}
-.gala .ribbon-gold{background:var(--foil);background-size:200% 100%;color:var(--on-gold)}
+.gala .ribbon-gold{isolation:isolate;background:none;color:var(--on-gold)}
+.gala .ribbon-gold:before{content:'';position:absolute;z-index:-1;left:0;top:0;width:200%;height:100%;background:var(--foil)}
 .gala .ribbon-gold li:after{color:#A30E23}
 .gala .ticker{background:linear-gradient(90deg,#4A0812,#8E0E20 50%,#4A0812)}
 
@@ -105,6 +109,8 @@ body:has(.site-root.gala){background:#FFFCF4}
 .anniv-film>li:hover .anniv-frame>img{transform:scale(1.05)}
 .anniv-frame:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(20,0,4,.82))}
 .anniv-frame>b{position:absolute;z-index:1;left:14px;bottom:9px;font:800 clamp(38px,3.5vw,52px)/1 var(--display);letter-spacing:-.05em;padding-right:.08em;background:var(--foil-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.anniv-frame>b{filter:drop-shadow(0 1px 4px rgba(20,0,4,.85))}
+.anniv-frame>b>small{display:block;font:800 12px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
 .anniv-film h3{color:var(--ivory);font-size:17px;font-weight:800}
 .anniv-film p{margin-top:5px;font-size:14px;line-height:1.55}
 .gala .anniv-story+.movies-band{margin-top:0}
@@ -140,11 +146,12 @@ body:has(.site-root.gala){background:#FFFCF4}
 .gala .loader-valance:after{height:5px;background:var(--foil)}
 .cinema-loader[data-phase="opening"] .loader-curtain:before{opacity:1}
 .anniv-stage{position:absolute;inset:0;display:grid;align-content:center;align-content:safe center;justify-items:center;gap:clamp(14px,2.6vh,26px);padding:clamp(66px,12vh,112px) 24px 28px;overflow:hidden auto;text-align:center;outline:0;transition:opacity .34s ease,transform .7s var(--ease);scrollbar-width:none}
-.anniv-stage-mark{width:clamp(164px,min(66vw,36vh),384px);filter:drop-shadow(0 26px 30px rgba(10,0,2,.6))}
+.anniv-stage-mark{width:clamp(164px,min(66vw,36vh),384px)}
+.anniv-stage-mark .anniv-mark-back{filter:drop-shadow(0 26px 30px rgba(10,0,2,.6))}
 /* Two searchlights cross behind the emblem, as outside a premiere. They reach past the window, so they stay out of the part that can scroll. */
 .anniv-beams{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;transition:opacity .34s ease}
 .cinema-loader[data-phase="opening"] .anniv-beams{opacity:0}
-.anniv-beam{position:absolute;left:4%;bottom:-14%;width:48vh;height:128vh;margin-left:-24vh;transform-origin:50% 100%;transform:rotate(21deg);background:conic-gradient(from -10deg at 50% 100%,transparent 0deg,rgba(255,236,180,.4) 10deg,transparent 20deg);-webkit-mask-image:linear-gradient(0deg,#000,rgba(0,0,0,.4) 55%,transparent 92%);mask-image:linear-gradient(0deg,#000,rgba(0,0,0,.4) 55%,transparent 92%);pointer-events:none}
+.anniv-beam{position:absolute;left:4%;bottom:-14%;width:48vh;height:128vh;margin-left:-24vh;transform-origin:50% 100%;transform:rotate(21deg);background:url(/images/anniversary/searchlight.webp) 50%/100% 100% no-repeat;pointer-events:none}
 .anniv-beam.right{left:auto;right:4%;margin:0 -24vh 0 0;transform:rotate(-21deg)}
 .anniv-below{display:grid;justify-items:center;width:100%}
 .anniv-below>*{grid-area:1/1}
@@ -195,8 +202,11 @@ body:has(.site-root.gala){background:#FFFCF4}
 }
 
 /* Balloons, lights and fireworks: components/anniversary-balloons.tsx ======= */
-.anniv-bunch{display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(30,2,6,.28))}
-.anniv-sway{transform-origin:120px 292px}
+.anniv-bunch{position:relative;display:block;aspect-ratio:240/304;pointer-events:none}
+.anniv-bunch>svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.anniv-bunch>.anniv-bunch-shade{top:14px;fill:#1E0206;opacity:.28;filter:blur(14px)}
+.anniv-hero-mark .anniv-bunch-shade{top:18px;opacity:.5}
+.anniv-sway{transform-origin:50% 96.05%}
 .anniv-air{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;container-type:size}
 .anniv-air>canvas{position:absolute;left:0;top:0;width:100%;height:min(460px,100%)}
 .anniv-riser{position:absolute;bottom:0}
@@ -298,7 +308,7 @@ body:has(.site-root.gala){background:#FFFCF4}
 @media(prefers-reduced-motion:no-preference){
  .anniv-mark-bulbs{animation:anniv-bulb 1.3s steps(1) infinite}
  .anniv-mark-bulbs.late{animation-delay:-.65s}
- .anniv-mark-rays{transform-origin:220px 286px;animation:ring-turn 70s linear infinite}
+ .anniv-mark-rays{animation:ring-turn 70s linear infinite}
  .anniv-mark[data-draw] :is(.anniv-mark-face,.anniv-mark-shade){animation:cinema-backdrop-enter .8s ease 1.35s both}
  .anniv-mark[data-draw] .anniv-mark-thread path{stroke-dasharray:1;animation:anniv-thread 1.5s cubic-bezier(.5,0,.3,1) .2s both,anniv-gone .7s ease 1.9s forwards}
  .anniv-mark[data-draw] .anniv-mark-thread path+path{animation-delay:.42s,1.9s}
@@ -323,9 +333,22 @@ body:has(.site-root.gala){background:#FFFCF4}
  .anniv-hint i:after{animation:anniv-wheel 1.7s ease-in-out infinite}
  .anniv-hint svg{animation:anniv-nudge 1.7s ease-in-out infinite}
  .anniv-note{animation:anniv-note .5s var(--ease)}
- .gala .ribbon-gold{animation:sun-shift 9s ease-in-out infinite alternate}
+ .gala .ribbon-gold:before{animation:anniv-foil 9s ease-in-out infinite alternate}
+ .gala .hero-steps li[data-state="current"]{position:relative;isolation:isolate}
+ .gala .hero-steps li[data-state="current"]>span{box-shadow:none}
+ .gala .hero-steps li[data-state="current"]:before{content:'';position:absolute;z-index:-1;left:0;top:calc(50% - 17px);width:34px;height:34px;border-radius:50%;background:var(--gilt);animation:anniv-pulse 2.4s ease-out infinite}
+ /* FoilWords moves the light on the gold words itself, in steps too fine to see. */
+ .gala .hero h1 em{animation:none}
+ .anniv-bunch[data-seen="false"]>.anniv-sway{animation-play-state:paused}
+ /* Behind the closed curtain nothing needs to move, nor does the loading line under the welcome. */
+ .cinema-page[data-loader-phase="loading"] :is(.hero h1 em,.anniv-sway,.anniv-mark-rays,.anniv-mark-bulbs,.ticker-track,.shape-wave-back,.shape-wave-front),
+ .cinema-page[data-loader-phase="loading"] :is(.anniv-lights,.band-rings,.ribbon-gold,.hero-decor,.hero-steps li,.topbar):before,
+ .cinema-page[data-loader-phase="loading"] :is(.anniv-lights,.band-rings,.topbar,.dmap-pin-dot):after,
+ .anniv-stage:is([data-scene="welcome"],[data-scene="soon"]) .loader-track>span{animation-play-state:paused}
 }
 @media(prefers-reduced-motion:no-preference) and (min-width:1101px){.gala .hero-decor:before{animation:ring-turn 260s linear infinite}}
+@media(max-width:650px){.gala .hero-steps li[data-state="current"]:before{top:calc(50% - 14px);width:28px;height:28px}}
+@keyframes anniv-foil{to{transform:translateX(-50%)}}
 @keyframes anniv-sway{from{transform:rotate(calc(var(--turn)*-1))}to{transform:rotate(var(--turn))}}
 @keyframes anniv-float{from{transform:translateY(100%)}to{transform:translateY(calc(-100cqh - 10%))}}
 @keyframes anniv-drift{from{transform:translateX(-12px) rotate(-5deg)}to{transform:translateX(12px) rotate(5deg)}}
@@ -338,5 +361,5 @@ body:has(.site-root.gala){background:#FFFCF4}
 @keyframes anniv-sweep-back{from{transform:rotate(-9deg)}to{transform:rotate(-27deg)}}
 @keyframes anniv-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes anniv-shine{0%,58%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
-@keyframes anniv-pulse{0%{box-shadow:0 0 0 0 rgba(243,204,114,.5)}70%,100%{box-shadow:0 0 0 11px rgba(243,204,114,0)}}
+@keyframes anniv-pulse{0%{transform:none;opacity:.5}70%,100%{transform:scale(1.647);opacity:0}}
 @keyframes anniv-note{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translateX(-50%)}}

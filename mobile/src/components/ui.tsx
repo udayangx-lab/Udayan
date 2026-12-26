@@ -12,6 +12,7 @@ import {asset} from '@/lib/api';
 import {Numerals} from '@/art/eighty';
 import {useCalm} from '@/lib/motion';
 import {useDye} from '@/lib/party';
+import {since, untilToday} from '@/lib/since';
 import {c, foilGrad, font, gutter, goldGrad, lift, radius, redGrad, sunGrad, type, type TypeName} from '@/lib/theme';
 
 export const tap = () => {if (Platform.OS !== 'web') void Haptics.selectionAsync();};
@@ -76,6 +77,10 @@ export function SunText({children, size}: {children: string; size: number}) {
   const id = useId().replace(/\W/g, '');
   return <View accessible accessibilityLabel={children} style={{marginLeft: -size * .04}}><Svg width={size * children.length * .64} height={size * .86}><Defs><SvgGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FFB700"/><Stop offset="0.45" stopColor="#F4511E"/><Stop offset="1" stopColor="#C20D25"/></SvgGradient></Defs>
     <SvgText x={0} y={size * .78} fontFamily={font.heavy} fontSize={size} letterSpacing={-size * .055} fill={`url(#${id})`}>{children}</SvgText></Svg></View>;
+}
+/** The year Udayan began, with "Since" before it and "– 2026" after it. `line` keeps the years side by side. */
+export function SinceYear({year, size, line}: {year: string; size: number; line?: boolean}) {
+  return <View accessible accessibilityLabel={since(year)}><T as="label" color={c.red} style={{letterSpacing: 2, marginBottom: 4}}>SINCE</T>{line ? <SunText size={size}>{`${year} ${untilToday(year)}`.trim()}</SunText> : <><SunText size={size}>{year}</SunText>{untilToday(year) ? <SunText size={size * .46}>{untilToday(year)}</SunText> : null}</>}</View>;
 }
 export const SunLine = ({width = 44}: {width?: number}) => <LinearGradient colors={sunGrad} start={{x: 0, y: 0}} end={{x: 1, y: 0}} style={{width, height: 5, borderRadius: 5}}/>;
 
